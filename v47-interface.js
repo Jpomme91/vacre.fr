@@ -67,7 +67,7 @@ function actualiser(){
  document.querySelectorAll('[data-v47-page]').forEach(b=>{
   if(b.dataset.v47Page===page)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
  });
- poser(titre,NOMS[page]||'');
+ poser(titre,NOMS[page]||'');premiersPas(connecte);
  const un=$('open-one');
  let stock=0;try{stock=Number(boosterStock)||0}catch(e){}
  paquet.disabled=!!un?.disabled||(connecte&&stock<1);
@@ -96,10 +96,54 @@ function actualiser(){
 
 /* Musée : seulement les cartes possédées au départ, choix mémorisé */
 function musee(){
+ const salles=document.querySelector('.v464-rooms');if(salles&&salles.nextElementSibling!==vide)salles.after(vide);
  const c=document.querySelector('.v464-only-owned input');if(!c||c.dataset.v47)return;c.dataset.v47='1';
  let v=null;try{v=localStorage.getItem('vacre-musee-possedes')}catch(e){}
  if(v!=='non'){c.checked=true;c.dispatchEvent(new Event('change'))}
  c.addEventListener('change',()=>{try{localStorage.setItem('vacre-musee-possedes',c.checked?'oui':'non')}catch(e){}});
+}
+
+/* Recherche tolérante : ignore accents, espaces et petites fautes de frappe */
+const net=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+window.vacreCherche=function(nom,mot){
+ const a=net(mot),b=net(nom);
+ if(!a||b.includes(a))return true;
+ /* « vacre » est dans presque tous les noms : on compare surtout le reste */
+ const a2=a.replace('vacre',''),b2=b.replace('vacre','');
+ return a2.length>=3?proche(a2,b2,a2.length<8?1:2):a.length>=5&&!a.includes('vacre')&&proche(a,b,1);
+};
+function proche(a,b,max){
+ /* distance minimale entre le mot tapé et n'importe quel morceau du nom */
+ let l=new Array(b.length+1).fill(0);
+ for(let i=1;i<=a.length;i++){const n=[i];for(let j=1;j<=b.length;j++)n[j]=Math.min(l[j]+1,n[j-1]+1,l[j-1]+(a[i-1]===b[j-1]?0:1));l=n}
+ return Math.min(...l)<=max;
+}
+const vide=document.createElement('div');vide.className='v47-vide';vide.hidden=true;
+vide.innerHTML='<span>Aucun Vacre trouvé.</span><button type="button">effacer la recherche</button>';
+vide.querySelector('button').addEventListener('click',()=>{const c=$('v36-search');if(c){c.value='';c.dispatchEvent(new Event('input',{bubbles:true}));c.focus()}});
+$('collection-grid')?.before(vide);
+function rienTrouve(){const mot=$('v36-search')?.value.trim();vide.hidden=!mot||!!document.querySelector('#collection-grid>.collection-card:not([hidden])')}
+$('v36-search')?.addEventListener('input',()=>setTimeout(rienTrouve,60));
+
+/* Premiers pas : ouvrir, découvrir, créer son compte */
+const pas=document.createElement('section');pas.className='v47-pas';pas.setAttribute('aria-label','Premiers pas');
+pas.innerHTML='<ol><li>Ouvre un booster d’essai</li><li>Découvre tes cartes</li><li>Crée ton compte</li></ol><div class="v47-compte" hidden><p><strong></strong>Les cartes d’essai restent sur cet appareil. Avec un compte, tu repars avec 10 vrais boosters, et ces cartes-là te suivent partout.</p><button type="button">créer mon compte</button><button type="button" class="lien">j’ai déjà un compte</button></div>';
+$('ouvrir')?.after(pas);
+const inscrire=f=>{toggleAccount(true);showAccountForm(f);$(f==='signup'?'signup-username':'login-email')?.focus()};
+pas.querySelectorAll('button')[0].addEventListener('click',()=>inscrire('signup'));
+pas.querySelectorAll('button')[1].addEventListener('click',()=>inscrire('login'));
+let collectionEssai=false;
+function premiersPas(connecte){
+ if(connecte&&document.body.classList.contains('v47-visiteur')&&collectionEssai){collectionEssai=false;$('opening-title').textContent='';$('pack-results').replaceChildren()}
+ document.body.classList.toggle('v47-visiteur',!connecte);if(connecte)return;
+ let o=false,mes=[];try{o=opening;mes=collection||[]}catch(e){}
+ if(mes.length)collectionEssai=true;
+ const etape=o?1:mes.length?2:0;
+ pas.querySelectorAll('li').forEach((li,i)=>{li.classList.toggle('fait',i<etape);li.classList.toggle('encours',i===etape)});
+ pas.querySelector('.v47-compte').hidden=etape!==2;
+ if(etape===2){const rang={common:1,rare:2,epic:3,legendary:4,mythic:5,special:6};
+  const top=cards.filter(c=>mes.includes(c.name)).sort((a,b)=>rang[b.rarity]-rang[a.rarity])[0];
+  if(top)poser(pas.querySelector('strong'),'Ta meilleure trouvaille : '+top.name+' ('+rarityText(top.rarity).toLowerCase()+')');}
 }
 
 const avant=window.v2Navigate;

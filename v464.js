@@ -99,7 +99,7 @@ function refresh(){
   const rarity=tile.dataset.v464Rarity||['special','mythic','legendary','epic','rare','common'].find(x=>tile.classList.contains(x))||'unknown';
   const name=tile.dataset.v464Name||tile.querySelector('strong')?.textContent||'';
   const n=Number(tile.dataset.v464Qty||0);
-  const match=(room==='all'||rarity===room)&&(!ownedOnly||n>0)&&(!query||normal(name).includes(query));
+  const match=(room==='all'||rarity===room)&&(!ownedOnly||n>0)&&(!query||(window.vacreCherche?window.vacreCherche(name,query):normal(name).includes(query)));
   tile.style.removeProperty('display');
   tile.hidden=!match;
   if(match){shown++;byRarity[rarity]=(byRarity[rarity]||0)+1}

@@ -45,8 +45,8 @@
 
 
 
-<link rel="stylesheet" href="css/base.css?v=470">
-<link rel="stylesheet" href="css/interface.css?v=470">
+<link rel="stylesheet" href="css/base.css?v=471">
+<link rel="stylesheet" href="css/interface.css?v=471">
 </head>
 
 <body>
@@ -1429,7 +1429,7 @@ let boosterStock = 0;
 
 const BOOSTER_MS=11*60*1000;
 let guestBoosterTime=Date.now();
-function getGuestBoosters(){const n=Number(localStorage.getItem('vacreBoosters'));return Number.isFinite(n)?Math.min(10,Math.max(0,n)):10;}
+function getGuestBoosters(){const v=localStorage.getItem('vacreBoosters');if(v===null)return 10;/* Number(null) vaut 0 : les nouveaux visiteurs démarraient sans booster */const n=Number(v);return Number.isFinite(n)?Math.min(10,Math.max(0,n)):10;}
 function guestRefresh(){
  const now=Date.now(), saved=Number(localStorage.getItem('vacreBoosterAt'))||now;
  boosterStock=getGuestBoosters();let elapsed=Math.max(0,now-saved);
@@ -1897,6 +1897,8 @@ async function vacreOpenPacks(amount){
   document.getElementById('opening-title').textContent=`${amount} BOOSTER${amount>1?'S':''} EN COURS D’OUVERTURE`;
   if(god)document.getElementById('opening-title').textContent='✦ GOD PACK ! ✦';
   opening=false;await revealSequence(all);
+  // Sans compte : garder aussi les cartes passées avec « Tout récupérer ».
+  if(!currentUser){for(const c of all)if(!collection.includes(c.name))collection.push(c.name);saveCollection();renderCollection();}
 
   document.getElementById('opening-title').textContent=`${amount} BOOSTER${amount>1?'S':''} OUVERT${amount>1?'S':''} — ${all.length} CARTES`;
  }catch(e){document.getElementById('opening-title').textContent='Ouverture impossible : '+e.message;}
@@ -3297,7 +3299,7 @@ function v36FilterCollection(){
  const q=norm(input.value.trim());
  for(const tile of grid.querySelectorAll('.collection-card')){
   const label=tile.querySelector('strong')?.textContent||tile.textContent;
-  tile.style.display=q&&!norm(label).includes(q)?'none':'';
+  tile.style.display=q&&!(window.vacreCherche?window.vacreCherche(label,q):norm(label).includes(q))?'none':'';
  }
 }
 function v36SyncButtons(){
@@ -3727,7 +3729,7 @@ function v38ProfileUpdate(){
 <div class="v39-hud player"><span>VACREUR</span><div class="v39-pvbar"><i id="v39-player-bar"></i></div><small id="v39-player-hp">PV 100/100</small></div></div>
 <div class="v39-commands"><div id="v39-message" class="v39-message" role="status">L'huissier demande des justificatifs…</div><div class="v39-commands-bar"><select id="v39-card" class="v39-select" aria-label="Choisir un Vacre à sacrifier"></select><button id="v39-attack" type="button" onclick="v39Attack()">ATTAQUER !</button><button id="v39-abandon" class="v39-surrender" type="button" onclick="v39Abandon()">PAYER L'IMPÔT</button></div><div class="v39-footer" id="v39-detail">1 carte sacrifiée par attaque · 10 % critique · 5 cartes d'huissier récupérables maximum</div></div>
 </div></div>
-<script src="v39.js"></script><script src="v41.js"></script><script src="v42-market.js"></script><script src="v42-evolution.js"></script><script src="v43.js"></script><script src="v44-treasures.js"></script><script src="v45.js"></script><script src="v45-fiscal.js"></script><script src="v461-gifts.js"></script><script src="v462.js"></script><script src="v463.js"></script><script src="v464.js"></script><script src="v47-interface.js?v=470"></script>
+<script src="v39.js"></script><script src="v41.js"></script><script src="v42-market.js"></script><script src="v42-evolution.js"></script><script src="v43.js"></script><script src="v44-treasures.js"></script><script src="v45.js"></script><script src="v45-fiscal.js"></script><script src="v461-gifts.js"></script><script src="v462.js"></script><script src="v463.js"></script><script src="v464.js"></script><script src="v47-interface.js?v=471"></script>
 </body>
 </html>
 
