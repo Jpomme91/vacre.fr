@@ -27,7 +27,7 @@ function habillerMenu(){
 
 /* Barre du bas sur téléphone */
 const barre=document.createElement('nav');barre.className='v47-onglets';barre.setAttribute('aria-label','Accès rapide');
-for(const p of ['accueil','boutique','collection','journal','market']){
+for(const p of ['boutique','collection','accueil','journal','market']){
  const b=document.createElement('button');b.type='button';b.dataset.v47Page=p;b.innerHTML=icone(p)+'<span>'+NOMS[p]+'</span>';
  b.addEventListener('click',()=>window.v2Navigate(p));barre.append(b);
 }
