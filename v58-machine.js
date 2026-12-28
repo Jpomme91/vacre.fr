@@ -3,7 +3,7 @@
 'use strict';
 const root=document.getElementById('casino'),avant=root?.querySelector('.r52');if(!avant)return;
 /* l'ordre compte : le serveur renvoie des numéros de 0 à 7 */
-const IMAGES=[['visage.webp','le visage fondu'],['tom.webp','le chat qui chante'],['or.svg','le Vacre couronné'],['chien.webp','le chien frisé'],['chauve.webp','le chien chauve'],['lunettes.svg','le Vacre à lunettes'],['balle.webp','la balle qui dort'],['zombie.webp','le zombie']].map(([f,n])=>({src:'machine-'+f+'?v=580',nom:n}));
+const IMAGES=[['visage.webp','le visage fondu'],['tom.webp','le chat qui chante'],['chaton.webp','le chaton qui crie'],['chien.webp','le chien frisé'],['chauve.webp','le chien chauve'],['biche.webp','la biche en état de choc'],['balle.webp','la balle qui dort'],['zombie.webp','le zombie']].map(([f,n])=>({src:'machine-'+f+'?v=581',nom:n}));
 const calme=matchMedia('(prefers-reduced-motion:reduce)'),fmt=n=>Number(n).toLocaleString('fr-FR',{maximumFractionDigits:0}),dodo=ms=>new Promise(f=>setTimeout(f,ms));
 const user=()=>{try{return currentUser}catch(e){return null}},rpc=async(n,a={})=>{const {data,error}=await supabaseClient.rpc(n,a);if(error)throw error;return data};
 const page=document.createElement('div');page.className='m58';
