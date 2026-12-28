@@ -202,3 +202,17 @@ window.revealCard=async function(card,number,total){
  await v31Wait(tier.big?700:220);f.busy=false;arrows();if(neuf)renderCollection();
 };
 })();
+
+/* 5.4 — Changer d'onglet range les cartes du dernier booster : l'accueil redevient propre. */
+(function(){
+const $=id=>document.getElementById(id),aller=window.v2Navigate;
+window.v2Navigate=function(...a){
+ const avant=document.body.dataset.v2Page||'accueil',r=aller.apply(this,a);
+ let encore=false;try{encore=opening}catch(e){}
+ if(encore||document.body.dataset.v2Page===avant)return r;
+ const scene=$('reveal-stage'),bilan=$('pack-results');if(!scene||!bilan)return r;
+ if(scene.contains(bilan))scene.after(bilan);
+ bilan.replaceChildren();scene.replaceChildren();scene.className='reveal-stage';scene.removeAttribute('style');$('opening-title').textContent='';$('reveal-counter').textContent='';
+ return r;
+};
+})();
