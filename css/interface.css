@@ -117,6 +117,7 @@ body[data-v2-page=accueil] #ouvrir.open-zone{display:block!important}
 .open-inner>*{grid-column:1!important}
 .open-inner>.v47-paquet{grid-column:2!important;grid-row:1/span 7!important;align-self:center!important;justify-self:center!important}
 #ouvrir h2{grid-column:1!important;font-size:clamp(42px,6vw,76px)!important;font-weight:900!important;line-height:.95!important;letter-spacing:-.05em!important;color:var(--encre)!important;margin:0 0 10px!important;text-transform:lowercase!important;text-align:left!important}
+#ouvrir .open-description strong{display:block!important;margin:0 0 8px!important;font-size:clamp(21px,2.3vw,29px)!important;font-weight:900!important;line-height:1.15!important;letter-spacing:-.03em!important;color:var(--encre)!important}
 #ouvrir .open-description{font-size:20px!important;font-weight:600!important;color:#3d3a2a!important;margin:0 0 24px!important;text-align:left!important}
 .booster-balance{width:auto!important;max-width:none!important;flex-direction:row!important;display:flex!important;align-items:center!important;gap:16px!important;justify-content:flex-start!important;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0 0 4px!important;color:var(--encre)!important}
 .stock-left{width:auto!important;margin:0!important;padding:0!important;text-align:left!important;flex-direction:row!important;justify-content:flex-start!important;display:flex!important;align-items:baseline!important;gap:10px!important;color:var(--encre)!important}

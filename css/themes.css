@@ -1,6 +1,7 @@
 /* VACRE 5.5 — Thèmes. Chargé en premier : dans une couche, le premier !important gagne. Crème et Nuit n'ont besoin de rien ici. */
 @font-face{font-family:Selawik;font-weight:200 500;font-display:swap;src:url(../fonts/selawik-400.woff2) format('woff2')}
-@font-face{font-family:Selawik;font-weight:600 1000;font-display:swap;src:url(../fonts/selawik-600.woff2) format('woff2')}
+@font-face{font-family:Selawik;font-weight:600 699;font-display:swap;src:url(../fonts/selawik-600.woff2) format('woff2')}
+@font-face{font-family:Selawik;font-weight:700 1000;font-display:swap;src:url(../fonts/selawik-700.woff2) format('woff2')}
 @layer themes{
 /* ---------- Frutiger Aero : ciel, herbe, bulles, verre et boutons gélifiés ---------- */
 body[data-theme=aero]{--jaune:#a9e34b;--jaune-fort:#4c9a12;--encre:#0a4672;--papier:#e9f7ff;--creme:#dff2fd;--carte:#fff;--trait:#a9d3ea;--texte:#0a3350;--doux:#38607b;--accent-texte:#2e6f05;--ok:#1f7a3a;--non:#b3263a;
@@ -23,6 +24,7 @@ body[data-theme=aero] footer:not(dialog *){background:none!important;border:0!im
 body[data-theme=aero] :is(.v2-header-actions>*,.v2-drawer-links button[aria-current=page],.v47-onglets button[aria-current=page],.s54-plein,.p52-plein,.v50-or,.open-inner button){box-shadow:inset 0 1px 0 #ffffffd9,0 1px 3px #0a467259!important}
 body[data-theme=aero] :is(.open-inner button.v47-plein,#open-one){color:#fff!important}
 body[data-theme=aero],body[data-theme=aero] *:not(svg,svg *){font-family:Selawik,Nunito,"Segoe UI",system-ui,sans-serif!important}
+body[data-theme=aero] #ouvrir h2{-webkit-text-stroke:.022em currentColor!important;letter-spacing:-.03em!important}body[data-theme=aero] #ouvrir .open-description strong{-webkit-text-stroke:.018em currentColor!important}
 /* ---------- Bonbon ---------- */
 body[data-theme=bonbon]{--jaune:#ff9ec4;--jaune-fort:#c23d78;--encre:#5a2145;--papier:#fff1f6;--creme:#fde0ec;--carte:#fff;--trait:#f3c4d8;--texte:#4d1a3a;--doux:#87516d;--accent-texte:#a32a63;--ok:#1f7a5c;--non:#b3263a;--fond-creme:#e2f7ee!important}
 body[data-theme=bonbon] #ouvrir .open-description{color:#5a2145!important}
