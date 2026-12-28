@@ -52,7 +52,7 @@
 
 <link rel="stylesheet" href="css/themes.css?v=552">
 <link rel="stylesheet" href="css/base.css?v=471">
-<link rel="stylesheet" href="css/v52.css?v=550">
+<link rel="stylesheet" href="css/v52.css?v=560">
 <link rel="stylesheet" href="css/v54-virement.css?v=550">
 <link rel="stylesheet" href="css/interface.css?v=554">
 </head>
@@ -433,6 +433,7 @@ Ajouter
 <h2>social</h2>
 <div id="v28-gifts" hidden></div>
 <div id="s54"></div>
+<div id="p56"></div>
 </section>
 
 <section id="v28-zone" class="v28-zone"><div class="v2-section-kicker">VACRE 3.1 · NOUVEAUTÉS</div><h2>La communauté VACRE</h2>
@@ -563,6 +564,7 @@ id="collection-grid">
 <div><dt>E-mail, pseudo et mot de passe</dt><dd>Pour créer ton compte et te reconnaître. Le mot de passe est chiffré, personne ne peut le lire. Base légale : le service que tu demandes en t’inscrivant.</dd></div>
 <div><dt>Ta partie : cartes, urabucks, achats, quêtes, compagnon, jeux du casino</dt><dd>Pour que le jeu fonctionne et reste équitable. Base légale : le même service.</dd></div>
 <div><dt>Messages, propositions, votes, demandes d’amis et échanges</dt><dd>Pour faire vivre la communauté. Les publications sont visibles par les autres joueurs. Base légale : le même service.</dd></div>
+<div><dt>Parrainage</dt><dd>Seulement si tu utilises un code : qui t’a invité, et combien de boosters tu as ouverts sur combien de jours, pour débloquer vos God Packs. Ton parrain voit cette progression. Base légale : le même service.</dd></div>
 <div><dt>Bio, cartes favorites et photo de profil</dt><dd>Seulement si tu en ajoutes. La photo est recadrée sur ton appareil, sans son lieu ni sa date. Base légale : ton accord, que tu retires en les effaçant.</dd></div>
 <div><dt>Date de naissance</dt><dd>Facultative. Elle sert au God Pack d’anniversaire et à vérifier les 15 ans demandés pour mettre une photo. Elle n’apparaît jamais sur ton profil. Base légale : ton accord.</dd></div>
 <div><dt>Dernière connexion</dt><dd>Affichée sur ton profil, sauf si tu décoches l’option. Base légale : l’intérêt légitime à montrer qui est là pour jouer.</dd></div>
@@ -618,6 +620,9 @@ id="collection-grid">
         <label for="signup-birthday">Date de naissance</label>
         <input id="signup-birthday" type="date" autocomplete="bday" min="1900-01-01" aria-describedby="signup-birthday-aide">
         <p id="signup-birthday-aide" class="signup-aide">Le jour de ton anniversaire, tu reçois 30 cartes légendaires et mythiques. Personne d’autre ne la voit, et tu peux laisser vide.</p>
+        <label for="signup-parrain">Code de parrainage</label>
+        <input id="signup-parrain" type="text" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="signup-parrain-aide">
+        <p id="signup-parrain-aide" class="signup-aide">Si un ami t’a invité. Vous gagnerez chacun un God Pack de 15 cartes. Sinon, laisse vide.</p>
         <label class="cgu"><input id="signup-ok" type="checkbox" required><span>J’ai 15 ans ou plus, ou l’accord d’un parent, et j’ai lu les <button type="button" onclick="toggleAccount(false);v2Navigate('mentions')">règles et la page sur mes données</button>.</span></label>
         <button class="account-submit" type="submit">CRÉER MON COMPTE</button>
       </form>
@@ -2246,7 +2251,7 @@ async function signupAccount(event){
   if(birthday&&birthday>new Date().toISOString().slice(0,10)){setAccountStatus("Entre une date de naissance valide.",true);return;}
   if(!username){ setAccountStatus("Choisis un pseudo.",true); return; }
   setAccountStatus("Création du compte…");
-  const {data,error}=await supabaseClient.auth.signUp({email,password,options:{data:birthday?{username,birthday}:{username}}});
+  const {data,error}=await supabaseClient.auth.signUp({email,password,options:{data:{username,...(birthday?{birthday}:{}),...(window.v56Code?.()||{})}}});
   if(error){ setAccountStatus(error.message,true); return; }
   if(data.session){
     await activateUser(data.user);
@@ -3682,7 +3687,7 @@ function v38ProfileUpdate(){
 <div class="v39-hud player"><span>VACREUR</span><div class="v39-pvbar"><i id="v39-player-bar"></i></div><small id="v39-player-hp">PV 100/100</small></div></div>
 <div class="v39-commands"><div id="v39-message" class="v39-message" role="status">L'huissier demande des justificatifs…</div><div class="v39-commands-bar"><select id="v39-card" class="v39-select" aria-label="Choisir un Vacre à sacrifier"></select><button id="v39-attack" type="button" onclick="v39Attack()">ATTAQUER !</button><button id="v39-abandon" class="v39-surrender" type="button" onclick="v39Abandon()">PAYER L'IMPÔT</button></div><div class="v39-footer" id="v39-detail">1 carte sacrifiée par attaque · 10 % critique · 5 cartes d'huissier récupérables maximum</div></div>
 </div></div>
-<script src="v39.js?v=510"></script><script src="v41.js?v=520"></script><script src="v42-market.js"></script><script src="v42-evolution.js"></script><script src="v51-arbre.js?v=510"></script><script src="v43.js?v=510"></script><script src="v44-treasures.js"></script><script src="v45.js?v=500"></script><script src="v45-fiscal.js?v=510"></script><script src="v461-gifts.js"></script><script src="v462.js"></script><script src="v463.js?v=510"></script><script src="v51-musee.js?v=510"></script><script src="v464.js?v=520"></script><script src="v47-interface.js?v=555"></script><script src="v48-chaudron.js?v=520"></script><script src="v49-boosters.js?v=550"></script><script src="v50-casino.js?v=550"></script><script src="v51-roue.js?v=510"></script><script src="v51-boutique.js?v=510"></script><script src="v52-banque.js?v=520"></script><script src="v52-quetes.js?v=520"></script><script src="v52-profil.js?v=542"></script><script src="v52-roulette.js?v=541"></script><script src="v52-reactions.js?v=520"></script><script src="v54-virement.js?v=540"></script><script src="v54-social.js?v=540"></script><script src="v54-moderation.js?v=540"></script><script src="v53-appli.js?v=550"></script>
+<script src="v39.js?v=510"></script><script src="v41.js?v=520"></script><script src="v42-market.js"></script><script src="v42-evolution.js"></script><script src="v51-arbre.js?v=510"></script><script src="v43.js?v=510"></script><script src="v44-treasures.js"></script><script src="v45.js?v=500"></script><script src="v45-fiscal.js?v=510"></script><script src="v461-gifts.js"></script><script src="v462.js"></script><script src="v463.js?v=510"></script><script src="v51-musee.js?v=510"></script><script src="v464.js?v=520"></script><script src="v47-interface.js?v=555"></script><script src="v48-chaudron.js?v=520"></script><script src="v49-boosters.js?v=550"></script><script src="v50-casino.js?v=550"></script><script src="v51-roue.js?v=510"></script><script src="v51-boutique.js?v=510"></script><script src="v52-banque.js?v=520"></script><script src="v52-quetes.js?v=520"></script><script src="v52-profil.js?v=542"></script><script src="v52-roulette.js?v=541"></script><script src="v52-reactions.js?v=520"></script><script src="v54-virement.js?v=540"></script><script src="v54-social.js?v=560"></script><script src="v56-parrainage.js?v=560"></script><script src="v54-moderation.js?v=540"></script><script src="v53-appli.js?v=550"></script>
 </body>
 </html>
 

@@ -72,16 +72,20 @@ async function repondre(t,oui,b){
   await v23RefreshInventory();
  }catch(e){dire(e.message)}finally{occupe=false;b.disabled=false;charger();window.v243RefreshBadges?.()}
 }
+/* la scène d'ouverture vit dans la page boosters : on l'emprunte le temps du cadeau */
+async function scene(titre,l){
+ const place=document.getElementById('v28-gift-reveal'),pris=['opening-title','reveal-stage','reveal-counter','pack-results'].map(i=>{const n=document.getElementById(i);return {n,p:n.parentNode,s:n.nextSibling}});
+ pris.forEach(x=>place.append(x.n));document.getElementById('opening-title').textContent=titre;
+ try{await revealSequence(l)}finally{pris.forEach(({n,p,s})=>s&&s.parentNode===p?p.insertBefore(n,s):p.append(n))}
+}
+window.v54Scene=scene;
 async function ouvrirBooster(g,b){
  if(occupe)return;occupe=true;b.disabled=true;
  try{
   if(!(await v28PackIntro('UN CADEAU DE '+g.nom)))return;
   window.v243PreCounts={...v23Inventory};window.v23PreviouslyOwned=new Set(Object.keys(v23Inventory).filter(n=>v23Inventory[n]>0));
   const d=await rpc('vacre_28_open_gift',{p_id:g.id}),l=(d.cards||[]).map(c=>cards.find(x=>x.name===c.name)||c);if(Array.isArray(d.collection))collection=d.collection;
-  /* la scène d'ouverture vit dans la page boosters : on l'emprunte le temps du cadeau */
-  const place=document.getElementById('v28-gift-reveal'),pris=['opening-title','reveal-stage','reveal-counter','pack-results'].map(i=>{const n=document.getElementById(i);return {n,p:n.parentNode,s:n.nextSibling}});
-  pris.forEach(x=>place.append(x.n));document.getElementById('opening-title').textContent='LE BOOSTER DE '+g.nom.toUpperCase();
-  try{await revealSequence(l)}finally{pris.forEach(({n,p,s})=>s&&s.parentNode===p?p.insertBefore(n,s):p.append(n))}
+  await scene('LE BOOSTER DE '+g.nom.toUpperCase(),l);
   await v23RefreshInventory();window.v28Completion?.();
  }catch(e){dire(e.message)}finally{occupe=false;b.disabled=false;charger();window.v243RefreshBadges?.()}
 }
