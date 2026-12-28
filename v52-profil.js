@@ -110,12 +110,20 @@ function modifier(v,anniv){
  v.append(ph,lb,bio,el('h4',null,'Les trois cartes de ta vitrine'),trio,l1,l2,ok,msg);if(anniv)v.append(anniv);
 }
 
+/* L'iPhone glisse un bloc Exif même dans une image redessinée, et le serveur le refuse. On ne garde que l'image et ses couleurs. */
+function sansInfos(b64){
+ const o=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));if(o[0]!==255||o[1]!==216)return b64;
+ const garde=[o.subarray(0,2)];let i=2;
+ while(i+4<=o.length&&o[i]===255&&o[i+1]!==218){const t=o[i+1],n=2+o[i+2]*256+o[i+3];if(!((t>=225&&t<=239&&t!==226&&t!==238)||t===254))garde.push(o.subarray(i,i+n));i+=n}
+ garde.push(o.subarray(i));let r='';for(const g of garde)for(let k=0;k<g.length;k+=8192)r+=String.fromCharCode(...g.subarray(k,k+8192));return btoa(r);
+}
+
 /* ---------- Recadrage : glisser et zoomer dans le rond. L'image est redessinée, donc sans lieu ni date. ---------- */
 async function recadrer(fichier,envoyer){
  const url=URL.createObjectURL(fichier),im=new Image();
  const d=el('dialog','p52-cadre'),c=el('canvas'),z=el('input'),m=el('p','p52-msg'),T=280;c.width=c.height=T*2;z.type='range';z.min='1';z.max='4';z.step='.01';z.value='1';z.setAttribute('aria-label','Zoom');m.setAttribute('role','status');
  const fin=()=>{URL.revokeObjectURL(url);d.close();d.remove()};
- const ok=bouton('utiliser cette photo',async()=>{ok.disabled=true;m.textContent='Envoi…';const s=document.createElement('canvas');s.width=s.height=320;dessine(s.getContext('2d'),320);let q=.86,b;do{b=s.toDataURL('image/jpeg',q).split(',')[1];q-=.12}while(b.length>88000&&q>.2);try{await envoyer(b);fin()}catch(e){m.textContent=e.message;ok.disabled=false}},'p52-plein');
+ const ok=bouton('utiliser cette photo',async()=>{ok.disabled=true;m.textContent='Envoi…';const s=document.createElement('canvas');s.width=s.height=320;dessine(s.getContext('2d'),320);let q=.86,b;do{b=sansInfos(s.toDataURL('image/jpeg',q).split(',')[1]);q-=.12}while(b.length>88000&&q>.2);try{await envoyer(b);fin()}catch(e){m.textContent=e.message;ok.disabled=false}},'p52-plein');
  const pied=el('div','p52-pied');pied.append(bouton('annuler',fin),ok);d.append(el('h3',null,'Place ta photo'),c,z,m,pied);
  let x=0,y=0;const g=c.getContext('2d'),borne=()=>{const k=Math.max(1/im.width,1/im.height)*z.value,w=(im.width*k-1)/2,h=(im.height*k-1)/2;x=Math.min(w,Math.max(-w,x));y=Math.min(h,Math.max(-h,y));return k};
  function dessine(g,S){const k=borne();g.fillStyle='#fff';g.fillRect(0,0,S,S);g.imageSmoothingQuality='high';g.drawImage(im,S*(.5+x-im.width*k/2),S*(.5+y-im.height*k/2),im.width*k*S,im.height*k*S)}
