@@ -17,7 +17,7 @@ function roue(){
  <g id="r52-bille" style="display:none"><circle r="7.500" fill="#0005" cx="2" cy="3"/><circle r="7.500" fill="#fdfdf8" stroke="#9b9b92"/><circle r="2.200" cx="-2.500" cy="-2.500" fill="#fff"/></g><g id="r52-passager" style="display:none"></g></svg>`.replace(/(\d)\.([25])00/g,'$1.$2');
 }
 const nums=[...Array(37).keys()];
-const nav=document.createElement('div');nav.className='r52-choix';nav.setAttribute('role','group');nav.setAttribute('aria-label','Choisir une table');nav.innerHTML='<button type="button" data-t="blackjack" aria-pressed="true">blackjack</button><button type="button" data-t="roulette" aria-pressed="false">roulette</button>';top.after(nav);
+const nav=document.createElement('div');nav.className='r52-choix';nav.setAttribute('role','group');nav.setAttribute('aria-label','Choisir une table');nav.innerHTML='<button type="button" data-t="blackjack" aria-pressed="true">blackjack</button><button type="button" data-t="roulette" aria-pressed="false">roulette</button><button type="button" data-t="machine" aria-pressed="false">machine à sous</button>';top.after(nav);
 const page=document.createElement('div');page.className='r52';page.innerHTML=`<div class="r52-table"><div class="r52-gauche"><div class="r52-roue">${roue()}</div></div>
 <div class="r52-droite"><div class="r52-haut"><div id="r52-pet"></div><div id="r52-dit" role="status"></div><output id="r52-num" hidden></output></div>
 <div id="r52-ura"><div class="v50-jetons">${JETONS.map(c=>`<button type="button" data-j="${c[0]}" aria-pressed="${c[0]===100}" aria-label="Prendre un jeton de ${c[0]}">${jeton(...c)}</button>`).join('')}</div><div class="v50-ligne r52-mise"><label>Mise <input id="r52-prise" type="number" inputmode="numeric" min="10" step="1" value="100"> U</label><button type="button" id="r52-max" class="v50-max">max</button></div></div>
@@ -155,8 +155,8 @@ async function manege(){
   dire(auHasard(['Tout tourne. Tout. Même toi.','Je veux une prime de risque.','Plus jamais. Enfin… c’était rapide.']));setTimeout(()=>{if(!occupe&&!rapt)croupier()},2600);
  }finally{passager=false;g.style.display='none';g.replaceChildren();$('pet').classList.remove('parti');occupe=false;peindre()}
 }
-function table(t){root.dataset.table=t;nav.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===t)));if(t==='roulette')ouvrir()}
-nav.querySelectorAll('button').forEach(b=>b.onclick=()=>table(b.dataset.t));top.querySelector('p').textContent='Deux tables, un seul conseil : ne mise jamais ta carte préférée.';
-const nv=window.v2Navigate;window.v2Navigate=function(p,...a){const r=nv.call(this,p,...a);if(p==='casino'&&root.dataset.table==='roulette')ouvrir();return r};
+function table(t){root.dataset.table=t;nav.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===t)));if(t==='roulette')ouvrir();if(t==='machine')window.v58Ouvrir?.()}
+nav.querySelectorAll('button').forEach(b=>b.onclick=()=>table(b.dataset.t));top.querySelector('p').textContent='Trois jeux, un seul conseil : ne mise jamais ta carte préférée.';
+const nv=window.v2Navigate;window.v2Navigate=function(p,...a){const r=nv.call(this,p,...a);if(p==='casino'&&root.dataset.table==='roulette')ouvrir();if(p==='casino'&&root.dataset.table==='machine')window.v58Ouvrir?.();return r};
 croupier();dire('Prends un jeton et pose-le sur une case.');table('blackjack');peindre();
 })();
