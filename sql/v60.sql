@@ -29,7 +29,7 @@ INSERT INTO public.vacre_60_messages(ordre,cle,nom,genre,rappel,page,titre,texte
  (5,'arbre_fruit','Vacre à cueillir','quotidien',true,'arbre','Un Vacre a poussé','{carte} est mûr. Viens le cueillir.'),
  (6,'boutique_jour','Nouvelle boutique du jour','quotidien',true,'boutique','La boutique a changé','Nouvelles cartes et nouveaux packs, jusqu’à minuit.'),
  (7,'promo','Promotions','quotidien',false,'boutique','Promo à la boutique','{detail}'),
- (8,'quetes_pretes','Récompenses de quêtes','quotidien',true,'journal','{nombre} récompense(s) à prendre','Tu as fini des quêtes. Passe récupérer ton dû.'),
+ (8,'quetes_pretes','Récompenses de quêtes','quotidien',true,'journal','Quêtes finies : {nombre}','Passe récupérer tes récompenses.'),
  (9,'quetes_semaine','Fin des quêtes de la semaine','quotidien',true,'journal','Dernier soir pour tes quêtes','Les quêtes de la semaine repartent à zéro à minuit.'),
  (10,'ami_demande','Demandes d’amis','amis',false,'amis','{joueur} veut être ton ami','Accepte ou refuse sa demande.'),
  (11,'ami_accepte','Demandes acceptées','amis',false,'amis','{joueur} a accepté ta demande','Vous pouvez vous offrir des cartes et des boosters.'),
