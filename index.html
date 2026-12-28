@@ -71,6 +71,7 @@
     <button id="v34-nav" onclick="v2Navigate('v34-bank')">🏦 Banque <span>↗</span></button>
     <button onclick="v2Navigate('roue')">VACRE Wheel <span>↗</span></button>
     <button onclick="v2Navigate('vacrerie')">✦ La Vacrerie <span>↗</span></button>
+    <button onclick="v2Navigate('casino')">Casino <span>↗</span></button>
     <div class="v29-menu-group">COMMUNAUTÉ</div>
     <button onclick="v2Navigate('amis')">Social <span id="v23-social-badge" class="v23-badge" hidden>0</span> <span id="v23-trade-mark" hidden>!</span> <span>↗</span></button>
     <button onclick="v2Navigate('assemblee')">🌐 Communauté <span>↗</span></button>
@@ -436,7 +437,7 @@ Ajouter
 <article class="v28-panel"><h3>🤝 Demandes de Vacres</h3><p>Demande une carte à la communauté, ou offre un exemplaire à quelqu'un.</p><div class="v28-row"><select id="v28-request-card" aria-label="Carte recherchée"></select><button onclick="v28Ask()">DEMANDER</button></div><div id="v28-requests"></div></article>
 <article class="v28-panel"><h3>🏆 Collection complète</h3><p>Possède chaque carte du catalogue pour gagner le badge 100 % VACRE et 500 urabucks.</p><div id="v28-completion">Chargement…</div><button id="v28-claim" onclick="v28Claim()" hidden>RÉCUPÉRER LA RÉCOMPENSE</button></article>
 <article class="v28-panel"><h3>🎁 Offrir un booster</h3><p>50 urabucks · Le destinataire l'ouvrira lui-même depuis Social.</p><select id="v28-friend" aria-label="Destinataire"></select><button onclick="v28SendPack()">OFFRIR UN BOOSTER</button><p id="v28-gift-status" role="status"></p></article>
-<article class="v28-panel"><h3>⚙️ Ouverture des boosters</h3><label class="v28-row"><input type="checkbox" id="v28-manual" onchange="v28SetManual(this.checked)"> Révéler les cartes une par une (clic manuel)</label><p>Tu peux toujours passer les animations avec « Tout récupérer ».</p></article></div></section>
+<article class="v28-panel"><h3>⚙️ Ouverture des boosters</h3><label class="v28-row"><input type="checkbox" id="v28-manual" onchange="v28SetManual(this.checked)"> Retourner les cartes sans suspense</label><p>Tu peux toujours passer les animations avec « Tout récupérer ».</p></article></div></section>
 <!-- VACRE MARKET -->
 
 <section id="vacrebot" aria-labelledby="vb-heading"><div class="vb-wrap"><div class="vb-kicker">✦ PROJET CLASSIFIÉ / ÉDITION 3.8</div><h2 id="vb-heading" class="vb-title">URA BOT</h2><p class="vb-intro">Huit composants légendaires. Un robot à reconstruire. Les doublons ne t'aideront pas à combler les pièces manquantes : seules les cartes que tu possèdes actuellement activent les éléments du robot.</p><div class="vb-layout"><div class="vb-hangar" id="vb-hangar"><div class="vb-hangar-head">HANGAR 03 · <b>PROTOCOLE DE RECONSTRUCTION</b></div><svg class="vb-robot" viewBox="0 0 440 640" role="img" aria-label="Robot URA BOT composé de huit pièces interactives" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="vb-metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f8e5a3"/><stop offset=".3" stop-color="#9d742f"/><stop offset=".57" stop-color="#e4b857"/><stop offset="1" stop-color="#53482d"/></linearGradient></defs>
@@ -449,6 +450,7 @@ Ajouter
 <g data-vb-part="1"><path class="vb-part" d="M182 73 L255 73 L279 111 L272 169 L248 190 L189 190 L164 169 L158 113Z"/><path class="vb-detail" d="M174 117 L266 117 M193 162 L248 162"/><path d="M177 130 L207 135 L204 148 L177 143Z M231 135 L261 130 L261 143 L234 148Z" class="vb-eye" data-vb-eye="1"/></g>
 <g data-vb-part="7"><path class="vb-part" d="M341 295 L364 283 L377 330 L369 395 L391 429 L370 448 L344 420 L332 344Z"/><path class="vb-detail" d="M346 337 L372 331"/><path class="vb-part" d="M364 114 L384 115 L393 281 L377 301 L354 282Z"/><path class="vb-detail" d="M366 165 L388 165"/></g>
 <path d="M218 73 L218 48 M210 48 L226 48" stroke="#a7b1b4" stroke-width="8" fill="none"/></svg><div class="vb-hangar-foot">SÉLECTIONNE UNE PIÈCE POUR L'INSPECTER</div></div><aside class="vb-panel"><h3>État du prototype</h3><div class="vb-count"><span id="vb-total">0</span><span> / 8 pièces différentes</span></div><div class="vb-progress"><div id="vb-bar"></div></div><div class="vb-list" id="vb-list"></div><p class="vb-status" id="vb-status" role="status">Connecte-toi pour afficher ta reconstruction.</p><div class="vb-reward"><strong>✦ URA BOT COMPLET ✦</strong><p id="vb-reward-info">Réunis les huit pièces différentes simultanément pour obtenir une carte mythique exclusive, une seule fois par compte.</p><button id="vb-activate" type="button" disabled>ACTIVER LE URA BOT</button></div></aside></div></div></section>
+<section id="casino" aria-labelledby="v50-titre"></section>
 <section id="vacrerie" class="vx-page" aria-labelledby="vx-heading">
  <div class="vx-shell">
   <div class="vx-head"><span>✦ LA VACRERIE ✦</span><h2 id="vx-heading">LA VACRERIE</h2><p>Bienvenue dans l’atelier du vacre</p></div>
@@ -1791,7 +1793,7 @@ i++
 ){
 
 if(window.v28Skip)break;
-if(window.v28Manual)await v28AwaitClick();
+if(i>0)await window.v49Next?.();
 if(window.v28Skip)break;
 await revealCard(
 cardsOpened[i],
@@ -1800,7 +1802,7 @@ cardsOpened.length
 );
 if(!cardsOpened[i].is_urabucks&&!v23PreviouslyOwned.has(cardsOpened[i].name)&&!v23Seen.has(cardsOpened[i].name)){
  window.v24LastOpenedNew.add(cardsOpened[i].name);if(!currentUser)window.v24GuestFirstObtained[cardsOpened[i].name] ||= new Date().toISOString();
- const st=document.getElementById('reveal-stage');const badge=document.createElement('div');badge.className='v23-new';badge.textContent='NOUVEAU';st.append(badge);await sleep(1050);
+ const st=document.getElementById('reveal-stage');const badge=document.createElement('div');badge.className='v23-new';badge.textContent='NOUVEAU';st.append(badge);
 }
 v23Seen.add(cardsOpened[i].name);
 
@@ -1810,7 +1812,7 @@ Petite pause entre les cartes
 */
 
 if(window.v28Skip)break;
-if(!window.v28Manual)await v31Wait(350);
+if(i===cardsOpened.length-1)await window.v49Next?.();
 
 }
 
@@ -2730,7 +2732,7 @@ setInterval(()=>{if(currentUser){v23LoadTransfers();refreshVACREFriends();}},300
 </script>
 <script id="v2-navigation-script">
 (function(){
-const valid=new Set(['arbre','accueil','boutique','collection','journal','amis','market','roue','vacrerie','convertisseur','suggestions','assemblee','profil','parametres','mentions','vacre-pet','surprise','v34-bank']);
+const valid=new Set(['arbre','accueil','boutique','collection','journal','amis','market','roue','vacrerie','convertisseur','suggestions','assemblee','profil','parametres','mentions','vacre-pet','surprise','v34-bank','casino']);
 window.v2ToggleMenu=function(open){document.body.classList.toggle('v2-menu-open',!!open);document.getElementById('v2-menu-trigger')?.setAttribute('aria-expanded',String(!!open));};
 
 /* God Pack de compensation : attribution et contrôle entièrement côté Supabase. */
@@ -2953,7 +2955,7 @@ function v31Switch(label,desc,checked,onChange){const row=vpNode('label',undefin
 function vpRenderSettings(){const root=document.getElementById('vp-settings-body');root.replaceChildren();const intro=vpNode('p','Personnalise ton expérience VACRE.','v31-intro');root.append(intro);
  const profile=vpCard('◉ Mon profil');profile.classList.add('v31-panel');profile.append(vpNode('p','Avatar, biographie, Vacres favoris et confidentialité.','vp-muted'));const edit=vpButton('MODIFIER MON PROFIL ↗',()=>{const editor=document.getElementById('v31-profile-editor');editor.hidden=!editor.hidden;if(!editor.hidden){vpRenderProfileEditor();editor.scrollIntoView({behavior:'smooth',block:'nearest'})}});profile.append(edit);root.append(profile);
  const appearance=vpCard('◐ Apparence');appearance.classList.add('v31-panel');appearance.append(v31Switch('Mode sombre','Active le thème sombre sur tout VACRE.',document.body.classList.contains('vacre-dark'),on=>{const btn=document.getElementById('vacre-theme-toggle');if(document.body.classList.contains('vacre-dark')!==on)btn?.click()}));root.append(appearance);
- const packs=vpCard('✦ Ouverture des boosters');packs.classList.add('v31-panel');packs.append(v31Switch('Ouverture manuelle','Révèle chaque carte instantanément, à ton rythme.',window.v28Manual,on=>{v28SetManual(on);const old=document.getElementById('v28-manual');if(old)old.checked=on;v31SyncSpeed()}));const speedBox=vpNode('div',undefined,'v31-speed-box');speedBox.id='v31-speed-box';const speedHeader=vpNode('div',undefined,'v31-speed-header');speedHeader.append(vpNode('strong','Vitesse d’ouverture'));const speedValue=vpNode('span',window.v31Speed<35?'Lente':window.v31Speed<75?'Normale':'Rapide');speedValue.id='v31-speed-value';speedHeader.append(speedValue);speedBox.append(speedHeader,vpNode('p','Vers la gauche : plus lent · vers la droite : plus rapide.','vp-muted'));const range=vpNode('input');range.type='range';range.min='0';range.max='100';range.step='5';range.value=String(window.v31Speed);range.id='v31-speed-range';range.setAttribute('aria-label','Vitesse d’ouverture automatique');range.oninput=()=>v31SetSpeed(range.value);speedBox.append(range);const ends=vpNode('div',undefined,'v31-speed-ends');ends.append(vpNode('span','LENT 🐢'),vpNode('span','RAPIDE ⚡'));speedBox.append(ends);packs.append(speedBox);packs.append(vpNode('p','En mode manuel, les animations légendaires et mythiques restent actives.','vp-muted'));root.append(packs);
+ const packs=vpCard('✦ Ouverture des boosters');packs.classList.add('v31-panel');packs.append(v31Switch('Révélation instantanée','Retourne les cartes sans suspense, sauf les légendaires et les mythiques.',window.v28Manual,on=>{v28SetManual(on);const old=document.getElementById('v28-manual');if(old)old.checked=on;v31SyncSpeed()}));const speedBox=vpNode('div',undefined,'v31-speed-box');speedBox.id='v31-speed-box';const speedHeader=vpNode('div',undefined,'v31-speed-header');speedHeader.append(vpNode('strong','Vitesse d’ouverture'));const speedValue=vpNode('span',window.v31Speed<35?'Lente':window.v31Speed<75?'Normale':'Rapide');speedValue.id='v31-speed-value';speedHeader.append(speedValue);speedBox.append(speedHeader,vpNode('p','Vers la gauche : plus lent · vers la droite : plus rapide.','vp-muted'));const range=vpNode('input');range.type='range';range.min='0';range.max='100';range.step='5';range.value=String(window.v31Speed);range.id='v31-speed-range';range.setAttribute('aria-label','Vitesse d’ouverture automatique');range.oninput=()=>v31SetSpeed(range.value);speedBox.append(range);const ends=vpNode('div',undefined,'v31-speed-ends');ends.append(vpNode('span','LENT 🐢'),vpNode('span','RAPIDE ⚡'));speedBox.append(ends);packs.append(speedBox);packs.append(vpNode('p','En mode manuel, les animations légendaires et mythiques restent actives.','vp-muted'));root.append(packs);
  const editor=vpNode('div',undefined,'v31-editor');editor.id='v31-profile-editor';editor.hidden=true;root.append(editor);v31SyncSpeed();
 }
 function v31SyncSpeed(){const range=document.getElementById('v31-speed-range');if(range)range.disabled=!!window.v28Manual;document.getElementById('v31-speed-box')?.classList.toggle('v31-disabled',!!window.v28Manual)}
@@ -3730,7 +3732,7 @@ function v38ProfileUpdate(){
 <div class="v39-hud player"><span>VACREUR</span><div class="v39-pvbar"><i id="v39-player-bar"></i></div><small id="v39-player-hp">PV 100/100</small></div></div>
 <div class="v39-commands"><div id="v39-message" class="v39-message" role="status">L'huissier demande des justificatifs…</div><div class="v39-commands-bar"><select id="v39-card" class="v39-select" aria-label="Choisir un Vacre à sacrifier"></select><button id="v39-attack" type="button" onclick="v39Attack()">ATTAQUER !</button><button id="v39-abandon" class="v39-surrender" type="button" onclick="v39Abandon()">PAYER L'IMPÔT</button></div><div class="v39-footer" id="v39-detail">1 carte sacrifiée par attaque · 10 % critique · 5 cartes d'huissier récupérables maximum</div></div>
 </div></div>
-<script src="v39.js"></script><script src="v41.js"></script><script src="v42-market.js"></script><script src="v42-evolution.js"></script><script src="v43.js"></script><script src="v44-treasures.js"></script><script src="v45.js"></script><script src="v45-fiscal.js"></script><script src="v461-gifts.js"></script><script src="v462.js"></script><script src="v463.js"></script><script src="v464.js"></script><script src="v47-interface.js?v=471"></script><script src="v48-chaudron.js?v=480"></script><script src="v49-boosters.js?v=490"></script>
+<script src="v39.js"></script><script src="v41.js"></script><script src="v42-market.js"></script><script src="v42-evolution.js"></script><script src="v43.js"></script><script src="v44-treasures.js"></script><script src="v45.js?v=500"></script><script src="v45-fiscal.js"></script><script src="v461-gifts.js"></script><script src="v462.js"></script><script src="v463.js"></script><script src="v464.js"></script><script src="v47-interface.js?v=500"></script><script src="v48-chaudron.js?v=480"></script><script src="v49-boosters.js?v=500"></script><script src="v50-casino.js?v=500"></script>
 </body>
 </html>
 
