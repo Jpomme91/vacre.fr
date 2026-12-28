@@ -34,7 +34,7 @@ INSERT INTO public.vacre_60_messages(ordre,cle,nom,genre,rappel,page,titre,texte
  (10,'ami_demande','Demandes d’amis','amis',false,'amis','{joueur} veut être ton ami','Accepte ou refuse sa demande.'),
  (11,'ami_accepte','Demandes acceptées','amis',false,'amis','{joueur} a accepté ta demande','Vous pouvez vous offrir des cartes et des boosters.'),
  (12,'cadeau_boosters','Boosters offerts','amis',false,'amis','{joueur} t’a offert des boosters','Viens les ouvrir.'),
- (13,'cadeau_carte','Cartes offertes','amis',false,'amis','Cadeau de {joueur}','Il y a une carte dedans. Laquelle ?'),
+ (13,'cadeau_carte','Cartes offertes','amis',false,'amis','Tu as reçu un cadeau de {joueur}','Il y a une carte dedans. Laquelle ?'),
  (14,'echange_recu','Échanges proposés','amis',false,'amis','{joueur} te propose un échange','{carte} contre ton {demande}.'),
  (15,'echange_accepte','Échanges acceptés','amis',false,'collection','Échange conclu avec {joueur}','{demande} est dans ta collection.'),
  (16,'echange_refuse','Échanges refusés','amis',false,'amis','{joueur} a refusé ton échange','{carte} revient dans ta collection.'),
@@ -43,17 +43,17 @@ INSERT INTO public.vacre_60_messages(ordre,cle,nom,genre,rappel,page,titre,texte
  (19,'offre_acceptee','Offres acceptées','ventes',false,'collection','Offre acceptée','{joueur} t’a vendu {carte}.'),
  (20,'offre_refusee','Offres refusées','ventes',false,'boutique','Offre refusée','{joueur} garde {carte}. Tente un autre prix.'),
  (21,'reponse','Réponses à tes messages','communaute',false,'suggestions','{joueur} t’a répondu','{message}'),
- (22,'votes_message','Votes sur tes messages','communaute',false,'suggestions','Ton message fait réagir','{nombre} joueurs ont voté dessus.'),
- (23,'votes_idee','Votes sur tes idées','communaute',false,'suggestions','Ton idée plaît','{nombre} joueurs ont voté pour « {carte} ».'),
+ (22,'votes_message','Votes sur tes messages','communaute',false,'suggestions','Ton message fait réagir','{votants} dessus.'),
+ (23,'votes_idee','Votes sur tes idées','communaute',false,'suggestions','Ton idée plaît','{votants} pour « {carte} ».'),
  (24,'carte_recue','Carte demandée reçue','communaute',false,'collection','{joueur} t’a donné {carte}','Ta demande de carte est exaucée.'),
  (25,'ami_cherche','Un ami cherche une carte que tu as','communaute',false,'assemblee','{joueur} cherche {carte}','Tu en as {nombre}. Tu peux lui en donner une.'),
  (26,'credit_bientot','Crédit à rembourser bientôt','argent',false,'v34-bank','Ton crédit se termine bientôt','Rembourse avant {heure}, sinon la dette grossit.'),
  (27,'credit_retard','Crédit en retard','argent',false,'v34-bank','Ton crédit est en retard','La dette grossit de 5 points par jour. Passe à la banque.'),
  (28,'credit_saisie','Interdit bancaire','argent',false,'v34-bank','Tu es interdit bancaire','Tes gains remboursent la dette en premier.'),
- (29,'isv_demain','Veille de l’impôt','argent',true,'v34-bank','L’impôt passe cette nuit','L’ISV est prélevé à minuit.'),
- (30,'isv_preleve','Impôt prélevé','argent',false,'v34-bank','ISV prélevé : {prix}','Le détail est dans ta banque.'),
- (31,'market_envol','Le cours s’envole','market',false,'market','Le Market s’envole','Le cours du Vacre monte vite. Tu en as {nombre}.'),
- (32,'market_chute','Le cours s’effondre','market',false,'market','Le Market s’effondre','Le cours du Vacre plonge. Tu en as {nombre}.'),
+ (29,'isv_demain','Veille de l’impôt','argent',true,'v34-bank','Attention, le fisc passe cette nuit !','L’ISV est prélevé à minuit.'),
+ (30,'isv_preleve','Impôt prélevé','argent',false,'v34-bank','Le fisc est passé…','Aïe ! Tu t’es fait prélever {prix}.'),
+ (31,'market_envol','Le cours s’envole','market',false,'market','Le Market s’envole','Le cours du Vacre monte vite. Tu en as {nombre}, ça te dirait pas d’en revendre ?'),
+ (32,'market_chute','Le cours s’effondre','market',false,'market','Le Market s’effondre','Le cours du Vacre baisse, ça te tenterait pas d’en acheter ?'),
  (33,'oeuf_eclos','Œuf éclos','pet',false,'vacre-pet','Ton œuf a éclos','Quelqu’un veut te rencontrer.'),
  (34,'pet_faim','Il a faim','pet',true,'vacre-pet','{nom} a faim','Un petit repas avant qu’il tombe malade ?'),
  (35,'pet_malade','Il est malade','pet',false,'vacre-pet','{nom} est malade','Soigne-le vite : il lui reste environ {nombre} h.'),
@@ -62,7 +62,7 @@ INSERT INTO public.vacre_60_messages(ordre,cle,nom,genre,rappel,page,titre,texte
  (38,'retour','Après une semaine d’absence','quotidien',true,'accueil','Le Vacre te cherche','Ça fait une semaine. Tes boosters prennent la poussière.'),
  (39,'photo_retiree','Photo retirée','compte',false,'mentions','Ta photo a été retirée','Elle ne respectait pas les règles. Tu pourras en remettre une dans 30 jours.'),
  (40,'signalement','Signalements','compte',false,'parametres','Un contenu a été signalé','Va voir dans les paramètres.'),
- (41,'essai','Essai','compte',false,'accueil','Ça marche !','Le Vacre sait où te trouver, maintenant.'),
+ (41,'essai','Essai','compte',false,'accueil','Ça marche !','Trouve le Vacre, et le Vacre viendra à toi.'),
  (42,'annonce','Annonces','annonces',false,'accueil','{titre}','{texte}');
 
 CREATE TABLE public.vacre_60_push_file(
@@ -125,10 +125,10 @@ BEGIN
    IF w::text<>n->>'author_id' THEN PERFORM public.vacre_60_prevenir(w,'reponse',i,jsonb_build_object('message',left(n->>'body',140))||public.vacre_60_qui(n->>'author_id')); END IF;
   WHEN 'vacre_471_post_votes' THEN
    SELECT author_id INTO w FROM public.vacre_community_posts WHERE id=(n->>'post_id')::bigint; SELECT count(*) INTO nb FROM public.vacre_471_post_votes v WHERE v.post_id=(n->>'post_id')::bigint AND v.user_id<>w;
-   IF nb IN (3,10,25,50,100) THEN PERFORM public.vacre_60_prevenir(w,'votes_message',(n->>'post_id')||'-'||nb,jsonb_build_object('nombre',nb)); END IF;
+   IF nb IN (1,2,3) THEN PERFORM public.vacre_60_prevenir(w,'votes_message',(n->>'post_id')||'-'||nb,jsonb_build_object('votants',nb||CASE WHEN nb>1 THEN ' joueurs ont voté' ELSE ' joueur a voté' END)); END IF;
   WHEN 'vacre_suggestion_votes' THEN
    SELECT author_id,title INTO w,c FROM public.vacre_suggestions WHERE id=(n->>'suggestion_id')::bigint; SELECT count(*) INTO nb FROM public.vacre_suggestion_votes v WHERE v.suggestion_id=(n->>'suggestion_id')::bigint AND v.user_id<>w AND v.choice>0;
-   IF nb IN (3,10,25,50,100) THEN PERFORM public.vacre_60_prevenir(w,'votes_idee',(n->>'suggestion_id')||'-'||nb,jsonb_build_object('nombre',nb,'carte',c)); END IF;
+   IF nb IN (1,2,3) THEN PERFORM public.vacre_60_prevenir(w,'votes_idee',(n->>'suggestion_id')||'-'||nb,jsonb_build_object('votants',nb||CASE WHEN nb>1 THEN ' joueurs ont voté' ELSE ' joueur a voté' END,'carte',c)); END IF;
   WHEN 'vacre_community_requests' THEN
    IF a IS NULL THEN -- on prévient les amis qui ont la carte en au moins 3 exemplaires, une fois par jour chacun
     FOR r IN SELECT v.user_id,v.quantity FROM public.vacre_inventory v JOIN public.vacre_friendships f ON f.status='accepted' AND ((f.requester_id=v.user_id AND f.addressee_id::text=n->>'requester_id') OR (f.addressee_id=v.user_id AND f.requester_id::text=n->>'requester_id')) WHERE v.card_name=n->>'card_name' AND v.quantity>=3 LOOP
