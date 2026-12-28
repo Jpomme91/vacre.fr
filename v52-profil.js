@@ -125,19 +125,14 @@ async function recadrer(fichier,envoyer){
  im.onload=()=>{$('profil').append(d);d.showModal();voir()};im.onerror=()=>{URL.revokeObjectURL(url);const p=document.querySelector('#profil .p52-msg');if(p)p.textContent='Cette image ne s’ouvre pas. Essaie avec une photo JPEG ou PNG.'};im.src=url;
 }
 
-/* ---------- Profil d'un autre joueur ---------- */
-async function autre(id,nom,root){
- root.replaceChildren(el('p','p52-doux','Chargement du profil…'));
- try{
-  const [p,act,rk]=await Promise.all([rpc('vacre_profile_view_v28',{p_user:id}),rpc('vacre_361_profile_activity',{p_user:id}).catch(()=>null),rpc('vacre_32_public_rank',{p_user:id}).catch(()=>null),chargerPhotos([id])]);
-  root.replaceChildren();if(!p){root.append(el('p','p52-doux',nom+' garde son profil privé.'));return}
-  const box=el('div','p52-autre vp-card');box.append(entete(id,p,{rank:rk?rang(Number(rk.owned),Number(rk.total)).name+', '+rk.owned+' cartes sur '+rk.total:'',vu:vuIlYA(act)}),vitrine(p.featured_cards));root.append(box);
-  if(typeof v311FriendActions==='function')v311FriendActions(box,id,nom);
-  if(typeof v41ShowPublicDeck==='function')v41ShowPublicDeck(id,box);
-  window.v33Mount?.(root,id,false);
-  if(photos.has(id)){const s=bouton('signaler cette photo',async()=>{s.disabled=true;try{await rpc('vacre_52_photo_report',{p_user:id});s.textContent='photo signalée, merci'}catch(e){s.textContent=e.message}},'p52-lien');root.append(s)}
- }catch(e){root.replaceChildren(el('p','p52-doux','Profil indisponible : '+e.message))}
-}
+/* ---------- Profil d'un autre joueur : les morceaux, assemblés par l'onglet social ---------- */
+window.v52Fiche=async(id,nom)=>{
+ const [p,act,rk]=await Promise.all([rpc('vacre_profile_view_v28',{p_user:id}),rpc('vacre_361_profile_activity',{p_user:id}).catch(()=>null),rpc('vacre_32_public_rank',{p_user:id}).catch(()=>null),chargerPhotos([id])]);
+ if(!p)return {};
+ const f={tete:entete(id,p,{rank:rk?rang(Number(rk.owned),Number(rk.total)).name+', '+rk.owned+' cartes sur '+rk.total:'',vu:vuIlYA(act)}),vitrine:vitrine(p.featured_cards)};
+ if(photos.has(id)){const s=bouton('signaler cette photo',async()=>{s.disabled=true;try{await rpc('vacre_52_photo_report',{p_user:id});s.textContent='photo signalée, merci'}catch(e){s.textContent=e.message}},'s54-lien');f.signaler=s}
+ return f;
+};
 
 /* ---------- Réglages : mes données, suppression, modération ---------- */
 async function reglages(){
@@ -157,8 +152,6 @@ async function reglages(){
 }
 
 window.vpRenderOwn=async()=>{if(moi())await mien()};window.v38ProfileUpdate=()=>{};
-window.v31ShowFriendInline=(id,nom,root)=>autre(id,nom,root);
-window.v32OpenFriendProfile=(id,nom)=>{const r=$('v32-friend-profile');if($('v462-friend-profile-panel'))$('v462-friend-profile-panel').hidden=false;return autre(id,nom,r)};
 const vieux=window.vpRenderSettings;window.vpRenderSettings=function(...a){const r=vieux.apply(this,a);const ed=$('v31-profile-editor'),premier=$('vp-settings-body')?.querySelector('.vp-card button');if(ed)ed.remove();if(premier){premier.textContent='modifier mon profil';premier.onclick=()=>{ouvert='modifier';v2Navigate('profil')}}reglages();return r};
 window.v52Avatar=avatar;window.v52Photos=chargerPhotos;
 })();

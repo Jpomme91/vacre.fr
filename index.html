@@ -51,7 +51,7 @@
 
 
 <link rel="stylesheet" href="css/base.css?v=471">
-<link rel="stylesheet" href="css/v52.css?v=533">
+<link rel="stylesheet" href="css/v52.css?v=540">
 <link rel="stylesheet" href="css/interface.css?v=520">
 </head>
 
@@ -68,6 +68,7 @@
 <aside class="v2-drawer" id="v2-drawer" aria-label="Navigation VACRE">
   <div class="v2-drawer-top"><strong>vacre<span class="v2-dot">.</span></strong><button onclick="v2ToggleMenu(false)" aria-label="Fermer le menu">×</button></div>
   <div class="v2-drawer-links">
+    <button id="m54-entree" onclick="v2Navigate('moderation')" hidden>Modération <span>↗</span></button>
     <div class="v29-menu-group">JOUER & COLLECTIONNER</div>
     <button onclick="v2Navigate('accueil')">Accueil <span>↗</span></button>
     <button onclick="v2Navigate('boutique')">Boosters & Boutique <span>↗</span></button>
@@ -427,17 +428,8 @@ Ajouter
 <section class="v2-market-teaser" id="v2-market-teaser"><div class="v2-section-kicker">UN MARCHÉ. UN UNIVERS.</div><div class="v2-section-heading"><h2>vacre <em>market</em></h2><span>02 / LE MARCHÉ</span></div><div class="v2-teaser-grid"><div class="v2-teaser-wallet"><span>TON PORTEFEUILLE</span><strong>urabucks <span>↗</span></strong><p>Retrouve ton solde et tes Vacres dans le Market.</p><button onclick="v2Navigate('market')">Accéder au portefeuille ↗</button></div><div class="v2-teaser-chart"><span>ÉVOLUTION DU VACRE</span><svg viewBox="0 0 500 180" preserveAspectRatio="none" aria-hidden="true"><path d="M0 145 L45 132 L90 147 L130 110 L170 117 L210 78 L250 95 L290 62 L330 78 L365 35 L405 50 L445 25 L500 12" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><p>Aperçu décoratif · ouvre le Market pour le cours actuel.</p><button onclick="v2Navigate('market')">Explorer le graphique ↗</button></div></div></section>
 <section id="amis" class="social-section">
 <h2>social</h2>
-<p>Recherche un pseudo, envoie une demande et consulte les collections de tes amis.</p>
-<div class="social-panel">
-<h3>Rechercher un joueur</h3>
-<input id="friend-search" placeholder="Pseudo VACRE" maxlength="30">
-<button onclick="searchVACREFriends()">RECHERCHER</button>
-<div id="friend-results"></div>
-</div>
-<div class="social-panel"><h3>Demandes reçues</h3><div id="friend-incoming"></div></div>
-<div class="social-panel"><h3>Mes amis et demandes envoyées</h3><div id="friend-list"></div></div>
-<div class="social-panel"><h3>🎁 Boosters reçus</h3><p>Ouvre les boosters offerts par tes amis.</p><div id="v28-gifts"></div></div><div class="social-panel"><h3>🎁 Cadeaux et échanges</h3><p>Les cadeaux s’ouvrent avec une animation. Pour un échange, chaque joueur offre un exemplaire de carte.</p><div id="v23-transfers"></div></div><div class="social-panel" id="v462-friend-profile-panel" hidden><h3>Profil et collection d’un ami</h3><div id="v32-friend-profile"></div><div id="friend-collection"></div></div>
-<div id="friend-message" role="status" style="margin-top:15px"></div>
+<div id="v28-gifts" hidden></div>
+<div id="s54"></div>
 </section>
 
 <section id="v28-zone" class="v28-zone"><div class="v2-section-kicker">VACRE 3.1 · NOUVEAUTÉS</div><h2>La communauté VACRE</h2>
@@ -554,6 +546,7 @@ id="collection-grid">
  
 </section>
 <section class="v2-extra-page vacre-profile-page" id="parametres"><div class="v2-section-kicker">PERSONNALISATION</div><h2>PARAMÈTRES</h2><div id="vp-settings-body"><p>Connecte-toi pour modifier les paramètres de ton profil.</p></div></section>
+<section class="v2-extra-page" id="moderation"><h2>modération</h2><div id="m54"></div></section>
 <section class="v2-extra-page" id="mentions"><h2>Mentions légales</h2><div class="loi">
 <p>Tout ce qu’il faut savoir sur qui fait VACRE, ce que le site garde sur toi et comment le faire effacer. Dernière mise à jour : 28 décembre 2026.</p>
 <p class="sommaire"><a href="#loi-editeur">Éditeur et hébergeur</a><a href="#loi-donnees">Tes données</a><a href="#loi-droits">Tes droits</a><a href="#loi-mineurs">Moins de 15 ans</a><a href="#loi-regles">Règles du jeu</a><a href="#loi-droits-auteur">Droits d’auteur</a></p>
@@ -2279,80 +2272,8 @@ async function logoutAccount(){
 }
 
 
-/* VACRE SOCIAL : les cartes ne sont jamais modifiées par ces fonctions. */
-function socialMessage(message){document.getElementById("friend-message").textContent=message;}
-function socialSafe(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-async function searchVACREFriends(){
- if(!currentUser){socialMessage("Connecte-toi pour rechercher des amis.");return;}
- const q=document.getElementById("friend-search").value.trim();
- if(q.length<2){socialMessage("Saisis au moins deux caractères.");return;}
- const {data,error}=await supabaseClient.rpc("vacre_search_players",{search_text:q});
- if(error){socialMessage("Recherche impossible : "+error.message);return;}
- const root=document.getElementById("friend-results");root.replaceChildren();
- if(!data?.length){root.textContent="Aucun joueur trouvé.";return;}
- data.forEach(player=>{
-  const row=document.createElement("div");row.className="social-entry";
-  const label=document.createElement("strong");label.textContent=player.username;
-  const btn=document.createElement("button");btn.textContent="AJOUTER";
-  btn.onclick=()=>sendVACREFriendRequest(player.user_id);
-  row.append(label,btn);root.append(row);
- });
-}
-async function sendVACREFriendRequest(id){
- if(!currentUser)return;
- const {error}=await supabaseClient.from("vacre_friendships").insert({requester_id:currentUser.id,addressee_id:id});
- socialMessage(error ? "Demande impossible : "+error.message : "Demande d'ami envoyée.");
- await refreshVACREFriends();
-}
-async function answerVACREFriendRequest(id,accept){
- const {error}=await supabaseClient.from("vacre_friendships").update({status:accept?"accepted":"declined"}).eq("id",id).eq("addressee_id",currentUser.id).eq("status","pending");
- socialMessage(error ? error.message : accept?"Demande acceptée.":"Demande refusée.");
- await refreshVACREFriends();
-}
-async function refreshVACREFriends(){
- // Ne jamais redessiner la liste pendant qu'un profil y est ouvert : il se fermait tout seul.
- if(currentUser&&document.querySelector('#friend-list .v31-inline-profile:not([hidden])'))return;
- const incoming=document.getElementById("friend-incoming"),list=document.getElementById("friend-list");
- incoming.replaceChildren();list.replaceChildren();
- if(!currentUser){incoming.textContent="Connecte-toi pour voir tes demandes.";list.textContent="Connecte-toi pour voir tes amis.";return;}
- const {data,error}=await supabaseClient.from("vacre_friendships").select("id,requester_id,addressee_id,status").or("requester_id.eq."+currentUser.id+",addressee_id.eq."+currentUser.id).in("status",["pending","accepted"]);
- if(error){socialMessage("Amis indisponibles : "+error.message);return;}
- const ids=[...new Set((data||[]).map(r=>r.requester_id===currentUser.id?r.addressee_id:r.requester_id))];
- let names={};
- if(ids.length){
-  const result=await supabaseClient.rpc('vacre_friend_names');
-  if(!result.error&&Array.isArray(result.data)){names=Object.fromEntries(result.data.map(x=>[x.user_id,x.username]));}
-  else {const fallback=await supabaseClient.from('profiles').select('user_id,username').in('user_id',ids);if(!fallback.error)names=Object.fromEntries((fallback.data||[]).map(x=>[x.user_id,x.username]));}
- }
- for(const r of data||[]){
-  const other=r.requester_id===currentUser.id?r.addressee_id:r.requester_id;
-  const row=document.createElement("div");row.className="social-entry";
-  const label=document.createElement("strong");label.textContent=names[other]||"Joueur (pseudo indisponible)";row.append(label);
-  if(r.status==="pending"&&r.addressee_id===currentUser.id){
-   for(const [title,accept] of [["ACCEPTER",true],["REFUSER",false]]){const b=document.createElement("button");b.textContent=title;b.onclick=()=>answerVACREFriendRequest(r.id,accept);row.append(b);}
-   incoming.append(row);
-  }else if(r.status==="accepted"){
-   const b=document.createElement("button");b.textContent="VOIR LE PROFIL ⌄";b.className="v32-profile-action";const inline=document.createElement('div');inline.className='v31-inline-profile';inline.hidden=true;inline.id='v31-friend-'+other;b.setAttribute('aria-expanded','false');b.onclick=async()=>{if(!inline.hidden){inline.hidden=true;b.textContent='VOIR LE PROFIL ⌄';b.setAttribute('aria-expanded','false');return;}inline.hidden=false;b.textContent='RÉDUIRE ⌃';b.setAttribute('aria-expanded','true');await v31ShowFriendInline(other,names[other]||'Joueur',inline)};row.append(b);
-   const trade=document.createElement('button');trade.textContent='ÉCHANGER';trade.className='v32-secondary-action';trade.onclick=()=>v23Offer(other,names[other],'trade');row.append(trade);
-   const gift=document.createElement('button');gift.textContent='OFFRIR 🎁';gift.className='v32-secondary-action';gift.onclick=()=>v23Offer(other,names[other],'gift');row.append(gift);
-   row.append(inline);list.append(row);
-  }else{row.append(" — Demande en attente");list.append(row);}
- }
- const count=(data||[]).filter(r=>r.status==='pending'&&r.addressee_id===currentUser.id).length;
- const badge=document.getElementById('v23-social-badge');if(badge){badge.hidden=!count;badge.textContent=count;}
- if(!incoming.childNodes.length)incoming.textContent="Aucune demande reçue.";
- if(!list.childNodes.length)list.textContent="Aucun ami pour le moment.";
-}
-async function viewVACREFriendCollection(id,username){
- const root=document.getElementById('friend-collection');root.replaceChildren();
- const result=await supabaseClient.rpc('vacre_friend_inventory_v24',{p_friend:id});
- if(result.error){socialMessage('Collection indisponible : '+result.error.message);return;}
- const info=result.data||{};
- const displayName=info.username||username||'cet ami';
- window.v24Friend={id,name:displayName,items:Array.isArray(info.items)?info.items:[],visible:true,compare:false};
- v24RenderFriend();
-}
-
+/* L'onglet social vit dans v54-social.js, qui remplace cette fonction. */
+async function refreshVACREFriends(){}
 
 /* VACRE 3.1 — profil des amis depuis Social, sans toucher aux collections. */
 async function v32OpenFriendProfile(id,username){
@@ -2771,11 +2692,10 @@ async function v23LoadTransfers(){const root=document.getElementById('v23-transf
  finally{b.disabled=false}
 };row.append(b)}root.append(row)}if(!root.childNodes.length)root.textContent='Aucun cadeau ou échange en attente.';}
 async function v23RefreshAll(){await Promise.allSettled([v23RefreshInventory(),v23LoadSuggestions(),v23LoadTransfers()]);}
-setInterval(()=>{if(currentUser){v23LoadTransfers();refreshVACREFriends();}},30000);
 </script>
 <script id="v2-navigation-script">
 (function(){
-const valid=new Set(['arbre','accueil','boutique','collection','journal','amis','market','roue','vacrerie','convertisseur','suggestions','assemblee','profil','parametres','mentions','vacre-pet','surprise','v34-bank','casino']);
+const valid=new Set(['arbre','accueil','boutique','collection','journal','amis','market','roue','vacrerie','convertisseur','suggestions','assemblee','profil','parametres','mentions','vacre-pet','surprise','v34-bank','casino','moderation']);
 window.v2ToggleMenu=function(open){document.body.classList.toggle('v2-menu-open',!!open);document.getElementById('v2-menu-trigger')?.setAttribute('aria-expanded',String(!!open));};
 
 /* God Pack de compensation : attribution et contrôle entièrement côté Supabase. */
@@ -2944,7 +2864,7 @@ window.v243RefreshBadges=async function(){
  if(!currentUser){for(const id of ['v243-global-badge','v242-suggestion-badge']){const b=el(id);if(b)b.hidden=true;}return;}
  try{
   const [s,v]=await Promise.all([supabaseClient.rpc('vacre_social_unread'),supabaseClient.rpc('vacre_suggestion_notifications',{p_mark_read:false})]);
-  const friends=Number(s.data?.friends||0),transfers=Number(s.data?.transfers||0),votes=Number(v.data?.unread||0);
+  const friends=Number(s.data?.friends||0),transfers=Number(s.data?.transfers||0)+Number(s.data?.packs||0),votes=Number(v.data?.unread||0);
   const social=el('v23-social-badge');if(social){social.hidden=friends+transfers===0;social.textContent=String(friends+transfers);}
   const suggestion=el('v242-suggestion-badge');if(suggestion){suggestion.hidden=votes===0;suggestion.textContent=String(votes);}
   const total=friends+transfers+votes,badge=el('v243-global-badge');if(badge){badge.hidden=total===0;badge.textContent=total>99?'99+':String(total);badge.title=total+' notification(s)';}
@@ -3039,7 +2959,6 @@ async function v28Gifts(){const root=document.getElementById('v28-gifts');if(!ro
 async function v28Refresh(){if(!currentUser)return;await Promise.allSettled([v28Shop(),v28Requests(),v28Completion(),v28Friends(),v28Gifts()])}
 document.addEventListener('DOMContentLoaded',()=>{const sel=document.getElementById('v28-request-card');[...new Set(cards.map(c=>c.name))].sort((a,b)=>a.localeCompare(b,'fr')).forEach(n=>{const o=document.createElement('option');o.value=n;o.textContent=n;sel.append(o)});document.getElementById('v28-manual').checked=window.v28Manual;const slot=document.createElement('div');slot.id='v28-gift-reveal';document.getElementById('v28-gifts')?.after(slot);setTimeout(v28Refresh,1700)});
 const v28OldNavigate=window.v2Navigate;window.v28Refresh=v28Refresh;
-setInterval(()=>{if(currentUser)v28Gifts()},45000);
 </script>
 
 
@@ -3776,7 +3695,7 @@ function v38ProfileUpdate(){
 <div class="v39-hud player"><span>VACREUR</span><div class="v39-pvbar"><i id="v39-player-bar"></i></div><small id="v39-player-hp">PV 100/100</small></div></div>
 <div class="v39-commands"><div id="v39-message" class="v39-message" role="status">L'huissier demande des justificatifs…</div><div class="v39-commands-bar"><select id="v39-card" class="v39-select" aria-label="Choisir un Vacre à sacrifier"></select><button id="v39-attack" type="button" onclick="v39Attack()">ATTAQUER !</button><button id="v39-abandon" class="v39-surrender" type="button" onclick="v39Abandon()">PAYER L'IMPÔT</button></div><div class="v39-footer" id="v39-detail">1 carte sacrifiée par attaque · 10 % critique · 5 cartes d'huissier récupérables maximum</div></div>
 </div></div>
-<script src="v39.js?v=510"></script><script src="v41.js?v=520"></script><script src="v42-market.js"></script><script src="v42-evolution.js"></script><script src="v51-arbre.js?v=510"></script><script src="v43.js?v=510"></script><script src="v44-treasures.js"></script><script src="v45.js?v=500"></script><script src="v45-fiscal.js?v=510"></script><script src="v461-gifts.js"></script><script src="v462.js"></script><script src="v463.js?v=510"></script><script src="v51-musee.js?v=510"></script><script src="v464.js?v=520"></script><script src="v47-interface.js?v=500"></script><script src="v48-chaudron.js?v=520"></script><script src="v49-boosters.js?v=500"></script><script src="v50-casino.js?v=500"></script><script src="v51-roue.js?v=510"></script><script src="v51-boutique.js?v=510"></script><script src="v52-banque.js?v=520"></script><script src="v52-quetes.js?v=520"></script><script src="v52-profil.js?v=520"></script><script src="v52-roulette.js?v=532"></script><script src="v52-reactions.js?v=520"></script><script src="v53-appli.js?v=532"></script>
+<script src="v39.js?v=510"></script><script src="v41.js?v=520"></script><script src="v42-market.js"></script><script src="v42-evolution.js"></script><script src="v51-arbre.js?v=510"></script><script src="v43.js?v=510"></script><script src="v44-treasures.js"></script><script src="v45.js?v=500"></script><script src="v45-fiscal.js?v=510"></script><script src="v461-gifts.js"></script><script src="v462.js"></script><script src="v463.js?v=510"></script><script src="v51-musee.js?v=510"></script><script src="v464.js?v=520"></script><script src="v47-interface.js?v=540"></script><script src="v48-chaudron.js?v=520"></script><script src="v49-boosters.js?v=540"></script><script src="v50-casino.js?v=500"></script><script src="v51-roue.js?v=510"></script><script src="v51-boutique.js?v=510"></script><script src="v52-banque.js?v=520"></script><script src="v52-quetes.js?v=520"></script><script src="v52-profil.js?v=540"></script><script src="v52-roulette.js?v=532"></script><script src="v52-reactions.js?v=520"></script><script src="v54-social.js?v=540"></script><script src="v54-moderation.js?v=540"></script><script src="v53-appli.js?v=532"></script>
 </body>
 </html>
 
