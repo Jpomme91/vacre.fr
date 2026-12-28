@@ -30,7 +30,7 @@ const page=document.createElement('div');page.className='r52';page.innerHTML=`<d
 <button type="button" class="v50-or v50-large" id="r52-go">lancer la bille</button></div><p id="r52-msg" class="v50-msg" role="alert"></p></div>
 <div class="v50-bas"><details><summary>Les règles</summary><p>La roue a 37 cases : 18 rouges, 18 noires et un zéro vert. Si ta couleur sort, tu récupères 2 fois ta mise. Si ton numéro sort, 36 fois. Quand le zéro tombe, les mises sur rouge et noir sont perdues. De 10 à 10 000 urabucks par lancer.</p><p>Avec une carte, tu gagnes des exemplaires de la même carte. Sur une couleur, tu en mises jusqu’à 10 et tu les doubles. Sur un numéro, tu en mises un seul et tu en récupères 36 pour une commune, 20 pour une rare, 10 pour une épique, 5 pour une légendaire, 3 pour une mythique.</p></details><p>Monnaie fictive : les urabucks ne s’achètent pas et ne valent pas d’argent réel.</p></div>`;
 nav.after(page);
-const $=id=>document.getElementById('r52-'+id);
+const $=id=>document.getElementById('r52-'+id),souris=matchMedia('(hover:hover) and (pointer:fine)');
 const user=()=>{try{return currentUser}catch(e){return null}},rpc=async(n,a={})=>{const {data,error}=await supabaseClient.rpc(n,a);if(error)throw error;return data};
 let etat=null,mises=new Map(),avant=null,sorte='ura',prise=100,choix=null,qte=1,occupe=false,demande=null,charge=null,angle=0;
 const dire=t=>{$('dit').textContent=t};
@@ -41,7 +41,7 @@ function peindre(){
  page.querySelectorAll('[data-rk]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.rk===sorte)));page.querySelectorAll('[data-j]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.j)===prise)));
  $('ura').hidden=sorte!=='ura';$('cartes').hidden=sorte!=='card';
  const c=maCarte(),num=[...mises.keys()].some(k=>k!=='rouge'&&k!=='noir');if(!c)choix=null;qte=num?1:Math.max(1,Math.min(qte,10,c?.quantity||1));if(sorte==='card'&&mises.size)mises.set([...mises.keys()][0],qte);
- $('aide').textContent=c?'Touche une seule case. Sur un numéro, '+c.name+' rapporte '+PLAFOND[c.rarity]+' exemplaires. Si tu perds, ta mise disparaît.':'Choisis une carte, puis une case du tapis.';
+ $('aide').textContent=c?'Touche une seule case. Sur un numéro, '+c.name+' rapporte '+PLAFOND[c.rarity]+' exemplaires. Si tu perds, ta mise disparaît.':souris.matches?'Attrape une carte et glisse-la sur une case du tapis.':'Choisis une carte, puis une case du tapis.';
  $('qte').textContent=qte+' exemplaire'+(qte>1?'s':'');$('moins').disabled=occupe||qte<2;$('plus').disabled=occupe||!c||num||qte>=Math.min(10,c.quantity);$('der').textContent=c&&qte===c.quantity?'Attention, tu mises tous tes exemplaires.':'';
  $('liste').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.n===choix)));
  page.querySelectorAll('[data-on]').forEach(b=>{const v=mises.get(b.dataset.on),o=b.querySelector('i');if(o)o.remove();const nom=b.dataset.on;b.setAttribute('aria-label',v?nom+', mise de '+v:nom);b.disabled=occupe;if(v){const i=document.createElement('i');if(sorte==='card'){i.className='r52-mini';i.style.setProperty('--k',COL[c?.rarity]||'#9aa5ad');i.textContent=(c?.symbol||'')+(v>1?'×'+v:'')}else{const j=JETONS.filter(x=>x[0]<=v).pop()||JETONS[0];i.innerHTML=jeton(j[0],j[1],j[2],v>=1000?String(Math.floor(v/100)/10).replace('.',',')+'k':v)}b.append(i)}});
@@ -80,7 +80,39 @@ page.querySelectorAll('[data-on]').forEach(b=>b.onclick=()=>{if(occupe||!user())
  if(sorte==='card'){if(!maCarte()){$('msg').textContent='Choisis d’abord une carte à miser.';return}const deja=mises.has(k);mises.clear();if(!deja)mises.set(k,qte)}
  else{if(somme()+prise>10000){$('msg').textContent='10 000 urabucks maximum par lancer.';return}mises.set(k,(mises.get(k)||0)+prise)}$('msg').textContent='';peindre()});
 page.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{prise=Number(b.dataset.j);peindre()});
-page.querySelectorAll('[data-rk]').forEach(b=>b.onclick=()=>{if(occupe)return;sorte=b.dataset.rk;mises.clear();demande=null;peindre()});
+page.querySelectorAll('[data-rk]').forEach(b=>b.onclick=()=>{if(occupe)return;sorte=b.dataset.rk;mises.clear();demande=null;peindre();if(sorte==='card'&&souris.matches)cadrer()});
+/* ---------- À la souris : glisser une carte de la liste vers le tapis, ou d'une case à l'autre ---------- */
+/* Le tapis et la liste doivent être visibles ensemble. */
+function cadrer(){const t=page.querySelector('.r52-tapis').getBoundingClientRect(),l=$('liste').getBoundingClientRect(),haut=76,bas=innerHeight-12;if(t.top>=haut&&l.bottom<=bas)return;scrollBy({top:Math.min(t.top-haut,Math.max(0,l.bottom-bas)||t.top-haut),behavior:calme.matches?'auto':'smooth'})}
+let vol=null;
+function saisir(e,nom,origine){
+ if(e.pointerType!=='mouse'||e.button!==0||occupe||sorte!=='card'||!user())return;const c=etat?.cards?.find(x=>x.name===nom);if(!c)return;
+ const de=e.currentTarget.getBoundingClientRect();vol={c,origine,x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY,de,fantome:null,cible:null,cadre:0};
+ addEventListener('pointermove',bouger);addEventListener('pointerup',lacher);addEventListener('pointercancel',annuler);addEventListener('blur',annuler);addEventListener('keydown',touche,true);
+}
+function bouger(e){
+ const v=vol;if(!v)return;const dx=e.clientX-v.x;v.x=e.clientX;v.y=e.clientY;
+ if(!v.fantome){if(Math.hypot(v.x-v.x0,v.y-v.y0)<6)return;
+  const f=v.fantome=document.createElement('div'),b=document.createElement('b'),n=document.createElement('span');f.className='r52-vol';f.style.setProperty('--k',COL[v.c.rarity]);b.textContent=v.c.symbol;n.textContent=v.c.name;f.append(b,n);document.body.append(f);document.body.classList.add('r52-glisse');page.classList.add('glisse');v.pente=0;defiler()}
+ e.preventDefault();getSelection()?.removeAllRanges();v.pente=calme.matches?0:Math.max(-14,Math.min(14,v.pente*.8+dx*.5));suivre();
+}
+function suivre(){const v=vol;v.fantome.style.transform=`translate(${v.x}px,${v.y}px) translate(-50%,-4%) rotate(${v.pente}deg)`;const k=document.elementFromPoint(v.x,v.y)?.closest('.r52-tapis [data-on]')||null;if(k!==v.cible){v.cible?.classList.remove('vise');k?.classList.add('vise');v.cible=k}}
+/* Près du haut ou du bas de l'écran, la page défile toute seule. */
+function defiler(){const v=vol;if(!v?.fantome)return;const h=v.y<120?-(120-v.y)/7:v.y>innerHeight-60?(v.y-innerHeight+60)/5:0;if(h){scrollBy({top:h,behavior:'instant'});suivre()}v.pente*=.9;v.cadre=requestAnimationFrame(defiler)}
+function finir(){const v=vol;vol=null;removeEventListener('pointermove',bouger);removeEventListener('pointerup',lacher);removeEventListener('pointercancel',annuler);removeEventListener('blur',annuler);removeEventListener('keydown',touche,true);if(!v)return null;cancelAnimationFrame(v.cadre);v.cible?.classList.remove('vise');page.classList.remove('glisse');document.body.classList.remove('r52-glisse');
+ if(v.fantome){const stop=e=>{e.stopPropagation();e.preventDefault()};addEventListener('click',stop,true);setTimeout(()=>removeEventListener('click',stop,true),0)}return v}
+function retour(v){if(!v?.fantome)return;const f=v.fantome,x=v.de.left+v.de.width/2,y=v.de.top+v.de.height/2;if(calme.matches){f.remove();return}f.animate([{transform:f.style.transform,opacity:1},{transform:`translate(${x}px,${y}px) translate(-50%,-50%) scale(.8)`,opacity:.2}],{duration:220,easing:'cubic-bezier(.2,.8,.3,1)'}).onfinish=()=>f.remove()}
+function annuler(){retour(finir())}
+function touche(e){if(e.key==='Escape'){e.preventDefault();e.stopPropagation();annuler()}}
+function lacher(){
+ const v=finir();if(!v?.fantome)return;const k=v.cible?.dataset.on;
+ if(!k){if(v.origine){mises.clear();demande=null;v.fantome.remove();peindre()}else retour(v);return}
+ v.fantome.remove();$('num').hidden=true;$('msg').textContent='';demande=null;
+ const encore=choix===v.c.name&&mises.has(k)&&!v.origine;if(choix!==v.c.name)qte=1;else if(encore)qte++;/* la même carte sur la même case : un exemplaire de plus */
+ choix=v.c.name;mises.clear();mises.set(k,qte);peindre();
+}
+$('liste').addEventListener('pointerdown',e=>{const b=e.target.closest('button[data-n]');if(b)saisir({pointerType:e.pointerType,button:e.button,clientX:e.clientX,clientY:e.clientY,currentTarget:b},b.dataset.n,null)});
+page.querySelector('.r52-tapis').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-on]');if(b&&mises.has(b.dataset.on)&&choix)saisir({pointerType:e.pointerType,button:e.button,clientX:e.clientX,clientY:e.clientY,currentTarget:b},choix,b.dataset.on)});
 $('zero').onclick=()=>{mises.clear();demande=null;peindre()};$('meme').onclick=()=>{choix=avant.c;qte=avant.q;mises=new Map(avant.m);if(sorte==='card'&&!maCarte())mises.clear();demande=null;peindre()};
 $('moins').onclick=()=>{qte--;demande=null;peindre()};$('plus').onclick=()=>{qte++;demande=null;peindre()};$('go').onclick=lancer;$('login').onclick=()=>document.getElementById('account-button')?.click();
 function table(t){root.dataset.table=t;nav.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===t)));if(t==='roulette')ouvrir()}
