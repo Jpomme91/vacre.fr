@@ -1,5 +1,5 @@
-/* VACRE 6.0 — hors connexion et notifications. Le réseau passe toujours en premier : jamais de vieille version. */
-const CACHE='vacre-60';
+/* VACRE 5.3 — hors connexion et notifications. Le réseau passe toujours en premier : jamais de vieille version. */
+const CACHE='vacre-53';
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(async c=>{
  const r=await fetch('/',{cache:'no-cache'});if(!r.ok)return;await c.put('/',r.clone());
  const f=[...(await r.text()).matchAll(/(?:src|href)="((?:css\/|v\d|vacre-|icones\/)[^"]+)"/g)].map(m=>m[1]);
