@@ -34,12 +34,12 @@ root.innerHTML=`<div class="v50-top"><h2 id="v50-titre">casino</h2><p>Blackjack 
  <div class="v50-pot" id="v50-pot" hidden></div><button type="button" class="v50-or v50-encore" id="v50-encore" hidden>rejouer</button></div>
 <div class="v50-panneau"><div id="v50-connexion" class="v50-ligne"><strong>Connecte-toi pour jouer au casino.</strong><button type="button" class="v50-or" id="v50-login">se connecter</button></div>
  <div id="v50-mise" hidden><div class="v50-onglets" role="group" aria-label="Type de mise"><button type="button" data-k="ura" aria-pressed="true">urabucks</button><button type="button" data-k="card" aria-pressed="false">cartes</button></div>
-  <div id="v50-ura"><div class="v50-jetons">${CHIPS.map(c=>`<button type="button" data-v="${c[0]}" aria-label="Ajouter ${c[0]} urabucks">${chip(...c)}</button>`).join('')}</div><div class="v50-ligne"><label>Mise <input id="v50-montant" type="number" inputmode="numeric" min="10" max="10000" step="1" value="100"> U</label><button type="button" id="v50-zero">effacer</button><span id="v50-solde"></span></div></div>
+  <div id="v50-ura"><div class="v50-jetons">${CHIPS.map(c=>`<button type="button" data-v="${c[0]}" aria-label="Ajouter ${c[0]} urabucks">${chip(...c)}</button>`).join('')}</div><div class="v50-ligne"><label>Mise <input id="v50-montant" type="number" inputmode="numeric" min="10" step="1" value="100"> U</label><button type="button" id="v50-max" class="v50-max">max</button><button type="button" id="v50-zero">effacer</button><span id="v50-solde"></span></div></div>
   <div id="v50-cartes" hidden><p>Communes, rares et épiques seulement. Si tu perds, les exemplaires misés disparaissent.</p><div class="v50-liste" id="v50-liste"></div><div class="v50-ligne"><button type="button" id="v50-moins" aria-label="Un exemplaire de moins">−</button><strong id="v50-qte">1 exemplaire</strong><button type="button" id="v50-plus" aria-label="Un exemplaire de plus">+</button><span id="v50-dernier"></span></div></div>
   <button type="button" class="v50-or v50-large" id="v50-go">distribuer</button></div>
  <div id="v50-jeu" class="v50-actions" hidden><button type="button" class="v50-or" data-a="hit">tirer</button><button type="button" class="v50-or" data-a="stand">rester</button><button type="button" data-a="double">doubler la mise</button></div>
  <p id="v50-msg" class="v50-msg" role="alert"></p></div>
-<div class="v50-bas"><details><summary>Les règles</summary><p>Approche-toi de 21 sans dépasser. Les figures valent 10, l’as vaut 1 ou 11. Le croupier tire jusqu’à 17. Victoire : tu récupères le double de ta mise. Blackjack (21 en deux cartes) : ta mise plus une fois et demie. Égalité : tu reprends ta mise. « Doubler » ajoute une deuxième mise contre une seule carte de plus. Mises de 10 à 10 000 urabucks, ou de 1 à 10 exemplaires d’une carte.</p></details><span id="v50-stats"></span><p>Monnaie fictive : les urabucks ne s’achètent pas et ne valent pas d’argent réel.</p></div>`;
+<div class="v50-bas"><details><summary>Les règles</summary><p>Approche-toi de 21 sans dépasser. Les figures valent 10, l’as vaut 1 ou 11. Le croupier tire jusqu’à 17. Victoire : tu récupères le double de ta mise. Blackjack (21 en deux cartes) : ta mise plus une fois et demie. Égalité : tu reprends ta mise. « Doubler » ajoute une deuxième mise contre une seule carte de plus. Mise ce que tu veux à partir de 10 urabucks, ou de 1 à 10 exemplaires d’une carte.</p></details><span id="v50-stats"></span><p>Monnaie fictive : les urabucks ne s’achètent pas et ne valent pas d’argent réel.</p></div>`;
 const $=id=>document.getElementById('v50-'+id);
 
 const st=document.createElement('style');st.textContent=`
@@ -88,8 +88,8 @@ function panel(){
  $('qte').textContent=qty+' exemplaire'+(qty>1?'s':'');$('moins').disabled=busy||qty<=1;$('plus').disabled=busy||!c||qty>=Math.min(10,c.quantity);
  $('dernier').textContent=c&&qty===c.quantity?'Attention, tu mises tous tes exemplaires.':'';
  $('liste').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.n===chosen));
- const a=amount(),ok=kind==='ura'?a>=10&&a<=10000&&a<=Number(state?.balance||0):!!c;
- $('go').disabled=busy||!state||!ok;$('go').textContent=kind==='ura'?(a<10?'mise minimum : 10 U':a>10000?'mise maximum : 10 000 U':a>Number(state?.balance||0)?'pas assez d’urabucks':'distribuer pour '+fmt(a)+' U'):c?'distribuer pour '+qty+' × '+c.name:'choisis une carte à miser';
+ const a=amount(),ok=kind==='ura'?a>=10&&a<=Number(state?.balance||0):!!c;
+ $('go').disabled=busy||!state||!ok;$('go').textContent=kind==='ura'?(a<10?'mise minimum : 10 U':a>Number(state?.balance||0)?'pas assez d’urabucks':'distribuer pour '+fmt(a)+' U'):c?'distribuer pour '+qty+' × '+c.name:'choisis une carte à miser';
  $('encore').hidden=busy||play||!game;$('encore').disabled=$('go').disabled;
  if(play){const n=game.stake,peut=game.player.length===2&&(game.kind==='ura'?Number(game.balance)>=n:Number(game.owned)>=n);root.querySelectorAll('[data-a]').forEach(b=>b.disabled=busy||(b.dataset.a==='double'&&!peut))}
  $('stats').textContent=state?.played?state.won+' partie'+(state.won>1?'s':'')+' gagnée'+(state.won>1?'s':'')+' sur '+state.played:'';
@@ -132,8 +132,8 @@ $('go').onclick=()=>{croupier();say('Bonne chance !');const a=kind==='ura'?{p_ki
 $('encore').onclick=()=>$('go').click();
 root.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{say({hit:'Une carte.',stand:'À moi de jouer.',double:'Tu as du cran.'}[b.dataset.a]);act(()=>rpc('vacre_50_bj_play',{p_game:game.id,p_action:b.dataset.a,p_seen:game.player.length}))});
 root.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{if(busy)return;kind=b.dataset.k;request=null;msg('');panel()});
-root.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{if(busy)return;$('montant').value=Math.min(10000,amount()+Number(b.dataset.v));request=null;panel()});
-$('montant').oninput=()=>{request=null;panel()};$('zero').onclick=()=>{$('montant').value=0;request=null;panel()};
+root.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{if(busy)return;$('montant').value=amount()+Number(b.dataset.v);request=null;panel()});
+$('montant').oninput=()=>{request=null;panel()};$('max').onclick=()=>{if(busy)return;$('montant').value=Math.floor(Number(state?.balance||0));request=null;panel()};$('zero').onclick=()=>{$('montant').value=0;request=null;panel()};
 $('moins').onclick=()=>{qty--;request=null;panel()};$('plus').onclick=()=>{qty++;request=null;panel()};$('login').onclick=()=>document.getElementById('account-button')?.click();
 async function open(){
  const id=user()?.id||null;if(busy)return;if(id!==loaded){loaded=id;game=null;state=null;request=null;clear();pot();croupier();say('Fais ton jeu !')}

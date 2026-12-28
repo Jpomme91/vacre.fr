@@ -111,7 +111,7 @@ async function reglages(){
  const etat=el('p','a53-etat',err);etat.setAttribute('role','status');const out=[];
  if(peut()){const c=el('div','a53-bloc');c.append(el('p',null,ios&&!push?'Sur iPhone et iPad, ajoute d’abord VACRE à ton écran d’accueil. Tu activeras ensuite les notifications depuis l’appli.':'Ajoute VACRE à ton écran d’accueil pour l’ouvrir comme une appli.'),bouton('installer VACRE',installer));out.push(c)}
  if(push){
-  out.push(ligne('Notifications sur cet appareil','Silence de 22 h à 8 h.',!!s,async i=>{i.disabled=true;etat.textContent='';try{if(i.checked)await activer();else await couper()}catch(e){i.checked=!i.checked;etat.textContent=e.message;i.disabled=false;return}reglages()}),etat);
+  out.push(ligne('Notifications sur cet appareil','Tu les reçois à toute heure.',!!s,async i=>{i.disabled=true;etat.textContent='';try{if(i.checked)await activer();else await couper()}catch(e){i.checked=!i.checked;etat.textContent=e.message;i.disabled=false;return}reglages()}),etat);
   if(r){
    const coupes=new Set(r.coupes),regler=async(k,i,apres)=>{try{await rpc('vacre_53_push_reglages',{p:{[k]:i.checked}});i.checked?coupes.delete(k):coupes.add(k);apres()}catch(e){i.checked=!i.checked;etat.textContent=e.message}};
    for(const [g,nom] of GENRES){

@@ -52,7 +52,7 @@
 
 <link rel="stylesheet" href="css/themes.css?v=552">
 <link rel="stylesheet" href="css/base.css?v=471">
-<link rel="stylesheet" href="css/v52.css?v=560">
+<link rel="stylesheet" href="css/v52.css?v=570">
 <link rel="stylesheet" href="css/v54-virement.css?v=550">
 <link rel="stylesheet" href="css/interface.css?v=554">
 </head>
@@ -103,7 +103,7 @@
  <div class="v2-hero-art" aria-hidden="true"><div class="v2-orbit v2-orbit-one"></div><div class="v2-orbit v2-orbit-two"></div><div class="v2-hero-symbol">V</div><span class="v2-art-star">✳</span></div>
 </section>
 <div class="v2-news-strip v23-news-card" id="v23-news-card"><span class="v2-live-dot"></span><strong>Nouveautés <small>· 5.3</small></strong><span class="v23-news-summary">VACRE s’installe sur ton téléphone comme une appli, et peut te prévenir quand tes boosters sont prêts.</span><button type="button" id="v23-news-toggle" onclick="v23ToggleNews()" aria-expanded="false" aria-controls="v23-news-details">Voir les nouveautés ↓</button><div id="v23-news-details" class="v23-news-details" hidden>
-<div class="v361-news"><b>VACRE 5.3 — L’APPLI</b><p>Installe VACRE sur ton écran d’accueil : il s’ouvre en grand, comme une appli. Dans les paramètres, active les notifications et choisis lesquelles tu veux : boosters, roue, arbre, amis, ventes, Vacre Pet, banque, Market. Rien ne sonne entre 22 h et 8 h.</p></div>
+<div class="v361-news"><b>VACRE 5.3 — L’APPLI</b><p>Installe VACRE sur ton écran d’accueil : il s’ouvre en grand, comme une appli. Dans les paramètres, active les notifications et choisis lesquelles tu veux : boosters, roue, arbre, amis, ventes, Vacre Pet, banque, Market.</p></div>
 <div class="v361-news"><b>VACRE 5.2 — LA ROULETTE ET TON PROFIL</b><p>Nouvelle table au casino : rouge, noir ou un numéro, avec des urabucks ou des cartes. La banque montre d’où vient chaque mouvement et garde l’historique de tes achats. Les quêtes et les profils changent de tête, avec une photo depuis ta galerie si tu as 15 ans ou plus. Un bouton de la collection affiche les Vacres prêts à évoluer. Tu peux masquer ta dernière connexion, télécharger tes données ou supprimer ton compte. Et le chaudron se touille à la main, même si la cuillère n’est pas d’accord.</p></div>
 <div class="v361-news"><b>VACRE 4.7 — NOUVELLE INTERFACE</b><p>Ouvre un booster en touchant le paquet sur l’accueil et vois d’un coup d’œil la roue, les quêtes, ta collection et le cours. Menu fixe sur ordinateur, barre de raccourcis sur téléphone, mêmes couleurs sur toutes les pages. Le musée n’affiche que tes cartes au départ : décoche « Uniquement possédés » pour voir celles qui manquent.</p></div>
 <div class="v361-news"><b>VACRE 4.6.5 — FIN DES CONTAMINATIONS</b><p>Le système des Vacres infectés est supprimé : plus d’alerte, de scanner, d’analyse de rareté ou de destruction automatique de cartes. La carte de collection « Vacre Corrompu » reste une carte épique normale.</p></div>
@@ -533,17 +533,7 @@ id="collection-grid">
 <div class="v38-panel" id="v38-missions"><p>Connecte-toi pour découvrir tes quêtes.</p></div><div class="v38-footer"><p id="v38-status" role="status" aria-live="polite"></p><button type="button" onclick="v38Refresh()">↻ actualiser les quêtes</button></div>
 </div></section>
 <section class="v2-extra-page" id="assemblee"><div class="v2-section-kicker">VACRE · COMMUNAUTÉ</div><h2>COMMUNAUTÉ</h2>
-<div class="v37-shell"><p class="v37-intro">Partage tes découvertes, entraide d'autres collectionneurs et propose des idées pour VACRE.</p>
-<div class="v37-tabs"><button type="button" data-v37-tab="posts">✦ Publications</button><button type="button" data-v37-tab="requests">🎁 Demandes de Vacres</button><button type="button" data-v37-tab="suggest">💡 Suggérer un Vacre</button><button type="button" data-v37-tab="assembly">🏛 Propositions</button></div>
-<div class="v37-panel" data-v37-panel="posts"><div class="v37-compose"><h3>Quoi de neuf dans la Vacrerie ?</h3><textarea id="v37-post-text" maxlength="500" rows="3" placeholder="Partage une découverte, une idée ou une actualité de VACRE (500 caractères max)."></textarea><div class="v37-compose-foot"><span>Messages publics. Reste respectueux et ne partage pas d'informations personnelles.</span><button type="button" id="v37-send-post">PUBLIER</button></div><p id="v37-post-status" role="status"></p></div><h3>Publications récentes</h3><div id="v37-post-feed" class="v37-list"><p>Chargement…</p></div></div>
-<div class="v37-panel" data-v37-panel="requests" hidden><div class="v37-compose"><h3>Demander des exemplaires</h3><p>Une demande publique peut être satisfaite par un autre joueur, même si vous n'êtes pas amis. Les cartes lui sont retirées et t'arrivent instantanément.</p><div class="v37-request-row"><label>Vacre recherché<select id="v37-request-card"></select></label><label>Quantité<input id="v37-request-qty" type="number" min="1" max="100" value="1"></label></div><button type="button" id="v37-send-request">PUBLIER LA DEMANDE</button><p id="v37-request-status" role="status"></p></div><h3>Demandes ouvertes</h3><div id="v37-request-feed" class="v37-list"><p>Chargement…</p></div></div>
-<div class="v37-panel" data-v37-panel="suggest" hidden><div class="v37-compose"><h2>SUGGESTIONS DE VACRE</h2><div class="v23-panel"><p>Propose un nouveau Vacre et sa rareté ! Les propositions indiquent le pseudo de leur auteur. Chaque joueur connecté peut voter une seule fois par proposition. Les votes servent à recueillir les préférences, sans ajout automatique de carte. Nouvelle session chaque lundi à minuit (heure de Paris).</p><label>Nom du Vacre <input id="v23-suggestion-title" maxlength="70" placeholder="Mon idée de Vacre"></label><label>Rareté <select id="v23-suggestion-rarity"><option value="common">Commun</option><option value="rare">Rare</option><option value="epic">Épique</option><option value="legendary">Légendaire</option><option value="mythic">Mythique</option></select></label><button onclick="v23Suggest()">PROPOSER MON VACRE</button><p id="v23-suggestion-msg" role="status"></p><p id="v242-vote-info" class="v242-vote-info" role="status"></p><div id="v23-suggestion-list"></div></div></div></div>
-<div class="v37-panel" data-v37-panel="assembly" hidden>
-<div class="v36-panel"><p>Propose une évolution de VACRE, consulte les idées des autres joueurs et vote. Une proposition peut recevoir un vote par compte, modifiable à tout moment.</p>
-<form id="v36-assembly-form"><label>Titre de la proposition <input id="v36-proposal-title" minlength="5" maxlength="120" required placeholder="Ex. Une nouvelle catégorie de boosters"></label>
-<label>Description <textarea id="v36-proposal-desc" minlength="10" maxlength="2000" rows="4" required placeholder="Explique ton idée…"></textarea></label>
-<button type="submit">PROPOSER UNE MISE À JOUR</button></form><p id="v36-assembly-status" role="status"></p>
-<div style="display:flex;justify-content:space-between;align-items:center;gap:14px"><h3>Les propositions</h3><button type="button" onclick="v36LoadAssembly()">Actualiser ↻</button></div><div id="v36-proposal-list"></div></div></div></div></section>
+<div id="c57"></div></section>
 <section class="v2-extra-page vacre-profile-page" id="profil">
  <div class="v2-section-kicker">IDENTITÉ VACRE</div><h2>MON PROFIL</h2>
  <div id="vp-profile-body"><p>Connecte-toi pour personnaliser ton profil.</p><button onclick="toggleAccount(true)">CONNEXION / INSCRIPTION</button></div>
@@ -3462,96 +3452,10 @@ const v37={active:'posts',data:null,levels:new Map(),selected:null,busy:false};
 const v37Node=id=>document.getElementById(id);
 const v37Message=(id,text)=>{const n=v37Node(id);if(n)n.textContent=text||''};
 const v37Date=value=>new Date(value).toLocaleString('fr-FR',{dateStyle:'medium',timeStyle:'short'});
-function v37Show(name){
- v37.active=name;document.querySelectorAll('[data-v37-tab]').forEach(b=>b.classList.toggle('active',b.dataset.v37Tab===name));
- document.querySelectorAll('[data-v37-panel]').forEach(p=>p.hidden=p.dataset.v37Panel!==name);
- if(name==='suggest'){window.v23LoadSuggestions?.()}
- if(name==='assembly'){window.v36LoadAssembly?.()}
- if(name==='posts'||name==='requests')v37LoadFeed();
-}
+/* La page communauté vit dans v57-communaute.js. */
 async function v37Call(name,args={}){
  if(!currentUser)throw Error('Connecte-toi pour utiliser la communauté');
  const {data,error}=await supabaseClient.rpc(name,args);if(error)throw error;return data;
-}
-async function v37LoadFeed(){
- if(!currentUser){v37Message('v37-post-feed','Connecte-toi pour afficher la communauté');v37Message('v37-request-feed','Connecte-toi pour afficher les demandes');return}
- try{v37.data=await v37Call('vacre_community_feed');v37RenderFeed()}catch(e){v37Message('v37-post-feed','Chargement impossible : '+e.message);v37Message('v37-request-feed','Chargement impossible : '+e.message)}
-}
-function v462ShowThread(data,root){
- root.replaceChildren();
- for(const reply of data||[]){
-  const item=document.createElement('article');item.className='v462-reply';
-  const name=document.createElement('strong');name.textContent=reply.username||'Joueur';
-  const time=document.createElement('small');time.textContent=' · '+v37Date(reply.created_at);
-  const body=document.createElement('p');body.textContent=reply.body;
-  item.append(name,time,body);
-  if(reply.author_id===currentUser?.id){
-   const remove=document.createElement('button');remove.type='button';remove.textContent='Supprimer';
-   remove.onclick=async()=>{remove.disabled=true;try{await v37Call('vacre_471_post_reply_delete',{p_id:reply.id});item.remove()}catch(e){alert(e.message);remove.disabled=false}};
-   item.append(remove);
-  }root.append(item);
- }
- if(!root.children.length)root.textContent='Aucune réponse pour le moment.';
-}
-function v37RenderFeed(){
- const posts=v37Node('v37-post-feed'),requests=v37Node('v37-request-feed');posts.replaceChildren();requests.replaceChildren();
- for(const post of v37.data?.posts||[]){
-  const box=document.createElement('article');box.className='v37-entry';
-  const head=document.createElement('strong');head.textContent=post.username;
-  const date=document.createElement('small');date.textContent=' · '+v37Date(post.created_at);
-  const body=document.createElement('p');body.textContent=post.body;
-  const buttons=document.createElement('div');buttons.className='v37-entry-actions';
-  const btn=document.createElement('button');btn.className='v37-light';btn.textContent=post.author_id===currentUser?.id?'Supprimer':'Signaler';
-  btn.onclick=async()=>{if(!confirm(post.author_id===currentUser?.id?'Supprimer ta publication ?':'Signaler cette publication à la modération ?'))return;try{await v37Call(post.author_id===currentUser?.id?'vacre_community_delete':'vacre_community_report',{p_post:post.id});await v37LoadFeed();alert(post.author_id===currentUser?.id?'Publication supprimée':'Signalement transmis')}catch(e){alert(e.message)}};
-  buttons.append(btn);
-  for(const [label,choice,count] of [['👍',1,post.likes||0],['👎',-1,post.dislikes||0]]){
-   const reaction=document.createElement('button');reaction.type='button';reaction.className='v462-reaction';
-   reaction.textContent=label+' '+count;reaction.setAttribute('aria-pressed',String(post.my_vote===choice));
-   reaction.setAttribute('aria-label',choice===1?'J’aime':'Je n’aime pas');
-   reaction.onclick=async()=>{reaction.disabled=true;try{await v37Call('vacre_471_post_vote',{p_post:post.id,p_choice:post.my_vote===choice?0:choice});await v37LoadFeed()}catch(e){alert(e.message);reaction.disabled=false}};
-   buttons.append(reaction);
-  }
-  const replyBtn=document.createElement('button');replyBtn.type='button';replyBtn.className='v462-reaction v37-light';
-  replyBtn.textContent='↩ Répondre · '+(post.reply_count||0);buttons.append(replyBtn);
-  const replies=document.createElement('div');replies.className='v462-replies';replies.hidden=true;
-  const thread=document.createElement('div');thread.className='v462-thread';
-  const form=document.createElement('form');form.className='v462-reply-form';
-  const field=document.createElement('textarea');field.placeholder='Écrire une réponse…';field.maxLength=500;field.rows=2;field.required=true;
-  const send=document.createElement('button');send.type='submit';send.textContent='PUBLIER LA RÉPONSE';form.append(field,send);
-  form.onsubmit=async ev=>{ev.preventDefault();if(!field.value.trim())return;send.disabled=true;
-    try{await v37Call('vacre_471_post_reply',{p_post:post.id,p_body:field.value.trim()});
-      field.value='';const data=await v37Call('vacre_471_post_replies',{p_post:post.id});v462ShowThread(data,thread);
-      post.reply_count=Number(post.reply_count||0)+1;replyBtn.textContent='↩ Répondre · '+post.reply_count;
-    }catch(e){alert(e.message)}finally{send.disabled=false}
-  };
-  replyBtn.onclick=async()=>{replies.hidden=!replies.hidden;if(!replies.hidden){
-    thread.textContent='Chargement des réponses…';
-    try{v462ShowThread(await v37Call('vacre_471_post_replies',{p_post:post.id}),thread)}
-    catch(e){thread.textContent=e.message}
-    field.focus();
-  }};
-  replies.append(thread,form);
-  box.append(head,date,body,buttons,replies);posts.append(box);
- }
- if(!posts.children.length)posts.textContent='Aucune publication pour le moment.';
- for(const req of v37.data?.requests||[]){
-  const box=document.createElement('article');box.className='v37-entry';const head=document.createElement('strong');head.textContent=req.username;
-  const date=document.createElement('small');date.textContent=' · '+v37Date(req.created_at);const p=document.createElement('p');p.textContent='Recherche '+req.quantity+' × '+vacreBotDisplayName(req.card_name);
-  const buttons=document.createElement('div');buttons.className='v37-entry-actions';const btn=document.createElement('button');
-  const owned=Number(v23Inventory?.[req.card_name]||0),enough=owned>=req.quantity,own=req.requester_id===currentUser?.id;
-  btn.textContent=own?'Ta demande':enough?'🎁 Offrir '+req.quantity+' exemplaire(s)':'Stock insuffisant ('+owned+'/'+req.quantity+')';
-  btn.disabled=own||!enough;btn.onclick=async()=>{if(!confirm('Offrir '+req.quantity+' × '+vacreBotDisplayName(req.card_name)+' à '+req.username+' ? Ces cartes quitteront ton inventaire.'))return;btn.disabled=true;try{await v37Call('vacre_community_gift',{p_request:req.id});await window.v23RefreshInventory?.();await v37LoadFeed();alert('Don effectué !')}catch(e){alert(e.message);btn.disabled=false}};
-  buttons.append(btn);box.append(head,date,p,buttons);requests.append(box);
- }
- if(!requests.children.length)requests.textContent='Aucune demande en attente.';
-}
-async function v37SendPost(){
- const text=v37Node('v37-post-text').value.trim(),btn=v37Node('v37-send-post');btn.disabled=true;
- try{await v37Call('vacre_community_post',{p_body:text});v37Node('v37-post-text').value='';v37Message('v37-post-status','Publication ajoutée !');await v37LoadFeed()}catch(e){v37Message('v37-post-status',e.message)}finally{btn.disabled=false}
-}
-async function v37SendRequest(){
- const btn=v37Node('v37-send-request');btn.disabled=true;
- try{await v37Call('vacre_community_request',{p_card:v37Node('v37-request-card').value,p_quantity:Number(v37Node('v37-request-qty').value)});v37Message('v37-request-status','Demande publiée !');await v37LoadFeed()}catch(e){v37Message('v37-request-status',e.message)}finally{btn.disabled=false}
 }
 function v37SelectCard(tile,card,qty){
  if(!currentUser)return;
@@ -3593,18 +3497,15 @@ async function v37ShowActivity(uid,root){
  catch(e){status.textContent='Dernière activité indisponible'}
 }
 (function(){
- for(const b of document.querySelectorAll('[data-v37-tab]'))b.addEventListener('click',()=>v37Show(b.dataset.v37Tab));
- v37Node('v37-send-post').addEventListener('click',v37SendPost);v37Node('v37-send-request').addEventListener('click',v37SendRequest);
  v37Node('v37-evolve-button').addEventListener('click',v37Evolve);
  v37Node('v37-evolve-modal').addEventListener('click',e=>{if(e.target.id==='v37-evolve-modal')v37CloseEvolution()});
- const select=v37Node('v37-request-card');for(const c of cards.filter(c=>c.rarity!=='special').sort((a,b)=>a.name.localeCompare(b.name,'fr'))){const o=document.createElement('option');o.value=c.name;o.textContent=vacreBotDisplayName(c.name);select.append(o)}
- const navigate=window.v2Navigate;window.v2Navigate=function(page){const r=navigate.call(this,page==='suggestions'?'assemblee':page);if(page==='assemblee'||page==='suggestions'){v37Show('posts');v37FetchLevels()}if(page==='collection')v37FetchLevels();return r};
+ const navigate=window.v2Navigate;window.v2Navigate=function(page){const r=navigate.call(this,page==='suggestions'?'assemblee':page);if(page==='assemblee'||page==='suggestions'){v37FetchLevels()}if(page==='collection')v37FetchLevels();return r};
  const oldShow=window.vpShowPublic;if(typeof oldShow==='function')window.vpShowPublic=function(p){const r=oldShow.apply(this,arguments);const root=document.querySelector('#vp-search-results .vp-card');if(root)v37ShowActivity(p.user_id||p.id,root);return r};
  const oldOwn=window.vpRenderOwn;if(typeof oldOwn==='function')window.vpRenderOwn=async function(...a){const r=await oldOwn.apply(this,a);const root=document.querySelector('#vp-profile-body .vp-card');if(root&&currentUser)v37ShowActivity(currentUser.id,root);return r};
  const oldFriend=window.v32OpenFriendProfile;if(typeof oldFriend==='function')window.v32OpenFriendProfile=async function(id,...a){const r=await oldFriend.call(this,id,...a);const root=document.getElementById('v32-friend-profile');if(root)v37ShowActivity(id,root);return r};
- setInterval(()=>{if(currentUser){window.v36Heartbeat?.();if(document.body.dataset.v2Page==='assemblee'&&(v37.active==='posts'||v37.active==='requests'))v37LoadFeed()}},60000);
+ setInterval(()=>{if(currentUser){window.v36Heartbeat?.();}},60000);
  if(currentUser)window.v36Heartbeat?.();
- if(document.body.dataset.v2Page==='suggestions'){window.v2Navigate('assemblee');v37Show('suggest')}else if(document.body.dataset.v2Page==='assemblee')v37Show('posts');
+ if(document.body.dataset.v2Page==='suggestions')window.v2Navigate('suggestions');
  if(document.body.dataset.v2Page==='collection')v37FetchLevels();
 })();
 </script>
@@ -3687,7 +3588,7 @@ function v38ProfileUpdate(){
 <div class="v39-hud player"><span>VACREUR</span><div class="v39-pvbar"><i id="v39-player-bar"></i></div><small id="v39-player-hp">PV 100/100</small></div></div>
 <div class="v39-commands"><div id="v39-message" class="v39-message" role="status">L'huissier demande des justificatifs…</div><div class="v39-commands-bar"><select id="v39-card" class="v39-select" aria-label="Choisir un Vacre à sacrifier"></select><button id="v39-attack" type="button" onclick="v39Attack()">ATTAQUER !</button><button id="v39-abandon" class="v39-surrender" type="button" onclick="v39Abandon()">PAYER L'IMPÔT</button></div><div class="v39-footer" id="v39-detail">1 carte sacrifiée par attaque · 10 % critique · 5 cartes d'huissier récupérables maximum</div></div>
 </div></div>
-<script src="v39.js?v=510"></script><script src="v41.js?v=520"></script><script src="v42-market.js"></script><script src="v42-evolution.js"></script><script src="v51-arbre.js?v=510"></script><script src="v43.js?v=510"></script><script src="v44-treasures.js"></script><script src="v45.js?v=500"></script><script src="v45-fiscal.js?v=510"></script><script src="v461-gifts.js"></script><script src="v462.js"></script><script src="v463.js?v=510"></script><script src="v51-musee.js?v=510"></script><script src="v464.js?v=520"></script><script src="v47-interface.js?v=555"></script><script src="v48-chaudron.js?v=520"></script><script src="v49-boosters.js?v=550"></script><script src="v50-casino.js?v=550"></script><script src="v51-roue.js?v=510"></script><script src="v51-boutique.js?v=510"></script><script src="v52-banque.js?v=520"></script><script src="v52-quetes.js?v=520"></script><script src="v52-profil.js?v=542"></script><script src="v52-roulette.js?v=541"></script><script src="v52-reactions.js?v=520"></script><script src="v54-virement.js?v=540"></script><script src="v54-social.js?v=560"></script><script src="v56-parrainage.js?v=560"></script><script src="v54-moderation.js?v=540"></script><script src="v53-appli.js?v=550"></script>
+<script src="v39.js?v=510"></script><script src="v41.js?v=520"></script><script src="v42-market.js"></script><script src="v42-evolution.js"></script><script src="v51-arbre.js?v=510"></script><script src="v43.js?v=510"></script><script src="v44-treasures.js"></script><script src="v45.js?v=500"></script><script src="v45-fiscal.js?v=510"></script><script src="v461-gifts.js"></script><script src="v462.js"></script><script src="v463.js?v=510"></script><script src="v51-musee.js?v=510"></script><script src="v464.js?v=520"></script><script src="v47-interface.js?v=555"></script><script src="v48-chaudron.js?v=520"></script><script src="v49-boosters.js?v=550"></script><script src="v50-casino.js?v=570"></script><script src="v51-roue.js?v=510"></script><script src="v51-boutique.js?v=510"></script><script src="v52-banque.js?v=520"></script><script src="v52-quetes.js?v=520"></script><script src="v52-profil.js?v=542"></script><script src="v52-roulette.js?v=570"></script><script src="v52-reactions.js?v=520"></script><script src="v54-virement.js?v=540"></script><script src="v54-social.js?v=560"></script><script src="v56-parrainage.js?v=560"></script><script src="v57-communaute.js?v=570"></script><script src="v54-moderation.js?v=540"></script><script src="v53-appli.js?v=570"></script>
 </body>
 </html>
 
