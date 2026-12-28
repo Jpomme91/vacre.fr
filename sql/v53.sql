@@ -234,7 +234,7 @@ DECLARE k public.vacre_53_push_cles; m jsonb;
 BEGIN
  SELECT * INTO k FROM public.vacre_53_push_cles FOR UPDATE;
  IF p_jeton IS NULL OR p_jeton<>k.jeton THEN RETURN NULL; END IF;
- IF k.publique IS NULL AND p_publique IS NOT NULL THEN UPDATE public.vacre_53_push_cles SET publique=p_publique,privee=p_privee RETURNING * INTO k; END IF;
+ IF k.publique IS NULL AND p_publique IS NOT NULL THEN UPDATE public.vacre_53_push_cles SET publique=p_publique,privee=p_privee WHERE seul RETURNING * INTO k; END IF;
  IF k.publique IS NULL THEN RETURN jsonb_build_object('cles',false); END IF;
  WITH x AS (UPDATE public.vacre_53_push_file f SET sent_at=now(),essais=essais+1 WHERE f.id IN (SELECT g.id FROM public.vacre_53_push_file g WHERE public.vacre_53_a_envoyer(g) ORDER BY g.created_at LIMIT 100 FOR UPDATE SKIP LOCKED) RETURNING f.*)
  SELECT jsonb_agg(jsonb_build_object('id',x.id,'titre',x.titre,'texte',x.texte,'page',x.page,'genre',x.genre,'endpoint',a.endpoint,'p256dh',a.p256dh,'auth',a.auth)) INTO m FROM x JOIN public.vacre_53_push_appareils a ON a.user_id=x.user_id;
