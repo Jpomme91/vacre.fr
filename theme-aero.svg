@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice"><defs>
+<linearGradient id="c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fb3f0"/><stop offset=".42" stop-color="#a4dcfb"/><stop offset=".78" stop-color="#ecfaff"/></linearGradient>
+<radialGradient id="s" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+<linearGradient id="h1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d3f28a"/><stop offset="1" stop-color="#7cc93a"/></linearGradient>
+<linearGradient id="h2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#aee65a"/><stop offset=".6" stop-color="#6fbf2c"/><stop offset="1" stop-color="#4f9e1c"/></linearGradient>
+<radialGradient id="b" cx=".5" cy=".5" r=".5"><stop offset=".62" stop-color="#fff" stop-opacity=".06"/><stop offset=".88" stop-color="#fff" stop-opacity=".34"/><stop offset=".97" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#9ad8ff" stop-opacity=".5"/></radialGradient>
+<g id="n" fill="#fff"><ellipse cx="0" cy="0" rx="150" ry="34"/><circle cx="-62" cy="-24" r="44"/><circle cx="2" cy="-46" r="62"/><circle cx="70" cy="-22" r="46"/></g>
+<g id="o"><circle r="50" fill="url(#b)"/><path d="M-32-18A37 37 0 0 1 2-37C-8-30-22-24-32-18Z" fill="#fff" opacity=".9"/><path d="M20 32A38 38 0 0 0 35 14C32 24 27 29 20 32Z" fill="#fff" opacity=".6"/></g></defs>
+<path fill="url(#c)" d="M0 0H1600V1000H0Z"/><circle cx="1290" cy="150" r="430" fill="url(#s)"/>
+<g fill="none" stroke="#fff" stroke-linecap="round" opacity=".5"><path d="M-40 640C330 470 640 800 1010 610S1450 420 1660 520" stroke-width="26" opacity=".35"/><path d="M-40 700C330 520 660 850 1030 650S1460 480 1660 570" stroke-width="7"/></g>
+<use href="#n" transform="translate(280 250) scale(1.15)" opacity=".85"/><use href="#n" transform="translate(860 150) scale(.7)" opacity=".7"/><use href="#n" transform="translate(1420 400) scale(1)" opacity=".85"/><use href="#n" transform="translate(620 430) scale(.55)" opacity=".7"/>
+<path fill="url(#h1)" d="M0 860C260 760 520 770 800 850S1360 900 1600 790V1000H0Z"/><path fill="url(#h2)" d="M0 930C300 850 560 940 860 930S1380 830 1600 900V1000H0Z"/>
+<use href="#o" transform="translate(150 560) scale(1.5)"/><use href="#o" transform="translate(1180 700) scale(1.1)"/><use href="#o" transform="translate(1500 640) scale(1.8)"/><use href="#o" transform="translate(520 690) scale(.6)"/><use href="#o" transform="translate(990 330) scale(.8)"/><use href="#o" transform="translate(90 330) scale(.5)"/><use href="#o" transform="translate(1330 560) scale(.45)"/></svg>

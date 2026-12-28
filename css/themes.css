@@ -1,0 +1,38 @@
+/* VACRE 5.5 — Thèmes. Chargé en premier : dans une couche, le premier !important gagne. Crème et Nuit n'ont besoin de rien ici. */
+@layer themes{
+/* ---------- Frutiger Aero : ciel, herbe, bulles, verre et boutons gélifiés ---------- */
+body[data-theme=aero]{--jaune:#a9e34b;--jaune-fort:#4c9a12;--encre:#0a4672;--papier:#e9f7ff;--creme:#dff2fd;--carte:#fff;--trait:#a9d3ea;--texte:#0a3350;--doux:#38607b;--accent-texte:#2e6f05;--ok:#1f7a3a;--non:#b3263a;
+ --fond-jaune:linear-gradient(180deg,#f0ffd0 0%,#c9f27c 46%,#9ddc34 50%,#b9ee5c 100%)!important;--fond-encre:linear-gradient(180deg,#2674a8 0%,#165a8a 47%,#0a4672 51%,#0f5181 100%)!important;--fond-carte:linear-gradient(180deg,#fffffff5,#f1faffeb)!important;--fond-creme:linear-gradient(180deg,#fff 0%,#e8f6fe 48%,#cfeafa 52%,#e6f6ff 100%)!important;background:none!important}
+html:has(body[data-theme=aero]){background:#8fd2f7!important}
+body[data-theme=aero]::before{content:"";position:fixed;inset:0;z-index:-1;background:url(../theme-aero.svg) center bottom/cover no-repeat;pointer-events:none}
+body[data-theme=aero] .v2-header{background:linear-gradient(180deg,#ffffffeb 0%,#eaf7ffe0 48%,#cbe9faeb 52%,#e6f5fef0 100%)!important;border-bottom:1px solid #fff!important;box-shadow:0 1px 0 #7db9dc,0 4px 14px #0a467226!important}
+body[data-theme=aero] .v2-drawer{background:linear-gradient(90deg,#ffffff2e 0,#fff0 40%),linear-gradient(180deg,#2b84bd 0%,#0d568a 38%,#0a4672 100%)!important}
+body[data-theme=aero] .v2-drawer-links .v29-menu-group{color:#c3e4f7!important}body[data-theme=aero] .v2-drawer-foot{color:#b5d9ee!important}
+body[data-theme=aero] .v2-drawer-links button:hover:not([aria-current=page]){background:linear-gradient(180deg,#ffffff4d,#ffffff1f)!important}
+body[data-theme=aero] .v2-drawer-top button{background:#ffffff2b!important}
+body[data-theme=aero] .v47-onglets{border-top:1px solid #8cc6e8!important}
+body[data-theme=aero] :is(#boutique,#amis,#market.market-section,.v2-extra-page,#v34-bank,#roue.wheel-section,#casino,#communaute){background:linear-gradient(180deg,#fffffff0 0%,#f3fbffe0 140px,#eff9ffd9 100%)!important;border:1px solid #fff!important;border-radius:26px!important;box-shadow:0 0 0 1px #7db9dc66,0 14px 34px #0a467233!important;margin:22px auto 40px!important}
+@media(max-width:1099px){body[data-theme=aero] :is(#boutique,#amis,#market.market-section,.v2-extra-page,#v34-bank,#roue.wheel-section,#casino,#communaute){margin:10px 8px 24px!important;border-radius:20px!important;width:auto!important}}
+body[data-theme=aero] #ouvrir .open-inner{background:radial-gradient(120% 90% at 82% 10%,#fffffff2 0,#fff0 55%),linear-gradient(180deg,#ecfcc8 0%,#c6ee7d 58%,#a3dd48 100%)!important;border:1px solid #fff!important;box-shadow:0 0 0 1px #6bae2399,0 16px 36px #0a467240,inset 0 2px 0 #fff!important}
+.v2-news-strip:where(body[data-theme=aero] *){background:var(--fond-carte)!important;border-color:#fff!important}
+body[data-theme=aero] .p52-tete{background:var(--fond-jaune)!important;border:1px solid #fff!important;box-shadow:0 0 0 1px #6bae2399!important}
+body[data-theme=aero] #ouvrir .open-description{color:#23450a!important}
+body[data-theme=aero] footer:not(dialog *){background:none!important;border:0!important}
+body[data-theme=aero] :is(.v2-header-actions>*,.v2-drawer-links button[aria-current=page],.v47-onglets button[aria-current=page],.s54-plein,.p52-plein,.v50-or,.open-inner button){box-shadow:inset 0 1px 0 #ffffffd9,0 1px 3px #0a467259!important}
+body[data-theme=aero] :is(.open-inner button.v47-plein,#open-one){color:#fff!important}
+/* ---------- Bonbon ---------- */
+body[data-theme=bonbon]{--jaune:#ff9ec4;--jaune-fort:#c23d78;--encre:#5a2145;--papier:#fff1f6;--creme:#fde0ec;--carte:#fff;--trait:#f3c4d8;--texte:#4d1a3a;--doux:#87516d;--accent-texte:#a32a63;--ok:#1f7a5c;--non:#b3263a;--fond-creme:#e2f7ee!important}
+body[data-theme=bonbon] #ouvrir .open-description{color:#5a2145!important}
+/* ---------- Console : quatre verts et des angles droits ---------- */
+body[data-theme=console]{--jaune:#a3b84c;--jaune-fort:#5f7327;--encre:#1f2b1a;--papier:#c9d3a5;--creme:#b9c58f;--carte:#dbe3bd;--trait:#8c9a60;--texte:#1f2b1a;--doux:#435230;--accent-texte:#3f5010;--ok:#22562c;--non:#7c2320}
+body[data-theme=console],body[data-theme=console] *:not(svg,svg *){font-family:ui-monospace,"SF Mono",Menlo,Consolas,"DejaVu Sans Mono",monospace!important;letter-spacing:-.03em!important}
+body[data-theme=console] :is(button,input:not([type=checkbox],[type=range],[type=radio]),select,textarea,article,.open-inner,.vp-card,.v47-tuile,.v2-news-strip,.vp-stat){border-radius:3px!important}
+body[data-theme=console] #ouvrir .open-description{color:#2c3b1c!important}
+body[data-theme=console] #ouvrir h2{font-size:clamp(34px,4.6vw,60px)!important}
+@media(max-width:600px){body[data-theme] #market .market-stat strong{font-size:14px!important;white-space:nowrap!important;letter-spacing:-.05em!important}body[data-theme] #market .market-stat{padding:10px 8px!important}}
+/* ---------- Le choix, dans les paramètres ---------- */
+.v55-themes{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(min(130px,44%),1fr))!important;gap:16px!important;margin:6px 0 0!important;padding:0!important;border:0!important}
+.v55-themes label{position:relative!important;display:block!important;cursor:pointer!important;margin:0!important}.v55-themes input{position:absolute!important;opacity:0!important;width:100%!important;height:100%!important;inset:0!important;margin:0!important;cursor:pointer!important}
+.v55-themes svg{display:block!important;width:100%!important;height:auto!important;border-radius:12px!important;outline:2px solid var(--trait)!important;outline-offset:0!important}.v55-themes input:checked+svg{outline:4px solid var(--jaune-fort)!important;outline-offset:2px!important}.v55-themes input:focus-visible+svg{outline:4px solid var(--texte)!important;outline-offset:2px!important}
+.v55-themes span{display:block!important;margin-top:9px!important;font-size:16px!important;font-weight:800!important;color:var(--texte)!important;text-align:left!important}
+}
