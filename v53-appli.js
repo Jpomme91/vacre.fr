@@ -4,7 +4,6 @@
 const $=id=>document.getElementById(id),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const bouton=(x,f,c)=>{const b=el('button',c,x);b.type='button';b.onclick=f;return b};
 const moi=()=>{try{return currentUser}catch(e){return null}},rpc=async(n,a={})=>{const {data,error}=await supabaseClient.rpc(n,a);if(error)throw error;return data};
-const memo={lire:k=>{try{return localStorage.getItem(k)}catch(e){return null}},ecrire:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 const appli=matchMedia('(display-mode:standalone)').matches||navigator.standalone===true;
 /* iOS n'a pas de fenêtre d'installation : on montre le chemin. Un iPad se présente comme un Mac tactile. */
 const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -19,7 +18,7 @@ const CSS=`.a53-carte{position:relative;display:flex;align-items:center;gap:18px
 #a53-notifs{max-width:640px}#a53-notifs p{font-size:16px;line-height:1.45;margin:0 0 14px;color:var(--texte)}#a53-notifs p:empty{display:none}#a53-notifs .a53-etat{font-weight:800;margin:12px 0}#a53-notifs h3{font-size:20px;font-weight:900;margin:0 0 12px;color:var(--texte)}#a53-notifs [hidden]{display:none}
 .a53-bloc{margin:0 0 22px;padding:0 0 22px;border-bottom:1px solid var(--trait)}.a53-genre{border-top:1px solid var(--trait);padding:6px 0 10px;margin:0;background:none}.a53-genre>.a53-ligne{border:0;padding:12px 0 4px}.a53-genre>.a53-ligne strong{font-size:20px;font-weight:900;letter-spacing:-.02em}#a53-notifs button.a53-detail{padding:4px 0;min-height:36px;font-size:14px;margin:0}.a53-liste{padding:2px 0 6px 18px;border-left:4px solid #f3da63;margin:6px 0}.a53-liste .a53-ligne:first-child{border-top:0}.a53-liste .a53-ligne{padding:9px 0}.a53-genre.coupe :is(.a53-liste,.a53-detail){opacity:.45}
 #a53-annonce{border-bottom:0;margin-top:34px}#a53-annonce form{display:grid;gap:10px;max-width:520px;margin:0;padding:0;border:0;background:none}#a53-annonce :is(input,textarea,select){width:100%;font-size:16px;box-sizing:border-box;margin:0}
-.a53-aide{margin:auto;border:0;border-radius:24px;padding:26px;width:min(92vw,400px);box-sizing:border-box;background:var(--carte);color:var(--texte)}.a53-aide::backdrop{background:#101314cc}.a53-aide>img{display:block;border-radius:15px;margin:0 0 14px}.a53-aide h3{margin:0 0 6px;font-size:28px;font-weight:900;letter-spacing:-.03em;line-height:1.1}.a53-aide>p{font-size:16px;line-height:1.45;margin:8px 0 20px}.a53-aide button.a53-non{background:none!important;color:var(--doux)!important;margin-top:6px}@media(max-width:600px){.a53-aide{margin:auto auto 0;width:100%;max-width:100%;border-radius:24px 24px 0 0;padding-bottom:calc(26px + env(safe-area-inset-bottom,0px))}}.a53-aide ol{list-style:none;margin:14px 0 20px;padding:0}.a53-aide li{display:flex;align-items:center;gap:16px;padding:13px 0;border-top:1px solid var(--trait);font-size:16px;line-height:1.4}.a53-aide li svg{flex:none;width:34px;height:34px;stroke:var(--texte);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.a53-aide button{width:100%}
+.a53-aide{margin:auto;border:0;border-radius:24px;padding:26px;width:min(92vw,400px);box-sizing:border-box;background:var(--carte);color:var(--texte)}.a53-aide::backdrop{background:#101314cc}.a53-aide>img{display:block;border-radius:15px;margin:0 0 14px}.a53-aide h3{margin:0 0 6px;font-size:28px;font-weight:900;letter-spacing:-.03em;line-height:1.1}.a53-aide>p{font-size:16px;line-height:1.45;margin:8px 0 20px}.a53-aide button.a53-non{background:none!important;color:var(--doux)!important;margin-top:6px}@media(max-width:600px){.a53-aide{margin:auto auto 0;width:100%;max-width:100%;border-radius:24px 24px 0 0;padding-bottom:calc(26px + env(safe-area-inset-bottom,0px))}}.a53-aide ol{list-style:none;margin:14px 0 8px;padding:0}.a53-aide li{display:flex;align-items:center;gap:16px;padding:13px 0;border-top:1px solid var(--trait);font-size:16px;line-height:1.4}.a53-aide li svg{flex:none;width:34px;height:34px;stroke:var(--texte);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.a53-aide button{width:100%}
 .a53-coupe{position:fixed;left:50%;translate:-50% 0;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:200;padding:10px 18px;border-radius:12px;background:#25282a;color:#fbf8ee;font-weight:800;font-size:16px;white-space:nowrap}.a53-coupe[hidden]{display:none}
 @media(max-width:600px){.a53-carte{flex-wrap:wrap}.a53-carte div{flex-basis:60%}.a53-carte>button:not(.a53-non){flex:1}}`;
 const st=el('style');st.textContent='@layer v53{'+CSS.replace(/([^{};!]+:[^{};]+?)(?=[;}])/g,m=>m.includes('!important')||/^\s*(@|content)/.test(m)?m:m+'!important')+'}';
@@ -51,22 +50,29 @@ let invite=null;const peut=()=>!appli&&(!!invite||ios);
 const PAS=[['M12 3V15M7 8 12 3 17 8M8 11H5V21H19V11H16','Touche le bouton Partager. Sur les iPhone récents, il est caché derrière les trois points ••• en bas.'],['M5 3H19Q21 3 21 5V19Q21 21 19 21H5Q3 21 3 19V5Q3 3 5 3ZM12 8V16M8 12H16','Descends et choisis « Sur l’écran d’accueil ».'],['M4 12 10 18 20 6','Touche « Ajouter ». VACRE est à côté de tes autres applis.']];
 /* Dans Instagram, TikTok… l'ajout à l'écran d'accueil n'existe pas : il faut d'abord passer par Safari. */
 const cage=/Instagram|FBA[NV]|TikTok|musical_ly|BytedanceWebview|Snapchat/i.test(navigator.userAgent);
-const plusTard=()=>memo.ecrire('vacre-installer-plus-tard',Date.now());
+let ferme=0,deja=false;const plusTard=()=>{ferme=Date.now()};
+/* Un iPhone ne dit pas au navigateur que l'appli est installée. On le note sur le compte à la première ouverture depuis l'icône. */
+async function installee(){
+ try{const {data}=await supabaseClient.auth.getUser(),u=data?.user;if(!u)return false;
+  if(appli&&!u.user_metadata?.appli)await supabaseClient.auth.updateUser({data:{appli:true}});
+  return appli||!!u.user_metadata?.appli}catch(e){return false}
+}
 function aide(){
  if(document.querySelector('.a53-aide'))return;const d=el('dialog','a53-aide'),i=el('img');i.src='icones/192.png';i.alt='';i.width=i.height=64;d.append(i,el('h3',null,'Ajoute VACRE à ton écran d’accueil'));
  if(ios&&cage)d.append(el('p',null,'Tu es dans le navigateur d’une autre appli. Ouvre vacre.fr dans Safari, et tu pourras l’ajouter.'));
- else if(ios){const ol=el('ol');for(const [p,t] of PAS){const li=el('li');li.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>`;li.append(el('span',null,t));ol.append(li)}d.append(ol)}
+ else if(ios){const ol=el('ol');for(const [p,t] of PAS){const li=el('li');li.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>`;li.append(el('span',null,t));ol.append(li)}d.append(ol,el('p',null,'La première fois que tu ouvres VACRE depuis l’icône, reconnecte-toi. Juste cette fois-là, après c’est bon.'))}
  else d.append(el('p',null,'Il s’ouvre en grand, comme une appli, et te prévient quand tes boosters sont prêts.'),bouton('installer',()=>{d.close();installer()}));
  d.append(bouton(ios?'compris':'plus tard',()=>d.close(),ios?'':'a53-non'));d.onclick=e=>{if(e.target===d)d.close()};d.onclose=()=>{plusTard();d.remove();carte()};document.body.append(d);d.showModal();
 }
-/* La fenêtre s'ouvre toute seule une fois, sur téléphone, quand rien d'autre n'est affiché. */
-let essais=0;const proposer=()=>{if(!proposable()||++essais>40)return;const occupe=document.hidden||document.body.dataset.v2Page!=='accueil'||document.querySelector('dialog[open],[aria-modal=true]:not([hidden])')?.getClientRects().length||scrollY>400;if(occupe)setTimeout(proposer,3000);else aide()};
+/* La fenêtre revient à chaque ouverture du site sur téléphone, tant que l'appli n'est pas installée. */
+let essais=0;const proposer=()=>{if(!proposable()||++essais>60)return;const occupe=document.hidden||[...document.querySelectorAll('dialog[open],[aria-modal=true]:not([hidden])')].some(x=>x.getClientRects().length)||/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||'');if(occupe)setTimeout(proposer,2500);else aide()};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ferme&&Date.now()-ferme>30*6e4){ferme=0;essais=0;setTimeout(proposer,1500)}});
 async function installer(){if(invite){const i=invite;invite=null;i.prompt();const r=await i.userChoice.catch(()=>null);if(r?.outcome!=='accepted')invite=null;carte();reglages()}else if(ios)aide()}
 const c=el('section','a53-carte');c.hidden=true;c.setAttribute('aria-label','Installer VACRE');
 {const i=el('img');i.src='icones/192.png';i.alt='';i.width=i.height=56;const t=el('div');t.append(el('strong',null,'VACRE sur ton écran d’accueil'),el('p',null,'S’ouvre en grand, et te prévient quand tes boosters sont prêts.'));c.append(i,t,bouton('plus tard',()=>{plusTard();carte()},'a53-non'),bouton('installer',installer))}
-function proposable(){return peut()&&Date.now()-Number(memo.lire('vacre-installer-plus-tard')||0)>30*864e5&&matchMedia('(pointer:coarse)').matches}
+function proposable(){return peut()&&!deja&&!ferme&&matchMedia('(pointer:coarse)').matches}
 function carte(){c.hidden=!proposable()}
-setTimeout(proposer,9000);
+setTimeout(async()=>{deja=await installee();carte();proposer()},3000);
 const nouv=document.querySelector('.v23-news-summary')?.closest('.v23-news')||document.querySelector('.v23-news-summary')?.parentElement;nouv?.before(c);
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();invite=e;carte();reglages()});addEventListener('appinstalled',()=>{invite=null;c.hidden=true;reglages()});carte();
 
