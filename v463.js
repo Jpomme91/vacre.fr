@@ -60,7 +60,7 @@ function mountShop(){
  if(!shop||!daily)return null;
  let root=$('v463-shop');
  if(!root){
-  root=element('section');root.id='v463-shop';root.setAttribute('aria-label','Packs quotidiens de rareté');
+  root=element('section');root.id='v463-shop';root.setAttribute('aria-label','les paquets surprises');
   daily.after(root);
  }
  return root;
@@ -73,7 +73,7 @@ async function refreshShop(force=false){
  if(fetching)return;
  if(!currentUser){
   root.replaceChildren();
-  root.append(element('h3',null,'Packs quotidiens de rareté'));
+  root.append(element('h3',null,'les paquets surprises'));
   root.append(element('p','v463-subtitle','Connecte-toi pour découvrir la sélection quotidienne et acheter tes packs en Urabucks.'));
   latestDay=null;latestUser=null;return;
  }
@@ -85,7 +85,7 @@ async function refreshShop(force=false){
   if(!currentUser||currentUser.id!==uid){latestDay=null;latestUser=null;return}
   latestDay=String(data.day||day);latestUser=uid;
   root.replaceChildren();
-  root.append(element('h3',null,'Packs quotidiens de rareté'));
+  root.append(element('h3',null,'les paquets surprises'));
   root.append(element('p','v463-subtitle','Trois sélections renouvelées chaque jour à minuit (Paris). Un achat possible par type de pack et par jour. Les cartes niveau 3 sont exclues de tes sélections.'));
   const grid=element('div','v463-grid');
   for(const pack of data.packs||[]){
@@ -96,7 +96,7 @@ async function refreshShop(force=false){
    const details=element('details');const summary=element('summary',null,'Voir les cartes du jour');
    const list=element('ul');for(const c of pack.cards||[])list.append(element('li',null,c.name));
    details.append(summary,list);
-   const label=pack.purchased?'DÉJÀ ACHETÉ AUJOURD’HUI':!pack.purchase_enabled?'INDISPONIBLE':'ACHETER · '+Number(pack.price||0).toLocaleString('fr-FR')+' U';
+   const label=pack.purchased?'déjà acheté aujourd’hui':!pack.purchase_enabled?'indisponible':'acheter pour '+Number(pack.price||0).toLocaleString('fr-FR')+' U';
    const purchase=element('button',null,label);purchase.type='button';
    purchase.disabled=!pack.purchase_enabled;
    purchase.title=pack.purchased?'Reviens après minuit pour acheter ce pack à nouveau':!pack.purchase_enabled?'Sélection indisponible ou toutes les cartes sont déjà au niveau maximum':'Payer exactement '+pack.price+' Urabucks';
@@ -108,7 +108,7 @@ async function refreshShop(force=false){
   const foot=element('p','v463-next','Prochaine rotation : '+new Date(data.next_rotation).toLocaleString('fr-FR',{dateStyle:'full',timeStyle:'short',timeZone:'Europe/Paris'})+' (heure de Paris).');
   root.append(foot);
  }catch(e){
-  latestDay=null;latestUser=null;root.replaceChildren(element('h3',null,'Packs quotidiens de rareté'),element('p','v463-subtitle','Sélection temporairement indisponible : '+e.message));
+  latestDay=null;latestUser=null;root.replaceChildren(element('h3',null,'les paquets surprises'),element('p','v463-subtitle','Sélection temporairement indisponible : '+e.message));
  }finally{fetching=false}
 }
 async function buyDailyPack(pack,button){

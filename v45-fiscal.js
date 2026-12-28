@@ -138,9 +138,7 @@
   const hero=document.getElementById('accueil');
   const bank=document.getElementById('v34-bank');
   const market=document.querySelector('#market .market-dashboard .market-panel:last-child');
-  let home=$('v45-home-wealth');
-  if(!home&&hero){home=make('aside','v45-tax-card v45-tax-compact');home.id='v45-home-wealth';home.setAttribute('aria-label','Avis du ministère des finances');hero.after(home);}
-  fillHome(home,fiscal);
+  // L'avis du ministère reste dans l'onglet Banque : plus de bandeau en haut de chaque écran.
   let target=$('v45-bank-isv');
   if(!target&&bank){target=make('section','v45-tax-card');target.id='v45-bank-isv';const tabs=bank.querySelector('.v35-tabs');if(tabs)tabs.before(target);else bank.append(target);}
   fill(target,fiscal,true);

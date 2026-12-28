@@ -9,10 +9,10 @@ async function v39RefreshShop(){
   const article=document.querySelector('.v361-pack-grid article:nth-child('+(index+1)+')');if(!article)continue;
   let label=article.querySelector('.v39-tax-line'),button=article.querySelector('.v39-fraud-button');
   if(!label){label=document.createElement('div');label.className='v39-tax-line';article.append(label)}
-  if(!button){button=document.createElement('button');button.type='button';button.className='v39-fraud-button';button.textContent='⚔ FRAUDER LE FISC';button.onclick=()=>v39Start(qty);article.append(button)}
+  if(!button){button=document.createElement('button');button.type='button';button.className='v39-fraud-button';button.textContent='frauder le fisc';button.onclick=()=>v39Start(qty);article.append(button)}
   try{
    const {data,error}=await supabaseClient.rpc('vacre_39_quote',{p_quantity:qty});if(error)throw error;
-   label.textContent='🏛 Taxe '+data.rate+' % : +'+v39Money(data.tax)+' U · Total '+v39Money(data.total)+' U';
+   label.textContent='Taxe '+data.rate+' % : +'+v39Money(data.tax)+' U · Total '+v39Money(data.total)+' U';
    button.hidden=!data.can_fraud;button.disabled=Number(data.stock)+qty>10;
   }catch(e){label.textContent='Taxe indisponible';button.hidden=true}
  }

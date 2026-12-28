@@ -36,48 +36,30 @@
  birthday.innerHTML='<h3>🎂 Ton anniversaire VACRE</h3><p>Le jour de ton anniversaire, reçois un God Pack offert : 15 Vacres légendaires et 15 mythiques. Ta date de naissance reste privée et ne peut être enregistrée qu’une seule fois.</p><div id="v43-birth-body">Chargement…</div><p class="v43-status" id="v43-birth-status" role="status"></p>';
  $('profil')?.insertBefore(birthday,$('profil')?.querySelector('.vp-card')||null);
  const page=document.createElement('section');page.id='arbre';page.className='v2-extra-page';
- page.innerHTML='<div class="v43-tree-wrap"><div class="v2-section-kicker">NATURE & COLLECTION</div><h2>🌳 L’ARBRE À VACRES</h2><p>Arrose ton arbuste une fois par jour pour le faire grandir. Chaque arrosage peut faire pousser un fruit-Vacre à cueillir. Plus il grandit, plus les Vacres rares deviennent fréquents.</p><div class="v43-tree-stats"><div class="v43-tree-stat" id="v43-tree-level">🌿 Stade 1</div><div class="v43-tree-stat" id="v43-tree-days">💧 0 jour arrosé</div><div class="v43-tree-stat" id="v43-tree-picked">🍎 0 Vacre récolté</div></div><div class="v43-tree-stage" id="v43-tree-stage"><svg class="v43-tree-svg" viewBox="0 0 600 500" preserveAspectRatio="xMidYMax meet" aria-label="Arbre VACRE"><g id="v43-tree-drawing"></g></svg><button type="button" class="v43-fruit" id="v43-fruit" hidden aria-label="Cueillir le Vacre sur la branche">✦</button></div><div class="v43-tree-control"><button id="v43-water" type="button">💧 ARROSER MON ARBRE</button></div><p id="v43-tree-feedback" class="v43-tree-feedback" role="status"></p></div>';
+ page.innerHTML='<div class="v43-tree-wrap"><div class="v2-section-kicker">LE JARDIN D’HIVER DU MUSÉE</div><h2>l’arbre à vacres</h2><p>Arrose ton arbuste une fois par jour pour le faire grandir. Chaque arrosage peut faire pousser un fruit-Vacre à cueillir. Plus il grandit, plus les Vacres rares deviennent fréquents.</p><div class="v43-tree-stats"><div class="v43-tree-stat" id="v43-tree-level">Stade 1</div><div class="v43-tree-stat" id="v43-tree-days">0 arrosage</div><div class="v43-tree-stat" id="v43-tree-picked">0 Vacre cueilli</div></div><div class="v43-tree-stage" id="v43-tree-stage"><button type="button" class="v43-fruit" id="v43-fruit" hidden aria-label="Cueillir le Vacre sur la branche">✦</button></div><div class="v43-tree-control"><button id="v43-water" type="button">arroser mon arbre</button></div><p id="v43-tree-feedback" class="v43-tree-feedback" role="status"></p></div>';
  // Ne jamais placer l'arbre dans le <main> de Vacre Pet : ce parent est masqué hors de son onglet.
  document.body.append(page);
- const navs=document.querySelector('.v2-drawer-links');if(navs){const b=document.createElement('button');b.type='button';b.innerHTML='🌳 Arbre à Vacres <span>↗</span>';b.onclick=()=>window.v2Navigate('arbre');const existing=[...navs.querySelectorAll('button')].find(x=>x.textContent.includes('Ma collection'));if(existing)existing.after(b);else navs.append(b)}
- const drawing=$('v43-tree-drawing'),fruit=$('v43-fruit'),water=$('v43-water');
+ const navs=document.querySelector('.v2-drawer-links');if(navs){const b=document.createElement('button');b.type='button';b.innerHTML='Arbre à Vacres <span>↗</span>';b.onclick=()=>window.v2Navigate('arbre');const existing=[...navs.querySelectorAll('button')].find(x=>x.textContent.includes('Ma collection'));if(existing)existing.after(b);else navs.append(b)}
+ const fruit=$('v43-fruit'),water=$('v43-water');
  let treeStatus=null,treeBusy=false;
- function drawTree(stage){
-  const ns='http://www.w3.org/2000/svg';drawing.replaceChildren();
-  const add=(name,props)=>{const el=document.createElementNS(ns,name);Object.entries(props).forEach(([k,v])=>el.setAttribute(k,v));drawing.append(el);return el};
-  const height=stage===0?90:125+stage*42;
-  const startY=420,endY=startY-height;
-  add('ellipse',{cx:300,cy:420,rx:110,ry:20,fill:'#244f34'});
-  add('path',{d:'M300 425 Q289 324 300 '+endY,stroke:'#725038','stroke-width':Math.max(10,12+stage*5),fill:'none','stroke-linecap':'round'});
-  if(stage===0){add('ellipse',{cx:300,cy:320,rx:24,ry:34,fill:'#78bf60'});return}
-  let branches=3+stage*2;
-  for(let i=0;i<branches;i++){
-   const frac=(i+1)/(branches+1),y=startY-height*frac,dir=i%2===0?-1:1,len=34+stage*12+((i*13)%25);
-   const x2=300+dir*len,y2=y-(22+stage*4);
-   add('path',{d:'M300 '+(y+10)+' Q'+(300+dir*len*.55)+' '+(y-8)+' '+x2+' '+y2,stroke:'#70503a','stroke-width':Math.max(4,stage+4),fill:'none','stroke-linecap':'round'});
-   add('ellipse',{cx:x2,cy:y2,rx:Math.max(15,10+stage*6),ry:Math.max(18,16+stage*6),fill:i%3===0?'#77b76e':'#4fa66b',opacity:'.95'});
-  }
-  add('ellipse',{cx:300,cy:endY,rx:16+stage*12,ry:22+stage*9,fill:'#78bd6a',opacity:'.92'});
-  if(stage>=4){for(let j=0;j<stage*3;j++){let angle=j*2.39996,rad=18+(j%5)*11;add('circle',{cx:300+Math.cos(angle)*rad,cy:endY+Math.sin(angle)*rad,r:6,fill:'#b4d67b'})}}
- }
+ window.v51Arbre?.mount($('v43-tree-stage'),fruit);
+ function drawTree(stage){window.v51Arbre?.stage(stage)}
  async function loadTree(){
   if(!currentUser){$('v43-tree-feedback').textContent='Connecte-toi pour cultiver ton arbre.';water.disabled=true;drawTree(0);fruit.hidden=true;return}
   try{
    treeStatus=await call('vacre_43_tree_status');
    drawTree(Number(treeStatus.stage||0));
-   $('v43-tree-level').textContent='🌿 Stade '+treeStatus.stage+' / 6';
-   $('v43-tree-days').textContent='💧 '+treeStatus.water_days+' arrosage(s)';
-   $('v43-tree-picked').textContent='🍎 '+treeStatus.picked_total+' Vacre(s) cueilli(s)';
-   water.disabled=!treeStatus.can_water;water.textContent=treeStatus.can_water?'💧 ARROSER MON ARBRE':'✓ ARROSÉ AUJOURD’HUI';
+   $('v43-tree-level').textContent='Stade '+treeStatus.stage+' / 6';
+   $('v43-tree-days').textContent=treeStatus.water_days+' arrosage'+(treeStatus.water_days>1?'s':'');
+   $('v43-tree-picked').textContent=treeStatus.picked_total+' Vacre'+(treeStatus.picked_total>1?'s cueillis':' cueilli');
+   water.disabled=!treeStatus.can_water;water.textContent=treeStatus.can_water?'arroser mon arbre':'arrosé aujourd’hui';
    fruit.hidden=!treeStatus.fruit_ready;
-   fruit.style.left=(Number(treeStatus.stage)>=4?'70%':'61%');
-   fruit.style.top=(Number(treeStatus.stage)>=4?'26%':'46%');
    fruit.title=treeStatus.fruit_ready?'Cueillir '+treeStatus.fruit_card:'';
-   $('v43-tree-feedback').textContent=treeStatus.fruit_ready?'✦ Un Vacre a poussé ! Appuie sur le fruit pour le récolter.':treeStatus.can_water?'Ton arbre attend son arrosage.':'Reviens demain pour le prochain arrosage.';
+   $('v43-tree-feedback').textContent=treeStatus.fruit_ready?'Un Vacre a poussé ! Appuie sur le fruit pour le récolter.':treeStatus.can_water?'Ton arbre attend son arrosage.':'Reviens demain pour le prochain arrosage.';
   }catch(e){$('v43-tree-feedback').textContent='Arbre indisponible : '+e.message}
  }
- water.onclick=async()=>{if(treeBusy||!currentUser)return;treeBusy=true;water.disabled=true;try{await call('vacre_43_tree_water');await loadTree()}catch(e){$('v43-tree-feedback').textContent=e.message}finally{treeBusy=false}};
- fruit.onclick=async()=>{if(treeBusy||!currentUser)return;treeBusy=true;fruit.disabled=true;try{const data=await call('vacre_43_tree_pick');await Promise.allSettled([window.v23RefreshInventory?.(),window.v24RenderOwn?.()]);await loadTree();$('v43-tree-feedback').textContent='🎉 Récolte : '+data.name+' ('+data.rarity+') ajouté à ta collection !'}catch(e){$('v43-tree-feedback').textContent=e.message}finally{treeBusy=false;fruit.disabled=false}};
+ water.onclick=async()=>{if(treeBusy||!currentUser)return;treeBusy=true;water.disabled=true;try{await call('vacre_43_tree_water');window.v51Arbre?.water();await loadTree()}catch(e){$('v43-tree-feedback').textContent=e.message}finally{treeBusy=false}};
+ fruit.onclick=async()=>{if(treeBusy||!currentUser)return;treeBusy=true;fruit.disabled=true;try{const data=await call('vacre_43_tree_pick');await window.v51Arbre?.pick();await Promise.allSettled([window.v23RefreshInventory?.(),window.v24RenderOwn?.()]);await loadTree();$('v43-tree-feedback').textContent='Récolte : '+data.name+' ('+data.rarity+') ajouté à ta collection !'}catch(e){$('v43-tree-feedback').textContent=e.message}finally{treeBusy=false;fruit.disabled=false}};
  async function loadBirthday(){
   if(!currentUser){$('v43-birth-body').textContent='Connecte-toi pour enregistrer ton anniversaire.';return}
   try{
