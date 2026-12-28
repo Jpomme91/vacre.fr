@@ -7,16 +7,23 @@ ALTER TABLE public.vacre_market_history ADD CONSTRAINT vacre_market_history_reas
 CREATE TABLE IF NOT EXISTS public.vacre_54_hausses(id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,montant numeric NOT NULL CHECK(montant>0),cree timestamptz NOT NULL DEFAULT now());
 ALTER TABLE public.vacre_54_hausses ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON public.vacre_54_hausses FROM PUBLIC,anon,authenticated;
+-- Plafonds : au plus +100 U par jour (heure de Paris) pour tout le serveur, et +10 % du cours à chaque hausse. Rien d'autre ne fait redescendre ces hausses.
+CREATE TABLE IF NOT EXISTS public.vacre_54_hausses_jour(jour date PRIMARY KEY,total numeric NOT NULL DEFAULT 0);
+ALTER TABLE public.vacre_54_hausses_jour ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.vacre_54_hausses_jour FROM PUBLIC,anon,authenticated;
 
 -- Applique en une fois les hausses en attente. Si le cours est occupé, on n'attend pas : la tâche de la minute suivante s'en charge.
 CREATE OR REPLACE FUNCTION public.vacre_54_monter() RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path TO '' AS $$
-DECLARE p numeric; m numeric;
+DECLARE p numeric; m numeric; j date:=(now() AT TIME ZONE 'Europe/Paris')::date;
 BEGIN
  IF NOT EXISTS(SELECT 1 FROM public.vacre_54_hausses) THEN RETURN; END IF;
  SELECT price INTO p FROM public.vacre_market_state WHERE id=1 FOR UPDATE SKIP LOCKED;
  IF NOT FOUND THEN RETURN; END IF;
  WITH d AS (DELETE FROM public.vacre_54_hausses WHERE id>0 RETURNING montant) SELECT sum(montant) INTO m FROM d;
  IF m IS NULL THEN RETURN; END IF;
+ m:=round(least(m,p*0.10,100-coalesce((SELECT total FROM public.vacre_54_hausses_jour WHERE jour=j),0)),6);
+ IF m<=0 THEN RETURN; END IF;
+ INSERT INTO public.vacre_54_hausses_jour(jour,total) VALUES(j,m) ON CONFLICT(jour) DO UPDATE SET total=public.vacre_54_hausses_jour.total+EXCLUDED.total;
  p:=least(p+m,999999999999);
  UPDATE public.vacre_market_state SET price=p,updated_at=clock_timestamp() WHERE id=1;
  INSERT INTO public.vacre_market_history(recorded_at,price,reason) VALUES(clock_timestamp(),p,'carte');
