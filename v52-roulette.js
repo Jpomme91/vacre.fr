@@ -14,7 +14,7 @@ function roue(){
  return `<svg viewBox="-200 -200 400 400" role="img" aria-label="Roue de roulette"><defs><radialGradient id="r52b"><stop offset=".8" stop-color="#6d3d1c"/><stop offset=".9" stop-color="#a3642f"/><stop offset="1" stop-color="#4f2a12"/></radialGradient><radialGradient id="r52p"><stop offset=".84" stop-color="#4b2a14"/><stop offset="1" stop-color="#8a5328"/></radialGradient><radialGradient id="r52c" cx=".4" cy=".35"><stop offset="0" stop-color="#b97a40"/><stop offset="1" stop-color="#5b3216"/></radialGradient><radialGradient id="r52o" cx=".35" cy=".3"><stop offset="0" stop-color="#fff3c0"/><stop offset=".5" stop-color="#e0b84d"/><stop offset="1" stop-color="#94701f"/></radialGradient></defs>
  <circle r="198" fill="url(#r52b)"/><circle r="184" fill="url(#r52p)" stroke="#d9b45a" stroke-width="1.5"/>${[...Array(8)].map((_,i)=>`<path transform="rotate(${i*45+22}) translate(0 -173)" d="M0-6 4 0 0 6-4 0Z" fill="#e6c469"/>`).join('')}
  <g id="r52-rotor" font-family="Nunito,system-ui,sans-serif"><circle r="161" fill="#d9b45a"/>${s}<circle r="121" fill="none" stroke="#d9b45a" stroke-width="1.6"/><circle r="92" fill="url(#r52c)" stroke="#d9b45a" stroke-width="3"/>${[...Array(8)].map((_,i)=>`<path d="M0 0V-88" transform="rotate(${i*45})" stroke="#0002" stroke-width="2"/>`).join('')}${[0,90,180,270].map(a=>`<g transform="rotate(${a})"><path d="M-4 0-2.500-52H2.500L4 0Z" fill="url(#r52o)"/><circle cy="-54" r="7.500" fill="url(#r52o)"/></g>`).join('')}<circle r="21" fill="url(#r52o)" stroke="#8d6a1d"/><circle r="9" fill="#fff0b8"/></g>
- <g id="r52-bille" style="display:none"><circle r="7.500" fill="#0005" cx="2" cy="3"/><circle r="7.500" fill="#fdfdf8" stroke="#9b9b92"/><circle r="2.200" cx="-2.500" cy="-2.500" fill="#fff"/></g></svg>`.replace(/(\d)\.([25])00/g,'$1.$2');
+ <g id="r52-bille" style="display:none"><circle r="7.500" fill="#0005" cx="2" cy="3"/><circle r="7.500" fill="#fdfdf8" stroke="#9b9b92"/><circle r="2.200" cx="-2.500" cy="-2.500" fill="#fff"/></g><g id="r52-passager" style="display:none"></g></svg>`.replace(/(\d)\.([25])00/g,'$1.$2');
 }
 const nums=[...Array(37).keys()];
 const nav=document.createElement('div');nav.className='r52-choix';nav.setAttribute('role','group');nav.setAttribute('aria-label','Choisir une table');nav.innerHTML='<button type="button" data-t="blackjack" aria-pressed="true">blackjack</button><button type="button" data-t="roulette" aria-pressed="false">roulette</button>';top.after(nav);
@@ -53,12 +53,14 @@ function liste(){const l=$('liste');l.replaceChildren();for(const c of etat?.car
 function derniers(){$('derniers').replaceChildren(...(etat?.last||[]).map(n=>{const e=document.createElement('span');e.className=coul(n);e.textContent=n;return e}))}
 /* La roue tourne dans un sens, la bille dans l'autre, puis elle tombe et rebondit dans la case tirée. */
 const rotor=()=>$('rotor'),bille=()=>$('bille');
-function place(a,r){bille().style.display='';bille().setAttribute('transform',`rotate(${a}) translate(0 ${-r})`)}
+let passager=false;/* le croupier a pris la place de la bille */
+function place(a,r,p=1){if(passager){const g=$('passager');g.style.display='';g.setAttribute('transform',`rotate(${a}) translate(0 ${-(108+(r-106)*.6)}) rotate(${-1980*Math.pow(1-p,1.5)})`);return}
+bille().style.display='';bille().setAttribute('transform',`rotate(${a}) translate(0 ${-r})`)}
 function tourner(n){
  const i=ORDRE.indexOf(n)*360/37,fin=angle+430;if(calme.matches){angle=fin%360;rotor().setAttribute('transform',`rotate(${angle})`);place(angle+i,106);return Promise.resolve()}
  return new Promise(ok=>{const D=5600,a0=angle,bf=fin+i,b0=bf+360*7;let t0=0;const f=t=>{t0||=t;const p=Math.min(1,(t-t0)/D),w=1-Math.pow(1-p,2.2),b=1-Math.pow(1-Math.min(1,p/.93),2.4);angle=a0+430*w;
    const chute=Math.max(0,(p-.66)/.27),q=Math.min(1,chute),r=172-66*q*q+(q>0&&q<1?Math.abs(Math.sin(q*Math.PI*3.5))*13*(1-q):0);
-   rotor().setAttribute('transform',`rotate(${angle})`);place(p>=.93?angle+i:b0+(bf-b0)*b-(fin-angle)*Math.max(0,(p-.66)/.27),r);
+   rotor().setAttribute('transform',`rotate(${angle})`);place(p>=.93?angle+i:b0+(bf-b0)*b-(fin-angle)*Math.max(0,(p-.66)/.27),r,p);
    if(p<1)requestAnimationFrame(f);else{angle%=360;ok()}};requestAnimationFrame(f)});
 }
 async function lancer(){
@@ -115,6 +117,41 @@ $('liste').addEventListener('pointerdown',e=>{const b=e.target.closest('button[d
 page.querySelector('.r52-tapis').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-on]');if(b&&mises.has(b.dataset.on)&&choix)saisir({pointerType:e.pointerType,button:e.button,clientX:e.clientX,clientY:e.clientY,currentTarget:b},choix,b.dataset.on)});
 $('zero').onclick=()=>{mises.clear();demande=null;peindre()};$('meme').onclick=()=>{choix=avant.c;qte=avant.q;mises=new Map(avant.m);if(sorte==='card'&&!maCarte())mises.clear();demande=null;peindre()};
 $('moins').onclick=()=>{qte--;demande=null;peindre()};$('plus').onclick=()=>{qte++;demande=null;peindre()};$('go').onclick=lancer;$('login').onclick=()=>document.getElementById('account-button')?.click();
+/* ---------- Secret : le croupier se laisse attraper et jeter dans la roue. Rien n'est misé, rien n'est gagné. ---------- */
+const corps=()=>window.v48Pet?.creature({shape:'ovale',color:'#8ec7e8',eyes:'ronds',mustache:'fine',beard:'bouc',hair:'aucun',equipped:[],fun:5})||'',auHasard=l=>l[Math.floor(Math.random()*l.length)],attendre=ms=>new Promise(f=>setTimeout(f,ms));
+let rapt=null;
+function dedans(x,y){const b=page.querySelector('.r52-roue').getBoundingClientRect();return Math.hypot(x-b.left-b.width/2,y-b.top-b.height/2)<b.width/2}
+$('pet').addEventListener('pointerdown',e=>{
+ if(e.button||occupe||rapt||$('pet').style.overflow==='hidden'||!window.v48Pet)return;const p=$('pet'),v=rapt={id:e.pointerId,x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY,f:null,pente:0,sur:false};
+ const bouge=e=>{if(e.pointerId!==v.id)return;const dx=e.clientX-v.x;v.x=e.clientX;v.y=e.clientY;
+  if(!v.f){if(Math.hypot(v.x-v.x0,v.y-v.y0)<10)return;const b=p.getBoundingClientRect(),f=v.f=document.createElement('div');f.className='r52-rapt';f.style.width=b.width+'px';f.style.height=b.height+'px';f.innerHTML=corps();document.body.append(f);p.classList.add('parti');document.body.classList.add('r52-glisse');dire(auHasard(['Hé ! Repose-moi !','Lâche ma chemise !','On avait dit : on ne touche pas.']));pas()}
+  e.preventDefault();v.pente=calme.matches?0:Math.max(-28,Math.min(28,v.pente*.8+dx*.9));suis()};
+ const suis=()=>{const sur=dedans(v.x,v.y);if(sur!==v.sur){v.sur=sur;dire(sur?'Non. Pas la roue. PAS LA ROUE.':'Ouf.')}v.f.style.transform=`translate(${v.x}px,${v.y}px) translate(-50%,-22%) rotate(${v.pente}deg) scale(${sur?.72:1})`};
+ const pas=()=>{if(!v.f||rapt!==v)return;const h=v.y<110?-(110-v.y)/8:v.y>innerHeight-110?(v.y-innerHeight+110)/8:0;if(h)scrollBy({top:h,behavior:'instant'});v.pente*=.92;suis();requestAnimationFrame(pas)};
+ const fin=async(e,garde)=>{if(e?.pointerId!=null&&e.pointerId!==v.id)return;rapt=null;removeEventListener('pointermove',bouge);removeEventListener('pointerup',lache);removeEventListener('pointercancel',rate);removeEventListener('keydown',echap,true);document.body.classList.remove('r52-glisse');
+  if(!v.f)return;if(garde&&dedans(v.x,v.y)&&!occupe){v.f.remove();await manege();return}dire(auHasard(['Merci. Ma dignité est intacte.','Je préfère être ici.','On n’en parle plus.']));await rentrer(v.f)};
+ const lache=e=>fin(e,true),rate=e=>fin(e,false),echap=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();fin(null,false)}};
+ addEventListener('pointermove',bouge,{passive:false});addEventListener('pointerup',lache);addEventListener('pointercancel',rate);addEventListener('keydown',echap,true);
+});
+/* Il revient à sa place depuis l'endroit où il se trouve. */
+async function rentrer(f){
+ const b=$('pet').getBoundingClientRect(),fini=`translate(${b.left+b.width/2}px,${b.top+b.height*.22}px) translate(-50%,-22%)`;
+ if(!calme.matches)await f.animate([{transform:f.style.transform},{transform:fini+' rotate(0deg) scale(1)'}],{duration:420,easing:'cubic-bezier(.3,.9,.4,1)'}).finished.catch(()=>{});
+ f.remove();$('pet').classList.remove('parti');
+}
+async function manege(){
+ occupe=true;peindre();$('go').textContent='le croupier est dans la roue';$('num').hidden=true;const g=$('passager'),rw=page.querySelector('.r52-roue');
+ try{
+  g.innerHTML=corps();const s=g.querySelector('svg');s.setAttribute('x','-33');s.setAttribute('y','-40');s.setAttribute('width','66');s.setAttribute('height','80');s.style.cssText='width:66px;height:80px;max-width:none;filter:none;margin:0;overflow:visible';
+  bille().style.display='none';passager=true;const n=Math.floor(Math.random()*37),rb=rw.getBoundingClientRect();if(rb.top<70||rb.bottom>innerHeight-(innerWidth<900?70:0))rw.scrollIntoView({behavior:calme.matches?'auto':'smooth',block:'center'});
+  dire('AAAAAAAH !');const cris=[1500,3200].map((t,i)=>setTimeout(()=>dire(['C’est la BILLE qu’on lance !','Je vois mes ancêtres…'][i]),t));
+  await tourner(n);cris.forEach(clearTimeout);
+  dire(auHasard(['Le '+n+'. Je l’ai vu de très près.','Numéro '+n+'. Mon dos confirme.',n+'… et une côte.'])+(mises.size?' Ta mise n’a pas bougé.':''));await attendre(1900);
+  const c=g.getBoundingClientRect(),b=$('pet').getBoundingClientRect(),f=document.createElement('div');f.className='r52-rapt';f.style.width=b.width+'px';f.style.height=b.height+'px';f.innerHTML=corps();f.style.transform=`translate(${c.left+c.width/2}px,${c.top+c.height/2}px) translate(-50%,-50%) scale(.5)`;document.body.append(f);g.style.display='none';g.replaceChildren();passager=false;croupier(true);
+  await rentrer(f);if(!calme.matches)$('pet').querySelector('svg')?.animate([0,-13,11,-9,7,-4,0].map(a=>({transform:`rotate(${a}deg)`})),{duration:2200,easing:'ease-in-out'});
+  dire(auHasard(['Tout tourne. Tout. Même toi.','Je veux une prime de risque.','Plus jamais. Enfin… c’était rapide.']));setTimeout(()=>{if(!occupe&&!rapt)croupier()},2600);
+ }finally{passager=false;g.style.display='none';g.replaceChildren();$('pet').classList.remove('parti');occupe=false;peindre()}
+}
 function table(t){root.dataset.table=t;nav.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===t)));if(t==='roulette')ouvrir()}
 nav.querySelectorAll('button').forEach(b=>b.onclick=()=>table(b.dataset.t));top.querySelector('p').textContent='Deux tables, un seul conseil : ne mise jamais ta carte préférée.';
 const nv=window.v2Navigate;window.v2Navigate=function(p,...a){const r=nv.call(this,p,...a);if(p==='casino'&&root.dataset.table==='roulette')ouvrir();return r};
