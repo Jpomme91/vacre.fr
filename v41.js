@@ -47,7 +47,7 @@ async function v41Render(){
 async function v41ShowPublicDeck(userId,place){
  if(!userId||!place)return;const panel=document.createElement('section');panel.className='v41-public';panel.textContent='Chargement du deck…';place.append(panel);
  try{const result=await v41Rpc('vacre_41_get_deck',{p_user:userId});panel.replaceChildren();
-  const title=document.createElement('h4');title.textContent='⚔️ Deck de combat';panel.append(title);
+  const title=document.createElement('h4');title.textContent='Son deck';panel.append(title);
   if(!result.visible){const p=document.createElement('p');p.textContent='🔒 Ce joueur garde son deck privé.';panel.append(p);return}
   if(!result.cards.length){const p=document.createElement('p');p.textContent='Ce joueur ne possède pas encore de deck.';panel.append(p);return}
   for(const c of result.cards){const item=document.createElement('div');item.className='v41-public-row';item.textContent='CASE '+c.slot+' · '+c.name+' ×'+c.amount+' · NIVEAU '+c.level;panel.append(item)}

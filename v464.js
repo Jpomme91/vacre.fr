@@ -11,7 +11,10 @@ const roomData=[
  ['all','','grand hall'],['common','','communs'],['rare','','rares'],['epic','','épiques'],
  ['legendary','','légendaires'],['mythic','','mythiques'],['special','','trésors']
 ];
-let room='all',ownedOnly=false,ready=false;
+let room='all',ownedOnly=false,evolOnly=false,ready=false;
+/* Assez d'exemplaires pour monter de niveau (un exemplaire est toujours gardé). */
+const COUT={common:50,rare:35,epic:20,legendary:10,mythic:5};
+function peutEvoluer(name,rarity,n){let lvl=1;try{lvl=Number(v37.levels.get(name)||1)}catch(e){}return !!COUT[rarity]&&lvl<3&&n>COUT[rarity]}
 function element(tag,klass,text){
  const el=document.createElement(tag);
  if(klass)el.className=klass;
@@ -23,13 +26,11 @@ function refresh(){
  if(!ready)return;
  const grid=$('collection-grid');if(!grid)return;
  const query=normal($('v36-search')?.value.trim());
- let shown=0;
+ let shown=0,evol=0;const tuiles=[...grid.querySelectorAll(':scope > .collection-card')].map(tile=>{const rarity=tile.dataset.v464Rarity||['special','mythic','legendary','epic','rare','common'].find(x=>tile.classList.contains(x))||'unknown',name=tile.dataset.v464Name||tile.querySelector('strong')?.textContent||'',n=Number(tile.dataset.v464Qty||0),up=peutEvoluer(name,rarity,n);if(up)evol++;return {tile,rarity,name,n,up}});
+ if(!evol)evolOnly=false;const be=$('v52-evol');if(be){be.disabled=!evol;be.setAttribute('aria-pressed',String(evolOnly));be.textContent=evol?'évolutions possibles : '+evol:'aucune évolution possible'}
  const byRarity={};
- for(const tile of grid.querySelectorAll(':scope > .collection-card')){
-  const rarity=tile.dataset.v464Rarity||['special','mythic','legendary','epic','rare','common'].find(x=>tile.classList.contains(x))||'unknown';
-  const name=tile.dataset.v464Name||tile.querySelector('strong')?.textContent||'';
-  const n=Number(tile.dataset.v464Qty||0);
-  const match=(room==='all'||rarity===room)&&(!ownedOnly||n>0)&&(!query||(window.vacreCherche?window.vacreCherche(name,query):normal(name).includes(query)));
+ for(const {tile,rarity,name,n,up} of tuiles){
+  const match=(room==='all'||rarity===room)&&(!ownedOnly||n>0)&&(!evolOnly||up)&&(!query||(window.vacreCherche?window.vacreCherche(name,query):normal(name).includes(query)));
   tile.style.removeProperty('display');
   tile.hidden=!match;
   if(match){shown++;byRarity[rarity]=(byRarity[rarity]||0)+1}
@@ -72,6 +73,7 @@ function makeMuseum(){
  const check=document.createElement('input');check.type='checkbox';check.setAttribute('aria-label','Afficher uniquement les Vacres possédés');
  check.addEventListener('change',()=>{ownedOnly=check.checked;refresh()});
  owned.append(check,document.createTextNode(' Uniquement possédés'));curator.append(owned);
+ const be=element('button','v52-evol','aucune évolution possible');be.type='button';be.id='v52-evol';be.disabled=true;be.onclick=()=>{evolOnly=!evolOnly;if(evolOnly&&room!=='all')goRoom('all');refresh()};curator.append(be);
  grid.parentElement.insertBefore(curator,grid);
  const nav=element('nav','v464-rooms');nav.setAttribute('aria-label','Salles du musée');
  for(const [id,emoji,name] of roomData){

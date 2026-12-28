@@ -21,6 +21,8 @@ const style=document.createElement('style');style.textContent=`
 .v48-on .vx-result>span{font-size:15px;letter-spacing:.02em;color:#f6efdc}
 .v48-on .vx-result-card{animation:v48-flip .75s cubic-bezier(.2,.8,.25,1) both}
 @keyframes v48-flip{from{transform:perspective(900px) rotateY(180deg) scale(.7);opacity:0}45%{opacity:1}to{transform:perspective(900px) rotateY(0) scale(1);opacity:1}}
+#vacrerie .v52-prise{position:absolute;z-index:2;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}#vacrerie .v52-prise.tenu{cursor:grabbing}#vacrerie .vx-lab:has(.vx-cloud:not([hidden]),.vx-result:not([hidden])) .v52-prise{display:none}
+#vacrerie .v52-mot{position:absolute;z-index:3;translate:-50% 0;padding:8px 14px;border-radius:14px 14px 14px 4px;background:#f6efdc;color:#25282a;font-weight:800;font-size:15px;line-height:1.25;max-width:190px;text-align:center;pointer-events:none}#vacrerie .v52-mot[hidden]{display:none}
 @media(max-width:760px){#vacrerie .vx-lab.v48-on{min-height:400px}}
 `;document.head.append(style);
 
@@ -35,6 +37,8 @@ const RX=118,RY=31;
 let W=0,H=0,S=1,CX=0,CY=0,dpr=1;
 let time=0,color=BREW.slice(),target=BREW,phase='idle',phaseT=0,duration=3.6;
 let stir=0,spin=0,swirl=0,heat=0,flash=0,shake=0,card=0,burst=0,rarityIdx=0,castDone=false;
+/* 5.2 : on peut prendre la cuillère et touiller soi-même. Purement visuel. */
+let tenu=null,elan=0,sens=1;
 let bubbles=[],drops=[],rings=[],steam=[],sparks=[],flying=[];
 
 function resize(){const r=lab.getBoundingClientRect();if(!r.width)return;W=lab.clientWidth;H=lab.clientHeight;dpr=Math.min(2,devicePixelRatio||1);canvas.width=W*dpr;canvas.height=H*dpr;S=Math.min(W/430,H/470,1.3);CX=W/2;CY=Math.min(H-190*S,H*.5+70*S);}
@@ -67,9 +71,10 @@ function step(dt){
  const n=filled();if(phase!=='stir'&&phase!=='orb'&&phase!=='shown')rarityIdx=currentRarity();
  target=phase==='stir'?mixC(BREW,OUT[rarityIdx],.35+.65*smooth(p*1.3)):phase==='idle'?mixC(BREW,OUT[rarityIdx],Math.min(n,3)*.13):OUT[rarityIdx];
  color=mixC(color,target,1-Math.exp(-dt*4));
- const want=brewing?1.4+7*smooth(p*1.15):.28;
- stir+=(want-stir)*(1-Math.exp(-dt*(brewing?2.4:1.5)));spin+=stir*dt;swirl+=stir*dt*.75;
- heat+=((brewing?.35+.65*p:n*.08)-heat)*(1-Math.exp(-dt*3));
+ if(tenu){elan*=Math.exp(-dt*5)}else elan*=Math.exp(-dt*.9);
+ const want=brewing?1.4+7*smooth(p*1.15):Math.max(.28,elan);if(brewing)sens=1;
+ stir+=(want-stir)*(1-Math.exp(-dt*(brewing?2.4:tenu?7:1.5)));if(!tenu||brewing)spin+=stir*dt*sens;swirl+=stir*dt*.75*sens;
+ heat+=((brewing?.35+.65*p:Math.max(n*.08,clamp((elan-1)/9)*.8))-heat)*(1-Math.exp(-dt*3));
  shake=brewing?smooth((p-.5)/.42)*2.6:shake*Math.exp(-dt*8);
  if(brewing&&p>.9)climax();
  flash*=Math.exp(-dt*3.2);burst*=Math.exp(-dt*.5);
@@ -78,7 +83,7 @@ function step(dt){
  if(Math.random()<dt*(3+heat*16)&&bubbles.length<34){const a=rnd(0,TAU),d=Math.sqrt(Math.random())*.8;bubbles.push({a,d,t:0,l:rnd(.7,1.5),r:rnd(3,8.5)})}
  if(Math.random()<dt*(3.4+heat*9)&&steam.length<34)steam.push({x:rnd(-80,80),y:rnd(-8,6),t:0,l:rnd(2.4,4),r:rnd(13,25),w:rnd(0,TAU)});
  if(brewing&&Math.random()<dt*34*p)spark(rnd(-90,90),rnd(-12,8),rnd(35,130),-Math.PI/2+rnd(-.4,.4));
- for(const b of bubbles){b.t+=dt/b.l;b.a+=stir*dt*.7;if(b.t>=1){const [x,y]=onBrew(b.a,b.d);rings.push({x,y,t:0,p:.35});if(b.r>6)drops.push({x,y,vx:rnd(-16,16),vy:-rnd(45,85),r:1.7,y0:y+2})}}
+ for(const b of bubbles){b.t+=dt/b.l;b.a+=stir*dt*.7*sens;if(b.t>=1){const [x,y]=onBrew(b.a,b.d);rings.push({x,y,t:0,p:.35});if(b.r>6)drops.push({x,y,vx:rnd(-16,16),vy:-rnd(45,85),r:1.7,y0:y+2})}}
  for(const s of steam){s.t+=dt/s.l;s.y-=dt*(27+heat*24);s.x+=Math.sin(time*1.1+s.w)*dt*9}
  for(const d of drops){d.vy+=520*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;if(d.vy>0&&d.y>d.y0)d.dead=true}
  for(const s of sparks){s.t+=dt/s.l;s.vx*=Math.exp(-dt*1.4);s.vy=s.vy*Math.exp(-dt*1.4)-14*dt;s.x+=s.vx*dt;s.y+=s.vy*dt}
@@ -200,11 +205,25 @@ function draw(){
  fire(true);particles();runes.back=false;runes();risenCard();ctx.restore();rays();
 }
 
+/* ---------- Touiller à la souris ou au doigt ---------- */
+const mot=document.createElement('div');mot.className='v52-mot';mot.setAttribute('role','status');mot.hidden=true;lab.append(mot);
+const PRISE=['Hé, doucement !','Aïe, me touche pas !','Oui, bon, d’accord, on touille.','Tu as les mains propres, au moins ?','C’est moi la cuillère, ici.'],VITE=['Ça tourne, ça tourne…','Je vais vomir.','Plus vite et je décolle !'],PASSE=['Pas touche.','Je te vois venir.','Tu veux essayer ?'];
+let finMot=0,dernierMot=0,survolMot=0,vomi=0;
+function parle(l){const x=l.filter(y=>y!==mot.textContent);mot.textContent=x[Math.floor(Math.random()*x.length)];mot.hidden=false;dernierMot=performance.now();clearTimeout(finMot);finMot=setTimeout(()=>{mot.hidden=true},2300)}
+const zones=[[-126,-46,252,84],[2,-214,116,168]].map(([x,y,w,h])=>{const z=document.createElement('div');z.className='v52-prise';z.boite=[x,y,w,h];lab.append(z);
+ const pos=e=>{const r=lab.getBoundingClientRect();return [(e.clientX-r.left-CX)/S,(e.clientY-r.top-CY)/S]},ang=([px,py])=>y<-100?Math.atan2(py+150,px-60):Math.atan2(py/RY,px/RX);
+ z.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'&&!tenu&&performance.now()-survolMot>9000){survolMot=performance.now();parle(PASSE)}});
+ z.addEventListener('pointerdown',e=>{if(phase!=='idle')return;z.setPointerCapture(e.pointerId);tenu={a:ang(pos(e)),t:performance.now()};z.classList.add('tenu');if(performance.now()-dernierMot>1200)parle(PRISE);splash(Math.cos(spin*.85)*62,4,5,.5)});
+ z.addEventListener('pointermove',e=>{if(!tenu)return;if(phase!=='idle'){tenu=null;return}const a=ang(pos(e)),n=performance.now();let d=a-tenu.a;d=Math.atan2(Math.sin(d),Math.cos(d));const dt=Math.max(.008,(n-tenu.t)/1000);tenu.a=a;tenu.t=n;if(Math.abs(d)>1.4)return;
+  spin+=d/.85;if(Math.abs(d)>.01)sens=d>0?1:-1;elan=Math.min(11,mix(elan,Math.abs(d)/dt,.22));if(elan>5&&Math.random()<.12)splash(Math.cos(a)*70,Math.sin(a)*16,3,.7);if(elan>7&&n-vomi>6000){vomi=n;parle(VITE)}});
+ const lache=()=>{tenu=null;z.classList.remove('tenu')};z.addEventListener('pointerup',lache);z.addEventListener('pointercancel',lache);return z});
+function poser(){for(const z of zones){const [x,y,w,h]=z.boite;Object.assign(z.style,{left:CX+x*S+'px',top:CY+y*S+'px',width:w*S+'px',height:h*S+'px'})}mot.style.left=CX+62*S+'px';mot.style.top=Math.max(8,CY-262*S)+'px'}
+
 /* ---------- Boucle : seulement quand le chaudron est à l'écran ---------- */
 let visible=false,raf=0,last=0;
 function frame(now){raf=0;if(!visible||document.hidden)return;const dt=Math.min(.05,(now-last)/1000||.016);last=now;step(dt);stepFlying(dt);draw();raf=requestAnimationFrame(frame)}
 function wake(){if(!raf&&visible&&!document.hidden){last=performance.now();raf=requestAnimationFrame(frame)}}
-new ResizeObserver(()=>{resize();if(W)draw()}).observe(lab);
+new ResizeObserver(()=>{resize();if(W){poser();draw()}}).observe(lab);
 new IntersectionObserver(e=>{visible=e[e.length-1].isIntersecting;wake()}).observe(lab);
 document.addEventListener('visibilitychange',wake);
 sync();

@@ -1,0 +1,90 @@
+/* VACRE 5.2 — Casino : la roulette. Le serveur tire le numéro et paie ; ici on fait tourner la roue. Monnaie fictive. */
+(function(){
+'use strict';
+const root=document.getElementById('casino'),top=root?.querySelector('.v50-top');if(!top)return;
+const INK='#25282a',calme=matchMedia('(prefers-reduced-motion:reduce)'),fmt=n=>Number(n).toLocaleString('fr-FR',{maximumFractionDigits:0});
+const ORDRE=[0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26],ROUGE=new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
+const coul=n=>n===0?'vert':ROUGE.has(n)?'rouge':'noir',HEX={rouge:'#c9353f',noir:'#22262a',vert:'#23875c'},RAR={common:'commune',rare:'rare',epic:'épique',legendary:'légendaire',mythic:'mythique'},COL={common:'#9aa5ad',rare:'#4a9ce8',epic:'#ac70f0',legendary:'#efb92f',mythic:'#e4505c'},PLAFOND={common:36,rare:20,epic:10,legendary:5,mythic:3};
+const JETONS=[[10,'#e9e2cc',INK],[50,'#d1434d','#fff'],[100,'#3f7fc4','#fff'],[500,'#7e52c2','#fff'],[1000,'#25282a','#f3da63']];
+const jeton=(v,bg,fg,t)=>`<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="${bg}" stroke="#0006" stroke-width="2"/><circle cx="32" cy="32" r="26" fill="none" stroke="#fffdf6" stroke-width="7" stroke-dasharray="13.6 13.6"/><circle cx="32" cy="32" r="20" fill="${bg}" stroke="#fffdf6" stroke-width="1.6"/><text x="32" y="38" text-anchor="middle" font-family="Nunito,system-ui,sans-serif" font-weight="900" font-size="${String(t||v).length>3?14:17}" fill="${fg}">${t||v}</text></svg>`;
+const P=(r,a)=>[r*Math.sin(a),-r*Math.cos(a)].map(x=>x.toFixed(2)).join(' '),PAS=Math.PI*2/37;
+/* Une vraie roue : bois, piste de la bille, numéros, cases, cône et tourelle. */
+function roue(){
+ let s='';ORDRE.forEach((n,i)=>{const a=(i-.5)*PAS,b=(i+.5)*PAS;s+=`<path d="M${P(158,a)}A158 158 0 0 1 ${P(158,b)}L${P(92,b)}A92 92 0 0 0 ${P(92,a)}Z" fill="${HEX[coul(n)]}" stroke="#d9b45a" stroke-width="1.3"/><text transform="rotate(${i*360/37}) translate(0 -139)" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="900" fill="#fff">${n}</text>`});
+ return `<svg viewBox="-200 -200 400 400" role="img" aria-label="Roue de roulette"><defs><radialGradient id="r52b"><stop offset=".8" stop-color="#6d3d1c"/><stop offset=".9" stop-color="#a3642f"/><stop offset="1" stop-color="#4f2a12"/></radialGradient><radialGradient id="r52p"><stop offset=".84" stop-color="#4b2a14"/><stop offset="1" stop-color="#8a5328"/></radialGradient><radialGradient id="r52c" cx=".4" cy=".35"><stop offset="0" stop-color="#b97a40"/><stop offset="1" stop-color="#5b3216"/></radialGradient><radialGradient id="r52o" cx=".35" cy=".3"><stop offset="0" stop-color="#fff3c0"/><stop offset=".5" stop-color="#e0b84d"/><stop offset="1" stop-color="#94701f"/></radialGradient></defs>
+ <circle r="198" fill="url(#r52b)"/><circle r="184" fill="url(#r52p)" stroke="#d9b45a" stroke-width="1.5"/>${[...Array(8)].map((_,i)=>`<path transform="rotate(${i*45+22}) translate(0 -173)" d="M0-6 4 0 0 6-4 0Z" fill="#e6c469"/>`).join('')}
+ <g id="r52-rotor" font-family="Nunito,system-ui,sans-serif"><circle r="161" fill="#d9b45a"/>${s}<circle r="121" fill="none" stroke="#d9b45a" stroke-width="1.6"/><circle r="92" fill="url(#r52c)" stroke="#d9b45a" stroke-width="3"/>${[...Array(8)].map((_,i)=>`<path d="M0 0V-88" transform="rotate(${i*45})" stroke="#0002" stroke-width="2"/>`).join('')}${[0,90,180,270].map(a=>`<g transform="rotate(${a})"><path d="M-4 0-2.500-52H2.500L4 0Z" fill="url(#r52o)"/><circle cy="-54" r="7.500" fill="url(#r52o)"/></g>`).join('')}<circle r="21" fill="url(#r52o)" stroke="#8d6a1d"/><circle r="9" fill="#fff0b8"/></g>
+ <g id="r52-bille" style="display:none"><circle r="7.500" fill="#0005" cx="2" cy="3"/><circle r="7.500" fill="#fdfdf8" stroke="#9b9b92"/><circle r="2.200" cx="-2.500" cy="-2.500" fill="#fff"/></g></svg>`.replace(/(\d)\.([25])00/g,'$1.$2');
+}
+const nums=[...Array(37).keys()];
+const nav=document.createElement('div');nav.className='r52-choix';nav.setAttribute('role','group');nav.setAttribute('aria-label','Choisir une table');nav.innerHTML='<button type="button" data-t="blackjack" aria-pressed="true">blackjack</button><button type="button" data-t="roulette" aria-pressed="false">roulette</button>';top.after(nav);
+const page=document.createElement('div');page.className='r52';page.innerHTML=`<div class="r52-table"><div class="r52-gauche"><div class="r52-roue">${roue()}</div></div>
+<div class="r52-droite"><div class="r52-haut"><div id="r52-pet"></div><div id="r52-dit" role="status"></div><output id="r52-num" hidden></output></div>
+<div id="r52-ura"><div class="v50-jetons">${JETONS.map(c=>`<button type="button" data-j="${c[0]}" aria-pressed="${c[0]===100}" aria-label="Prendre un jeton de ${c[0]}">${jeton(...c)}</button>`).join('')}</div></div>
+<div class="r52-tapis" role="group" aria-label="Tapis de jeu">${nums.map(n=>`<button type="button" class="${coul(n)}" data-on="${n}" style="--c:${Math.ceil(n/3)+1};--l:${n?3-(n-1)%3:1};--mc:${n?(n-1)%3+1:1};--ml:${Math.ceil(n/3)+1}">${n}</button>`).join('')}<button type="button" class="rouge r52-r" data-on="rouge">rouge</button><button type="button" class="noir r52-n" data-on="noir">noir</button></div>
+<div class="r52-derniers" aria-label="Derniers numéros" id="r52-derniers"></div></div></div>
+<div class="v50-panneau"><div class="v50-ligne" id="r52-co"><strong>Connecte-toi pour jouer au casino.</strong><button type="button" class="v50-or" id="r52-login">se connecter</button></div>
+<div id="r52-jeu" hidden><div class="v50-onglets" role="group" aria-label="Type de mise"><button type="button" data-rk="ura" aria-pressed="true">urabucks</button><button type="button" data-rk="card" aria-pressed="false">cartes</button></div>
+<div id="r52-cartes" hidden><p id="r52-aide"></p><div class="v50-liste" id="r52-liste"></div><div class="v50-ligne"><button type="button" id="r52-moins" aria-label="Un exemplaire de moins">−</button><strong id="r52-qte"></strong><button type="button" id="r52-plus" aria-label="Un exemplaire de plus">+</button><span id="r52-der"></span></div></div>
+<div class="v50-ligne r52-outils"><button type="button" id="r52-zero">tout enlever</button><button type="button" id="r52-meme" hidden>remettre la même mise</button><span id="r52-solde"></span></div>
+<button type="button" class="v50-or v50-large" id="r52-go">lancer la bille</button></div><p id="r52-msg" class="v50-msg" role="alert"></p></div>
+<div class="v50-bas"><details><summary>Les règles</summary><p>La roue a 37 cases : 18 rouges, 18 noires et un zéro vert. Si ta couleur sort, tu récupères 2 fois ta mise. Si ton numéro sort, 36 fois. Quand le zéro tombe, les mises sur rouge et noir sont perdues. De 10 à 10 000 urabucks par lancer.</p><p>Avec une carte, tu gagnes des exemplaires de la même carte. Sur une couleur, tu en mises jusqu’à 10 et tu les doubles. Sur un numéro, tu en mises un seul et tu en récupères 36 pour une commune, 20 pour une rare, 10 pour une épique, 5 pour une légendaire, 3 pour une mythique.</p></details><p>Monnaie fictive : les urabucks ne s’achètent pas et ne valent pas d’argent réel.</p></div>`;
+nav.after(page);
+const $=id=>document.getElementById('r52-'+id);
+const user=()=>{try{return currentUser}catch(e){return null}},rpc=async(n,a={})=>{const {data,error}=await supabaseClient.rpc(n,a);if(error)throw error;return data};
+let etat=null,mises=new Map(),avant=null,sorte='ura',prise=100,choix=null,qte=1,occupe=false,demande=null,charge=null,angle=0;
+const dire=t=>{$('dit').textContent=t};
+function croupier(triste){if(window.v48Pet)$('pet').innerHTML=window.v48Pet.creature({shape:'ovale',color:'#8ec7e8',eyes:triste?'ronds':'endormis',mustache:'fine',beard:'bouc',hair:'aucun',equipped:[],fun:triste?5:90})}
+const somme=()=>[...mises.values()].reduce((a,b)=>a+b,0),maCarte=()=>etat?.cards?.find(c=>c.name===choix);
+function peindre(){
+ const co=!!user();$('co').hidden=co;$('jeu').hidden=!co;
+ page.querySelectorAll('[data-rk]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.rk===sorte)));page.querySelectorAll('[data-j]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.j)===prise)));
+ $('ura').hidden=sorte!=='ura';$('cartes').hidden=sorte!=='card';
+ const c=maCarte(),num=[...mises.keys()].some(k=>k!=='rouge'&&k!=='noir');if(!c)choix=null;qte=num?1:Math.max(1,Math.min(qte,10,c?.quantity||1));if(sorte==='card'&&mises.size)mises.set([...mises.keys()][0],qte);
+ $('aide').textContent=c?'Touche une seule case. Sur un numéro, '+c.name+' rapporte '+PLAFOND[c.rarity]+' exemplaires. Si tu perds, ta mise disparaît.':'Choisis une carte, puis une case du tapis.';
+ $('qte').textContent=qte+' exemplaire'+(qte>1?'s':'');$('moins').disabled=occupe||qte<2;$('plus').disabled=occupe||!c||num||qte>=Math.min(10,c.quantity);$('der').textContent=c&&qte===c.quantity?'Attention, tu mises tous tes exemplaires.':'';
+ $('liste').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.n===choix)));
+ page.querySelectorAll('[data-on]').forEach(b=>{const v=mises.get(b.dataset.on),o=b.querySelector('i');if(o)o.remove();const nom=b.dataset.on;b.setAttribute('aria-label',v?nom+', mise de '+v:nom);b.disabled=occupe;if(v){const i=document.createElement('i');if(sorte==='card'){i.className='r52-mini';i.style.setProperty('--k',COL[c?.rarity]||'#9aa5ad');i.textContent=(c?.symbol||'')+(v>1?'×'+v:'')}else{const j=JETONS.filter(x=>x[0]<=v).pop()||JETONS[0];i.innerHTML=jeton(j[0],j[1],j[2],v>=1000?String(Math.floor(v/100)/10).replace('.',',')+'k':v)}b.append(i)}});
+ const s=somme(),b=Number(etat?.balance||0);$('solde').textContent=etat?'Tu as '+fmt(Math.floor(b))+' U':'';$('zero').disabled=occupe||!mises.size;$('meme').hidden=!avant||avant.k!==sorte||occupe||!!mises.size;
+ const ok=etat&&mises.size&&(sorte==='ura'?s<=b&&s<=10000:!!c);$('go').disabled=occupe||!ok;
+ $('go').textContent=occupe?'rien ne va plus':!mises.size?(sorte==='card'&&!c?'choisis une carte':'pose ta mise sur le tapis'):sorte==='ura'?(s>b?'pas assez d’urabucks':'lancer la bille pour '+fmt(s)+' U'):'lancer la bille pour '+qte+' × '+choix;
+}
+function liste(){const l=$('liste');l.replaceChildren();for(const c of etat?.cards||[]){const b=document.createElement('button');b.type='button';b.dataset.n=c.name;b.style.setProperty('--c',COL[c.rarity]);for(const [t,x] of [['b',c.symbol],['span',c.name],['small',RAR[c.rarity]+', ×'+c.quantity]]){const e=document.createElement(t);e.textContent=x;b.append(e)}b.onclick=()=>{if(occupe)return;choix=c.name;qte=1;demande=null;peindre()};l.append(b)}if(!l.childNodes.length)l.textContent='Tu n’as pas encore de carte à miser. Ouvre des boosters !'}
+function derniers(){$('derniers').replaceChildren(...(etat?.last||[]).map(n=>{const e=document.createElement('span');e.className=coul(n);e.textContent=n;return e}))}
+/* La roue tourne dans un sens, la bille dans l'autre, puis elle tombe et rebondit dans la case tirée. */
+const rotor=()=>$('rotor'),bille=()=>$('bille');
+function place(a,r){bille().style.display='';bille().setAttribute('transform',`rotate(${a}) translate(0 ${-r})`)}
+function tourner(n){
+ const i=ORDRE.indexOf(n)*360/37,fin=angle+430;if(calme.matches){angle=fin%360;rotor().setAttribute('transform',`rotate(${angle})`);place(angle+i,106);return Promise.resolve()}
+ return new Promise(ok=>{const D=5600,a0=angle,bf=fin+i,b0=bf+360*7;let t0=0;const f=t=>{t0||=t;const p=Math.min(1,(t-t0)/D),w=1-Math.pow(1-p,2.2),b=1-Math.pow(1-Math.min(1,p/.93),2.4);angle=a0+430*w;
+   const chute=Math.max(0,(p-.66)/.27),q=Math.min(1,chute),r=172-66*q*q+(q>0&&q<1?Math.abs(Math.sin(q*Math.PI*3.5))*13*(1-q):0);
+   rotor().setAttribute('transform',`rotate(${angle})`);place(p>=.93?angle+i:b0+(bf-b0)*b-(fin-angle)*Math.max(0,(p-.66)/.27),r);
+   if(p<1)requestAnimationFrame(f);else{angle%=360;ok()}};requestAnimationFrame(f)});
+}
+async function lancer(){
+ if(occupe)return;occupe=true;$('msg').textContent='';$('num').hidden=true;const m=[...mises].map(([on,amount])=>({on,amount}));croupier();dire('Rien ne va plus !');peindre();
+ try{
+  const g=await rpc('vacre_52_roulette_play',{p_kind:sorte,p_bets:m,p_request_id:demande||(demande=crypto.randomUUID()),p_card:sorte==='card'?choix:null});demande=null;
+  if(etat)etat.balance=Number(etat.balance)-(sorte==='ura'?g.stake:0);const rw=page.querySelector('.r52-roue'),rb=rw.getBoundingClientRect();if(rb.top<70||rb.bottom>innerHeight-(innerWidth<900?70:0))rw.scrollIntoView({behavior:calme.matches?'auto':'smooth',block:'center'});
+  await tourner(g.number);
+  const o=$('num'),gain=g.payout>0,u=g.kind==='ura'?' U':' × '+g.card;o.className=coul(g.number);o.replaceChildren();const b=document.createElement('b'),s=document.createElement('span');b.textContent=g.number;const net=g.payout-g.stake;s.textContent=net>0?'+'+fmt(net)+u:net===0?'mise rendue':gain?'−'+fmt(-net)+u:'perdu';o.append(b,s);o.hidden=false;
+  if(!calme.matches)o.animate([{scale:.3},{scale:1.12,offset:.7},{scale:1}],{duration:360,easing:'ease-out'});
+  const plein=m.some(x=>x.on===String(g.number));croupier(gain);dire(plein?'En plein sur le '+g.number+' ? Je démissionne.':gain?'Le '+g.number+', '+coul(g.number)+'. Bien vu.':g.number===0?'Zéro. La maison dit merci.':'Le '+g.number+', '+coul(g.number)+'. Raté !');
+  avant={k:g.kind,m:new Map(mises),c:choix,q:qte};mises.clear();await synchro();await Promise.allSettled([loadMarketWallet(),window.v23RefreshInventory?.()]);window.v311Coins?.();
+ }catch(e){$('msg').textContent=e.message||'Connexion perdue, réessaie : ta mise ne sera comptée qu’une fois.'}
+ finally{occupe=false;peindre()}
+}
+async function synchro(){etat=await rpc('vacre_52_roulette_state');liste();derniers()}
+async function ouvrir(){const id=user()?.id||null;if(occupe)return;if(id!==charge){charge=id;etat=null;avant=null;mises.clear();demande=null}peindre();if(id)try{await synchro()}catch(e){$('msg').textContent='Roulette indisponible : '+e.message}peindre()}
+page.querySelectorAll('[data-on]').forEach(b=>b.onclick=()=>{if(occupe||!user())return;const k=b.dataset.on;demande=null;$('num').hidden=true;
+ if(sorte==='card'){if(!maCarte()){$('msg').textContent='Choisis d’abord une carte à miser.';return}const deja=mises.has(k);mises.clear();if(!deja)mises.set(k,qte)}
+ else{if(somme()+prise>10000){$('msg').textContent='10 000 urabucks maximum par lancer.';return}mises.set(k,(mises.get(k)||0)+prise)}$('msg').textContent='';peindre()});
+page.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{prise=Number(b.dataset.j);peindre()});
+page.querySelectorAll('[data-rk]').forEach(b=>b.onclick=()=>{if(occupe)return;sorte=b.dataset.rk;mises.clear();demande=null;peindre()});
+$('zero').onclick=()=>{mises.clear();demande=null;peindre()};$('meme').onclick=()=>{choix=avant.c;qte=avant.q;mises=new Map(avant.m);if(sorte==='card'&&!maCarte())mises.clear();demande=null;peindre()};
+$('moins').onclick=()=>{qte--;demande=null;peindre()};$('plus').onclick=()=>{qte++;demande=null;peindre()};$('go').onclick=lancer;$('login').onclick=()=>document.getElementById('account-button')?.click();
+function table(t){root.dataset.table=t;nav.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===t)));if(t==='roulette')ouvrir()}
+nav.querySelectorAll('button').forEach(b=>b.onclick=()=>table(b.dataset.t));top.querySelector('p').textContent='Deux tables, un seul conseil : ne mise jamais ta carte préférée.';
+const nv=window.v2Navigate;window.v2Navigate=function(p,...a){const r=nv.call(this,p,...a);if(p==='casino'&&root.dataset.table==='roulette')ouvrir();return r};
+croupier();dire('Prends un jeton et pose-le sur une case.');table('blackjack');peindre();
+})();
