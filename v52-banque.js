@@ -18,11 +18,11 @@ root.innerHTML=`<h2>banque</h2><p id="b52-non" class="b52-non">Connecte-toi pour
  <details class="b52-impots"><summary><span>Impôts</span><b id="b52-isv"></b></summary><section id="v45-bank-isv"></section></details>
 </div><div class="b52-d">
  <figure class="b52-courbe" id="b52-courbe"><svg preserveAspectRatio="none" viewBox="0 0 600 120" aria-hidden="true"></svg><figcaption></figcaption></figure>
- <div class="b52-filtres" role="group" aria-label="Filtrer les opérations"><button type="button" data-f="0" aria-pressed="true">tout</button><button type="button" data-f="1" aria-pressed="false">entrées</button><button type="button" data-f="-1" aria-pressed="false">sorties</button></div>
- <div id="b52-ops"></div><button type="button" id="b52-plus" hidden>voir plus d’opérations</button>
+ <div class="b52-filtres" role="group" aria-label="Filtrer les opérations"><button type="button" data-f="0" aria-pressed="true">tout</button><button type="button" data-f="1" aria-pressed="false">entrées</button><button type="button" data-f="-1" aria-pressed="false">sorties</button><button type="button" data-f="achats" aria-pressed="false">mes achats</button></div>
+ <p id="b52-total" hidden></p><div id="b52-ops"></div><button type="button" id="b52-plus" hidden>voir plus d’opérations</button>
 </div></div>`;
 
-let ops=[],filtre=0,montre=25,tour=0;
+let ops=[],achats=null,filtre=0,montre=innerWidth<900?8:25,tour=0,qui=null;
 /* Une mise et son gain, ou un achat et sa taxe, sont écrits à la même seconde : une seule ligne. */
 function regrouper(l){
  const o=[];for(const r of l){const d=o[o.length-1],t=new Date(r.created_at).getTime(),n=Number(r.delta);
@@ -31,12 +31,16 @@ function regrouper(l){
 }
 const jour=d=>{const a=new Date();a.setHours(0,0,0,0);const n=Math.round((a-new Date(d).setHours(0,0,0,0))/864e5);return n===0?'Aujourd’hui':n===1?'Hier':d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})};
 function liste(){
- const z=$('b52-ops'),l=ops.filter(o=>!filtre||Math.sign(o.delta)===filtre);z.replaceChildren();let j='',ul=null;
+ const z=$('b52-ops'),ach=filtre==='achats',tt=$('b52-total'),l=ach?(Array.isArray(achats)?achats:[]):ops.filter(o=>!filtre||Math.sign(o.delta)===filtre);z.replaceChildren();let j='',ul=null;
+ tt.hidden=!ach||!l.length;
+ if(!tt.hidden){const s=l.reduce((a,o)=>a+(o.prix||0),0),sans=l.filter(o=>o.prix==null).length;tt.replaceChildren(el('strong',null,fmt(s)+' U'),' dépensés en '+fmt(l.length)+' achat'+(l.length>1?'s':'')+(sans?'. Le prix de '+sans+' ancien'+(sans>1?'s':'')+' achat'+(sans>1?'s':'')+' n’a pas été gardé.':'.'))}
+ if(ach&&typeof achats==='string'){z.append(el('p','b52-non','Achats indisponibles : '+achats));$('b52-plus').hidden=true;return}
  for(const o of l.slice(0,montre)){const k=jour(o.date);if(k!==j){j=k;z.append(el('h3',null,k));ul=el('ul');z.append(ul)}
   const li=el('li'),g=el('div');g.append(el('strong',null,o.label));if(o.detail)g.append(el('span',null,o.detail));
-  li.append(g,el('time',null,o.date.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})),el('b',o.delta>0?'plus':'',(o.delta>0?'+':o.delta<0?'−':'')+fmt(Math.abs(o.delta),Number.isInteger(o.delta)?0:2)));ul.append(li)}
- if(!l.length)z.append(el('p','b52-non',ops.length?'Aucune opération de ce type.':'Ton relevé est vide. Ouvre un booster, tourne la roue, et les premières lignes arriveront.'));
- $('b52-plus').hidden=l.length<=montre;
+  const n=ach?o.prix:Math.abs(o.delta),v=n==null?'prix inconnu':(ach?'':o.delta>0?'+':o.delta<0?'−':'')+fmt(n,Number.isInteger(n)?0:2)+(ach?' U':'');
+  li.append(g,el('time',null,o.date.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})),el('b',n==null?'flou':!ach&&o.delta>0?'plus':'',v));ul.append(li)}
+ if(!l.length)z.append(el('p','b52-non',ach?(achats?'Tu n’as encore rien acheté.':'Chargement de tes achats…'):ops.length?'Aucune opération de ce type.':'Ton relevé est vide. Ouvre un booster, tourne la roue, et les premières lignes arriveront.'));
+ const b=$('b52-plus');b.hidden=l.length<=montre;b.textContent=ach?'voir plus d’achats':'voir plus d’opérations';
 }
 function courbe(solde){
  const f=$('b52-courbe'),pts=ops.slice(0,120).map(o=>o.balance).reverse();f.hidden=pts.length<3;if(f.hidden)return;pts.push(solde);
@@ -63,17 +67,18 @@ function credit(d){
  z.append(msg);
 }
 async function charger(){
- const u=moi(),t=++tour;$('b52').hidden=!u;$('b52-non').hidden=!!u;if(!u)return;
+ const u=moi(),t=++tour;if(!u||u.id!==qui){qui=u?.id||null;ops=[];achats=null}$('b52').hidden=!u;$('b52-non').hidden=!!u;if(!u)return;
  $('b52-nom').textContent=(currentProfile?.username||'').slice(0,22);$('b52-num').textContent=currentProfile?.created_at?'client depuis '+new Date(currentProfile.created_at).toLocaleDateString('fr-FR',{month:'long',year:'numeric'}):'';
- const [w,r,c,f]=await Promise.allSettled([supabaseClient.from('vacre_market_wallets').select('uracoin').eq('user_id',u.id).maybeSingle(),rpc('vacre_52_releve'),rpc('vacre_34_status'),rpc('vacre_45_tax_status')]);
+ const [w,r,c,f,h]=await Promise.allSettled([supabaseClient.from('vacre_market_wallets').select('uracoin').eq('user_id',u.id).maybeSingle(),rpc('vacre_52_releve'),rpc('vacre_34_status'),rpc('vacre_45_tax_status'),rpc('vacre_52_achats')]);
  if(t!==tour||moi()?.id!==u.id)return;
  const solde=Number(w.value?.data?.uracoin||0);$('b52-solde').textContent=fmt(solde,Number.isInteger(solde)?0:2)+' U';$('b52-solde').classList.toggle('neg',solde<0);
+ achats=h.status==='fulfilled'?(h.value||[]).map(x=>({date:new Date(x.created_at),label:x.objet,detail:x.lieu,prix:x.prix==null?null:Number(x.prix)})):h.reason.message;
  if(r.status==='fulfilled'){ops=regrouper(r.value||[]);const lim=Date.now()-6048e5,s=ops.filter(o=>o.t>lim),e=s.reduce((a,o)=>a+Math.max(0,o.delta),0),d=s.reduce((a,o)=>a-Math.min(0,o.delta),0);$('b52-mois').textContent=s.length?'Sur 7 jours : '+fmt(e)+' U gagnés, '+fmt(d)+' U dépensés.':'Aucun mouvement cette semaine.';liste();courbe(solde)}
- else{ops=[];$('b52-ops').replaceChildren(el('p','b52-non','Relevé indisponible : '+r.reason.message))}
+ else{ops=[];if(filtre==='achats')liste();else $('b52-ops').replaceChildren(el('p','b52-non','Relevé indisponible : '+r.reason.message))}
  if(c.status==='fulfilled')credit(c.value);
  if(f.status==='fulfilled')$('b52-isv').textContent=Number(f.value.debt)>0?fmt(f.value.debt)+' U dus':Number(f.value.estimated_isv)>0?fmt(f.value.estimated_isv)+' U lundi':'rien à payer';
 }
-root.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{filtre=Number(b.dataset.f);montre=25;root.querySelectorAll('[data-f]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));liste()});
+root.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{filtre=b.dataset.f==='achats'?'achats':Number(b.dataset.f);montre=innerWidth<900?8:25;root.querySelectorAll('[data-f]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));liste()});
 $('b52-plus').onclick=()=>{montre+=40;liste()};
 let file=0;const demander=async()=>{clearTimeout(file);await new Promise(r=>{file=setTimeout(r,40)});await charger()};
 window.v34Refresh=demander;window.v35Refresh=demander;window.v35Tab=()=>demander();

@@ -197,6 +197,51 @@ CREATE FUNCTION public.vacre_52_releve() RETURNS TABLE(created_at timestamptz,la
    AND (s.l<>'Market' OR (s.d='achat')=(j.delta<0)) ORDER BY s.p,abs(extract(epoch FROM j.created_at-s.t)) LIMIT 1) x ON true
  ORDER BY j.created_at DESC,j.id DESC $$;
 
+-- ---------- Historique d'achat ----------
+-- Depuis mi-octobre 2026, vacre_market_trade ne note plus qui achète quoi. Les ordres sont de nouveau enregistrés ici.
+CREATE TABLE public.vacre_52_ordres(
+ id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+ user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+ side text NOT NULL CHECK (side IN ('buy','sell')),
+ quantity integer, -- vide quand elle n'a pas pu être retrouvée
+ total numeric NOT NULL,
+ created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX vacre_52_ordres_recent ON public.vacre_52_ordres(user_id,created_at DESC);
+ALTER TABLE public.vacre_52_ordres ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.vacre_52_ordres FROM PUBLIC,anon,authenticated;
+
+DO $do$
+DECLARE d text:=pg_get_functiondef('public.vacre_market_trade(text,integer)'::regprocedure); a text:=' RETURN jsonb_build_object(''success'',true,''side'',p_side';
+BEGIN
+ IF (length(d)-length(replace(d,a,'')))/length(a)<>1 THEN RAISE EXCEPTION 'vacre_market_trade a changé'; END IF;
+ EXECUTE replace(d,a,' INSERT INTO public.vacre_52_ordres(user_id,side,quantity,total) VALUES(u,p_side,p_quantity,total);'||chr(10)||a);
+END $do$;
+
+-- Rattrapage : l'heure du cours et celle du porte-monnaie désignent le joueur, le cours donne la quantité.
+INSERT INTO public.vacre_52_ordres(user_id,side,quantity,total,created_at)
+SELECT x.u,x.reason,CASE WHEN x.q>=0.9 AND x.q<1000000 AND abs(x.q-round(x.q))<0.02 THEN round(x.q)::integer END,x.d,x.t FROM (
+ SELECT h.recorded_at t,h.reason,j.u,j.d,CASE WHEN h.reason='sell' THEN ln((h.price+j.d/0.993*0.00025)/h.price)/0.00025 WHEN h.price>j.d/1.007*0.00025 THEN ln(h.price/(h.price-j.d/1.007*0.00025))/0.00025 END q
+ FROM public.vacre_market_history h JOIN LATERAL (SELECT (array_agg(w.user_id))[1] u,sum(abs(w.delta)) d FROM public.vacre_36_wallet_journal w
+  WHERE (w.delta<0)=(h.reason='buy') AND w.delta<>0 AND w.created_at BETWEEN h.recorded_at AND h.recorded_at+interval '500 milliseconds' HAVING count(*)=1) j ON true
+ WHERE h.reason IN ('buy','sell') AND h.price>0) x ORDER BY x.t;
+
+-- Tout ce que le joueur a acheté. Le prix payé (taxe comprise) vient du journal ; il est vide s'il n'a pas été noté.
+CREATE FUNCTION public.vacre_52_achats() RETURNS TABLE(created_at timestamptz,lieu text,objet text,prix numeric) LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO '' AS $$
+ WITH a AS (
+  SELECT k.created_at t,'Boutique' l,k.quantity||CASE WHEN k.quantity>1 THEN ' boosters' ELSE ' booster' END o,k.price::numeric p,true j FROM public.vacre_361_pack_purchases k WHERE k.user_id=auth.uid()
+  UNION ALL SELECT k.purchased_at,'Boutique',k.card_name,NULL,true FROM public.vacre_28_shop_purchases k WHERE k.user_id=auth.uid()
+  UNION ALL SELECT k.purchased_at,'Boutique',CASE k.rarity WHEN 'common' THEN 'Pack commun' WHEN 'rare' THEN 'Pack rare' ELSE 'Pack épique' END,k.price,true FROM public.vacre_464_daily_pack_purchases k WHERE k.user_id=auth.uid()
+  UNION ALL SELECT v.created_at,'À un joueur',v.quantity||' × '||v.card_name,v.total,false FROM public.vacre_33_sales v WHERE v.buyer_id=auth.uid()
+  UNION ALL SELECT m.created_at,'Market',m.quantity||' Vacre'||CASE WHEN m.quantity>1 THEN 's' ELSE '' END,m.total,false FROM public.vacre_market_transactions m WHERE m.user_id=auth.uid() AND m.side='buy'
+  UNION ALL SELECT m.created_at,'Market',coalesce(m.quantity||' Vacre'||CASE WHEN m.quantity>1 THEN 's' ELSE '' END,'Des Vacres'),m.total,false FROM public.vacre_52_ordres m WHERE m.user_id=auth.uid() AND m.side='buy')
+ SELECT a.t,a.l,a.o,CASE WHEN a.j THEN coalesce((SELECT -sum(w.delta) FROM public.vacre_36_wallet_journal w WHERE w.user_id=auth.uid() AND w.delta<0 AND w.created_at BETWEEN a.t AND a.t+interval '500 milliseconds'),a.p) ELSE a.p END
+ FROM a ORDER BY a.t DESC LIMIT 1000 $$;
+
+-- Achats et ventes sur le Market, pour l'historique du profil.
+CREATE FUNCTION public.vacre_52_market_historique() RETURNS TABLE(created_at timestamptz,side text,quantity integer,total numeric) LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO '' AS $$
+ SELECT x.created_at,x.side,x.quantity,x.total FROM (SELECT m.created_at,m.side,m.quantity,m.total FROM public.vacre_market_transactions m WHERE m.user_id=auth.uid() UNION ALL SELECT o.created_at,o.side,o.quantity,o.total FROM public.vacre_52_ordres o WHERE o.user_id=auth.uid()) x ORDER BY x.created_at DESC LIMIT 100 $$;
+
 -- ---------- Droits sur ses données ----------
 CREATE FUNCTION public.vacre_52_effacer(p_user uuid) RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path TO '' AS $$
 BEGIN
@@ -249,6 +294,6 @@ END $$;
 
 -- ---------- Droits d'appel ----------
 REVOKE ALL ON FUNCTION public.vacre_52_effacer(uuid),public.vacre_52_purge(),public.vacre_52_couleur(integer),public.vacre_52_roulette_view(public.vacre_52_roulette) FROM PUBLIC,anon,authenticated;
-REVOKE ALL ON FUNCTION public.vacre_52_photo_set(text),public.vacre_52_photos_get(uuid[]),public.vacre_52_photo_report(uuid),public.vacre_52_moderation(),public.vacre_52_moderate(text,text,boolean),public.vacre_52_roulette_play(text,jsonb,uuid,text),public.vacre_52_roulette_state(),public.vacre_52_releve(),public.vacre_52_supprimer_compte(text),public.vacre_52_mes_donnees() FROM PUBLIC,anon;
-GRANT EXECUTE ON FUNCTION public.vacre_52_photo_set(text),public.vacre_52_photos_get(uuid[]),public.vacre_52_photo_report(uuid),public.vacre_52_moderation(),public.vacre_52_moderate(text,text,boolean),public.vacre_52_roulette_play(text,jsonb,uuid,text),public.vacre_52_roulette_state(),public.vacre_52_releve(),public.vacre_52_supprimer_compte(text),public.vacre_52_mes_donnees() TO authenticated;
+REVOKE ALL ON FUNCTION public.vacre_52_photo_set(text),public.vacre_52_photos_get(uuid[]),public.vacre_52_photo_report(uuid),public.vacre_52_moderation(),public.vacre_52_moderate(text,text,boolean),public.vacre_52_roulette_play(text,jsonb,uuid,text),public.vacre_52_roulette_state(),public.vacre_52_releve(),public.vacre_52_achats(),public.vacre_52_market_historique(),public.vacre_52_supprimer_compte(text),public.vacre_52_mes_donnees() FROM PUBLIC,anon;
+GRANT EXECUTE ON FUNCTION public.vacre_52_photo_set(text),public.vacre_52_photos_get(uuid[]),public.vacre_52_photo_report(uuid),public.vacre_52_moderation(),public.vacre_52_moderate(text,text,boolean),public.vacre_52_roulette_play(text,jsonb,uuid,text),public.vacre_52_roulette_state(),public.vacre_52_releve(),public.vacre_52_achats(),public.vacre_52_market_historique(),public.vacre_52_supprimer_compte(text),public.vacre_52_mes_donnees() TO authenticated;
 SELECT cron.schedule('vacre-52-comptes-inactifs','17 4 1 * *','SELECT public.vacre_52_purge();');

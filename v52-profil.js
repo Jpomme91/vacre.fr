@@ -60,7 +60,7 @@ async function mien(){
   rpc('vacre_361_profile_activity',{p_user:u.id}).catch(()=>null),rpc('vacre_32_my_rank').catch(()=>null),
   (typeof v38State!=='undefined'&&v38State.data)?v38State.data:rpc('vacre_38_overview').catch(()=>null),
   supabaseClient.from('vacre_market_wallets').select('uracoin,owned_vacre').eq('user_id',u.id).maybeSingle(),
-  supabaseClient.from('vacre_market_transactions').select('side,quantity,total,executed_price,created_at').eq('user_id',u.id).order('created_at',{ascending:false}).limit(100),
+  supabaseClient.rpc('vacre_52_market_historique'),
   chargerPhotos([u.id])]);
  if(t!==tour||moi()?.id!==u.id)return;
  const deck=$('v41-deck-root'),anniv=$('v43-birthday');reserve.append(...[deck,anniv].filter(Boolean));
@@ -83,8 +83,8 @@ async function mien(){
 }
 function historique(v,r){
  const l=r.data||[];if(r.error||!l.length){v.append(el('p','p52-doux',r.error?'Historique indisponible : '+r.error.message:'Aucun achat ni vente sur le Market pour l’instant.'));return}
- const d=el('div','p52-defile'),t=el('table'),h=el('tr');for(const x of ['Date','Opération','Cours','Total'])h.append(el('th',null,x));t.append(h);
- for(const x of l){const tr=el('tr');for(const c of [new Date(x.created_at).toLocaleDateString('fr-FR',{day:'numeric',month:'short'}),(x.side==='buy'?'Achat de ':'Vente de ')+x.quantity,vpMoney(x.executed_price)+' U',vpMoney(x.total)+' U'])tr.append(el('td',null,c));t.append(tr)}
+ const d=el('div','p52-defile'),t=el('table'),h=el('tr');for(const x of ['Date','Opération','Total'])h.append(el('th',null,x));t.append(h);
+ for(const x of l){const tr=el('tr');for(const c of [new Date(x.created_at).toLocaleDateString('fr-FR',{day:'numeric',month:'short'}),(x.side==='buy'?'Achat de ':'Vente de ')+(x.quantity??'Vacres'),vpMoney(x.total)+' U'])tr.append(el('td',null,c));t.append(tr)}
  d.append(t);v.append(d);
 }
 
