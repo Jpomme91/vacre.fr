@@ -76,6 +76,9 @@ setTimeout(async()=>{deja=await installee();carte();proposer()},3000);
 const nouv=document.querySelector('.v23-news-summary')?.closest('.v23-news')||document.querySelector('.v23-news-summary')?.parentElement;nouv?.before(c);
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();invite=e;carte();reglages()});addEventListener('appinstalled',()=>{invite=null;c.hidden=true;reglages()});carte();
 
+/* ---------- Date de naissance donnée à l'inscription : enregistrée dès la première connexion ---------- */
+supabaseClient.auth.onAuthStateChange((ev,ses)=>{const n=ses?.user?.user_metadata?.birthday;if(n&&(ev==='INITIAL_SESSION'||ev==='SIGNED_IN'))setTimeout(async()=>{try{const e=await rpc('vacre_43_birthday_status');if(!e.configured)await rpc('vacre_43_birthday_set',{p_birthday:n})}catch(e){console.warn('Anniversaire :',e.message)}},2500)});
+
 /* ---------- Notifications ---------- */
 const octets=s=>Uint8Array.from(atob((s+'='.repeat((4-s.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/')),x=>x.charCodeAt(0));
 const abonne=async()=>push&&sw?(await sw)?.pushManager.getSubscription()||null:null;

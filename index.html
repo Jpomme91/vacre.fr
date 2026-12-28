@@ -51,7 +51,7 @@
 
 
 <link rel="stylesheet" href="css/base.css?v=471">
-<link rel="stylesheet" href="css/v52.css?v=532">
+<link rel="stylesheet" href="css/v52.css?v=533">
 <link rel="stylesheet" href="css/interface.css?v=520">
 </head>
 
@@ -617,8 +617,11 @@ id="collection-grid">
         <input id="signup-username" type="text" maxlength="30" autocomplete="username" required>
         <label for="signup-email">E-mail</label>
         <input id="signup-email" type="email" autocomplete="email" required>
-        <label for="signup-birthday">Date de naissance (facultative et privée, pour ton God Pack d’anniversaire)</label><input id="signup-birthday" type="date" autocomplete="bday"><label for="signup-password">Mot de passe</label>
+        <label for="signup-password">Mot de passe</label>
         <input id="signup-password" type="password" minlength="6" autocomplete="new-password" required>
+        <label for="signup-birthday">Date de naissance</label>
+        <input id="signup-birthday" type="date" autocomplete="bday" min="1900-01-01" aria-describedby="signup-birthday-aide">
+        <p id="signup-birthday-aide" class="signup-aide">Le jour de ton anniversaire, tu reçois 30 cartes légendaires et mythiques. Personne d’autre ne la voit, et tu peux laisser vide.</p>
         <label class="cgu"><input id="signup-ok" type="checkbox" required><span>J’ai 15 ans ou plus, ou l’accord d’un parent, et j’ai lu les <button type="button" onclick="toggleAccount(false);v2Navigate('mentions')">règles et la page sur mes données</button>.</span></label>
         <button class="account-submit" type="submit">CRÉER MON COMPTE</button>
       </form>
@@ -2307,6 +2310,8 @@ async function answerVACREFriendRequest(id,accept){
  await refreshVACREFriends();
 }
 async function refreshVACREFriends(){
+ // Ne jamais redessiner la liste pendant qu'un profil y est ouvert : il se fermait tout seul.
+ if(currentUser&&document.querySelector('#friend-list .v31-inline-profile:not([hidden])'))return;
  const incoming=document.getElementById("friend-incoming"),list=document.getElementById("friend-list");
  incoming.replaceChildren();list.replaceChildren();
  if(!currentUser){incoming.textContent="Connecte-toi pour voir tes demandes.";list.textContent="Connecte-toi pour voir tes amis.";return;}
@@ -3771,7 +3776,7 @@ function v38ProfileUpdate(){
 <div class="v39-hud player"><span>VACREUR</span><div class="v39-pvbar"><i id="v39-player-bar"></i></div><small id="v39-player-hp">PV 100/100</small></div></div>
 <div class="v39-commands"><div id="v39-message" class="v39-message" role="status">L'huissier demande des justificatifs…</div><div class="v39-commands-bar"><select id="v39-card" class="v39-select" aria-label="Choisir un Vacre à sacrifier"></select><button id="v39-attack" type="button" onclick="v39Attack()">ATTAQUER !</button><button id="v39-abandon" class="v39-surrender" type="button" onclick="v39Abandon()">PAYER L'IMPÔT</button></div><div class="v39-footer" id="v39-detail">1 carte sacrifiée par attaque · 10 % critique · 5 cartes d'huissier récupérables maximum</div></div>
 </div></div>
-<script src="v39.js?v=510"></script><script src="v41.js?v=520"></script><script src="v42-market.js"></script><script src="v42-evolution.js"></script><script src="v51-arbre.js?v=510"></script><script src="v43.js?v=510"></script><script src="v44-treasures.js"></script><script src="v45.js?v=500"></script><script src="v45-fiscal.js?v=510"></script><script src="v461-gifts.js"></script><script src="v462.js"></script><script src="v463.js?v=510"></script><script src="v51-musee.js?v=510"></script><script src="v464.js?v=520"></script><script src="v47-interface.js?v=500"></script><script src="v48-chaudron.js?v=520"></script><script src="v49-boosters.js?v=500"></script><script src="v50-casino.js?v=500"></script><script src="v51-roue.js?v=510"></script><script src="v51-boutique.js?v=510"></script><script src="v52-banque.js?v=520"></script><script src="v52-quetes.js?v=520"></script><script src="v52-profil.js?v=520"></script><script src="v52-roulette.js?v=532"></script><script src="v52-reactions.js?v=520"></script><script src="v53-appli.js?v=531"></script>
+<script src="v39.js?v=510"></script><script src="v41.js?v=520"></script><script src="v42-market.js"></script><script src="v42-evolution.js"></script><script src="v51-arbre.js?v=510"></script><script src="v43.js?v=510"></script><script src="v44-treasures.js"></script><script src="v45.js?v=500"></script><script src="v45-fiscal.js?v=510"></script><script src="v461-gifts.js"></script><script src="v462.js"></script><script src="v463.js?v=510"></script><script src="v51-musee.js?v=510"></script><script src="v464.js?v=520"></script><script src="v47-interface.js?v=500"></script><script src="v48-chaudron.js?v=520"></script><script src="v49-boosters.js?v=500"></script><script src="v50-casino.js?v=500"></script><script src="v51-roue.js?v=510"></script><script src="v51-boutique.js?v=510"></script><script src="v52-banque.js?v=520"></script><script src="v52-quetes.js?v=520"></script><script src="v52-profil.js?v=520"></script><script src="v52-roulette.js?v=532"></script><script src="v52-reactions.js?v=520"></script><script src="v53-appli.js?v=532"></script>
 </body>
 </html>
 
