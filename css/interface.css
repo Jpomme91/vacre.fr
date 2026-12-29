@@ -477,3 +477,7 @@ body.vacre-dark .v47-compte button.lien{background:none!important;color:var(--te
 #vx-cards span{font-size:28px!important}
 .vp-avatar{font-size:42px!important}
 }
+/* 6.0 : le solde a maintenant deux décimales, c'est le logo qui cède la place, jamais un chevauchement */
+@media(max-width:700px){.v2-header .v2-header-inner>.v2-brand{flex:0 1 auto!important;min-width:0!important;overflow:hidden!important}.v2-header-actions{flex:none!important;margin-left:auto!important}}
+@media(max-width:420px){.v2-header-actions{gap:5px!important}.v311-header-coins{padding:0 9px!important;gap:3px!important}.v311-header-coins b{font-size:13px!important}#account-button,body.vacre-dark #account-button{max-width:88px!important;padding:0 10px!important;overflow:hidden!important;text-overflow:ellipsis!important}}
+@media(max-width:385px){.v2-header-actions{gap:4px!important}#vacre-theme-toggle{width:34px!important;min-width:34px!important;height:34px!important;padding:0!important}#account-button,body.vacre-dark #account-button{max-width:80px!important;padding:0 8px!important;font-size:13px!important}}

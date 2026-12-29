@@ -148,7 +148,7 @@
    $(id)?.classList.toggle('v45-overdraft',isNegative);
   }
   const b=$('v311-header-coins')?.querySelector('b');
-  if(b&&fiscal)b.textContent=fmt(fiscal.cash);
+  if(b&&fiscal)b.textContent=Number(fiscal.cash).toLocaleString('fr-FR',{minimumFractionDigits:Number.isInteger(Number(fiscal.cash))?0:2,maximumFractionDigits:2});
   if($('v35-balance')&&fiscal)$('v35-balance').textContent=fmt(fiscal.cash)+' urabucks';
  }
  async function refreshFiscal(force=false){

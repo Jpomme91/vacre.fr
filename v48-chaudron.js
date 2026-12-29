@@ -52,6 +52,8 @@ new MutationObserver(()=>{const on=pot.classList.contains('stir');
  else if(!on&&phase==='stir'){if(!castDone)climax();setPhase('idle')}
 }).observe(pot,{attributes:true,attributeFilter:['class']});
 new MutationObserver(list=>{for(const m of list)for(const n of m.addedNodes)if(n.classList?.contains('vx-flying'))toss(n.textContent)}).observe(flyZone,{childList:true});
+/* 6.0 : une carte glissée à la main dit elle-même où elle tombe */
+lab.addEventListener('vacre:plouf',e=>{splash(e.detail.x,2,16,1);heat=Math.min(1,heat+.35)});
 new MutationObserver(sync).observe(cloud,{attributes:true,attributeFilter:['hidden']});
 new MutationObserver(sync).observe(result,{attributes:true,attributeFilter:['hidden']});
 function sync(){if(!result.hidden){if(phase!=='shown'){setPhase('shown');burst=1;for(let i=0;i<40;i++)spark(0,-150,rnd(60,250),rnd(0,TAU))}}

@@ -78,7 +78,7 @@ async function launch(speed){
   const {data,error}=await supabaseClient.rpc('vacre_wheel_spin');if(error)throw error;
   const i=Number(data.reward_index);if(!Number.isInteger(i)||i<0||i>=wheelRewards.length)throw Error('Récompense inconnue.');wheelCanSpin=false;
   await stopOn(i,speed);
-  const coins=Number(data.uracoin_awarded||0),boosters=Number(data.boosters_awarded||0),prizes=[];if(coins)prizes.push(coins.toLocaleString('fr-FR')+' urabucks');if(boosters)prizes.push(boosters+' booster'+(boosters>1?'s':''));
+  const coins=Number(data.uracoin_awarded||0),boosters=Number(data.boosters_awarded||0),prizes=[];if(coins)prizes.push(coins.toLocaleString('fr-FR',{maximumFractionDigits:2})+' urabucks');if(boosters)prizes.push(boosters+' booster'+(boosters>1?'s':''));
   out.textContent='Tu gagnes '+(prizes.join(' et ')||'ta récompense')+' !';
   if(!calm.matches)for(let k=0;k<90;k++)bits.push({x:260+(Math.random()-.5)*120,y:40,vx:(Math.random()-.5)*520,vy:-Math.random()*220,a:Math.random()*6,w:(Math.random()-.5)*14,t:0,c:COL[k%8]});
   await window.v23RefreshInventory?.();await Promise.allSettled([loadMarketWallet(),refreshServerBoosters()]);
