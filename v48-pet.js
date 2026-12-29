@@ -16,7 +16,9 @@ const fill=(d,c,w=4)=>`<path d="${d}" fill="${c}" stroke="${INK}" stroke-width="
 const STAR='M0-13 3.8-4.6 12.6-3.8 5.9 2.1 7.9 11 0 6.3-7.9 11-5.9 2.1-12.6-3.8-3.8-4.6Z';
 let uid=0;
 
-function eye(x,y,type,skin,side){
+function eye(x,y,type,skin,side,pose){
+ if(pose==='dort')return `<g transform="translate(${x} ${y})">`+line('M-16 2Q0 15 16 2',5)+'</g>';
+ if(pose==='joie')return `<g transform="translate(${x} ${y})">`+line('M-16 7Q0 -15 16 7',5.5)+'</g>';
  const id='v48e'+(++uid),dark=shade(skin,.8);
  const pupil=type==='etoiles'
   ?`<circle r="15.5" cy="1" fill="#33264f"/><path d="${STAR}" fill="#ffd447" transform="translate(0 1)"/><circle cx="-6" cy="-8" r="3" fill="#fff"/>`
@@ -55,18 +57,22 @@ function creature(p){
  const s=SHAPES[p.shape]||SHAPES.rond,skin=/^#[0-9a-f]{6}$/i.test(p.color||'')?p.color:'#f6c453',has=k=>!!p.equipped?.includes(k),id='v48b'+(++uid);
  const sick=!!p.disease,sad=!sick&&typeof p.fun==='number'&&p.fun<30,f=s.face,[ax,ay]=s.arm;
  const arm=side=>{const x=side<0?ax:240-ax,hx=x+side*17,hy=ay+21;return `<g class="v48-arm${side<0?'':' v48-arm-r'}" style="transform-origin:${x}px ${ay}px">`+line(`M${x-side*8} ${ay-5}Q${x+side*14} ${ay-2} ${hx} ${hy}`,20)+line(`M${x-side*8} ${ay-5}Q${x+side*14} ${ay-2} ${hx} ${hy}`,11,skin)+(has('gants')?glove(hx,hy,-side):'')+'</g>'};
- const mouth=sick?line(`M104 ${f+40}q8-8 16 0t16 0`,4.5):sad?line(`M106 ${f+44}Q120 ${f+33} 134 ${f+44}`,4.5)
+ const pose=p.pose||'';
+ const mouth=pose==='dort'?`<ellipse class="v48-ronfle" cx="120" cy="${f+42}" rx="7" ry="8" fill="#6b2430" stroke="${INK}" stroke-width="4"/>`
+  :pose==='mange'?`<ellipse class="v48-mache" cx="120" cy="${f+44}" rx="17" ry="13" fill="#6b2430" stroke="${INK}" stroke-width="4"/>`
+  :sick&&!pose?line(`M104 ${f+40}q8-8 16 0t16 0`,4.5):sad?line(`M106 ${f+44}Q120 ${f+33} 134 ${f+44}`,4.5)
   :`<path d="M103 ${f+33}Q120 ${f+38} 137 ${f+33}Q135 ${f+55} 120 ${f+55}Q105 ${f+55} 103 ${f+33}Z" fill="#6b2430" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><path d="M110 ${f+50}Q120 ${f+42} 130 ${f+50}Q120 ${f+56} 110 ${f+50}Z" fill="#ef8e8e"/>`;
  const put=(art,y,k=1)=>art?`<g transform="translate(120 ${y}) scale(${k})">${art}</g>`:'';
  const hat=has('casquette')?ITEMS.casquette:has('bonnet')?ITEMS.bonnet:'';
  return `<svg class="v48-pet" viewBox="0 0 240 250" role="img" aria-label="Ton Vacre"><defs><clipPath id="${id}">${s.body}</clipPath></defs><ellipse cx="120" cy="236" rx="74" ry="9" fill="#29271922"/>`
  +[-1,1].map(d=>`<ellipse cx="${120+d*31}" cy="${s.foot+7}" rx="21" ry="12" fill="${shade(skin,.8)}" stroke="${INK}" stroke-width="5"/>`).join('')
- +`<g class="v48-bob">${arm(-1)}${arm(1)}<g fill="${skin}" stroke="${INK}" stroke-width="10">${s.body}</g><g clip-path="url(#${id})"><g fill="${skin}">${s.body}</g><g fill="${shade(skin,.84)}"><path d="M0 250V${s.foot-34}Q120 ${s.foot+14} 240 ${s.foot-34}V250Z"/></g><ellipse cx="82" cy="${s.top+30}" rx="26" ry="11" fill="#fff" opacity=".38" transform="rotate(-28 82 ${s.top+30})"/></g>`
+ +`<g class="v48-bob">${arm(-1)}${arm(1)}<g fill="${skin}" stroke="${INK}" stroke-width="10">${s.body}</g><g clip-path="url(#${id})"><g fill="${skin}">${s.body}</g><g fill="${shade(skin,.84)}"><path d="M0 250V${s.foot-34}Q120 ${s.foot+14} 240 ${s.foot-34}V250Z"/></g><ellipse cx="82" cy="${s.top+30}" rx="26" ry="11" fill="#fff" opacity=".38" transform="rotate(-28 82 ${s.top+30})"/>${p.sale?`<g fill="#8a6440" opacity=".75"><path d="M62 ${f+46}q9-11 20-4 13-2 11 10 3 12-11 10-10 8-18-1-12-5-2-15Z"/><path d="M160 ${f+58}q12-8 20 2 10 8-1 15-12 7-19-1-9-8 0-16Z"/><circle cx="146" cy="${s.top+26}" r="8"/><circle cx="161" cy="${s.top+36}" r="4.5"/><circle cx="100" cy="${f+70}" r="4"/></g>`:''}</g>`
  +`<g fill="${sick?'#8fb573':'#f0756f'}" opacity=".5"><ellipse cx="72" cy="${f+29}" rx="11" ry="7"/><ellipse cx="168" cy="${f+29}" rx="11" ry="7"/></g>`
  +(hat?'':put(HAIRS[p.hair],s.top,s.hat))+put(p.beard==='courte'?BEARDS.courte:'',f+50)+mouth+put(p.beard==='bouc'?BEARDS.bouc:'',f+60)+put(MUSTACHES[p.mustache],f+28)
- +eye(95,f,p.eyes||'ronds',skin,-1)+eye(145,f,p.eyes||'ronds',skin,1)
+ +eye(95,f,p.eyes||'ronds',skin,-1,pose)+eye(145,f,p.eyes||'ronds',skin,1,pose)
  +(has('lunettes')?put(ITEMS.lunettes,f):'')+(has('echarpe')?scarf(Math.max(s.neck[0],f+57),s.neck[1]):'')+put(hat,s.top+7,s.hat)+'</g></svg>';
 }
+const visage=forme=>{const s=SHAPES[forme]||SHAPES.rond;return {face:s.face,top:s.top}};
 const egg=()=>`<svg class="v48-pet v48-egg" viewBox="0 0 240 250" role="img" aria-label="Œuf de Vacre"><ellipse cx="120" cy="232" rx="66" ry="9" fill="#29271922"/><g class="v48-wobble"><path d="M120 34C166 34 194 104 194 150 194 200 162 228 120 228S46 200 46 150C46 104 74 34 120 34Z" fill="#fff4d2" stroke="${INK}" stroke-width="5"/><path d="M63 184Q120 222 177 184C167 210 146 223 120 223S73 210 63 184Z" fill="#ecd9a2"/><g fill="#f1c94f"><circle cx="92" cy="105" r="13"/><circle cx="150" cy="132" r="17"/><circle cx="95" cy="168" r="17"/><circle cx="133" cy="77" r="8"/><circle cx="146" cy="187" r="9"/></g><path d="M84 74Q93 57 107 52" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/></g></svg>`;
 const ICONS={casquette:['-56 -42 142 68',ITEMS.casquette],bonnet:['-60 -60 120 82',ITEMS.bonnet],lunettes:['-58 -30 116 60',ITEMS.lunettes],echarpe:['40 80 160 80',scarf(98,62)],gants:['-52 -26 104 54',glove(-23,0,-1)+glove(23,0,1)]};
 const item=key=>ICONS[key]?`<svg class="v48-item" viewBox="${ICONS[key][0]}" aria-hidden="true">${ICONS[key][1]}</svg>`:'';
@@ -80,6 +86,7 @@ const style=document.createElement('style');style.textContent=`
 @keyframes v48-blink{0%,94%,100%{transform:translateY(-52px)}96.5%,97.5%{transform:none}}
 @keyframes v48-wave{0%,72%,100%{transform:none}78%,90%{transform:rotate(-38deg)}84%{transform:rotate(-12deg)}}
 @keyframes v48-wobble{0%,60%,100%{transform:none}68%{transform:rotate(-6deg)}78%{transform:rotate(6deg)}88%{transform:rotate(-3deg)}}
-@media(prefers-reduced-motion:reduce){.v48-bob,.v48-lid,.v48-arm-r,.v48-wobble{animation:none!important}}`;document.head.append(style);
-window.v48Pet={creature,egg,item};
+@media(prefers-reduced-motion:reduce){.v48-bob,.v48-lid,.v48-arm-r,.v48-wobble,.v48-mache,.v48-ronfle{animation:none!important}}
+.v48-mache{transform-box:fill-box;transform-origin:center;animation:v48-mache .28s ease-in-out infinite alternate}.v48-ronfle{transform-box:fill-box;transform-origin:center;animation:v48-mache 1.3s ease-in-out infinite alternate}@keyframes v48-mache{from{transform:scale(1,.35)}to{transform:none}}`;document.head.append(style);
+window.v48Pet={creature,egg,item,visage};
 })();
