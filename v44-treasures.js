@@ -125,7 +125,16 @@ function showArt(spec){
   });
  }
 }
+/* 6.3 : les quatre trésors sont visibles d'un coup, au lieu d'être cachés derrière les flèches */
+const choixT=document.createElement('div');choixT.className='vt44-choix';choixT.setAttribute('role','tablist');choixT.setAttribute('aria-label','Mes trésors');root.querySelector('.vt44-head').after(choixT);
+const COURT={urabot:'Urabot',dragon:'Dragon',vfr4000:'VFR4000',vacrerie:'Cadre de la Vacrerie'};
+const pret=s=>!isClaimed(s)&&ownedCount(s)===s.parts.length;
+function peindreChoix(){choixT.replaceChildren(...treasures.map((s,i)=>{const b=document.createElement('button'),k=document.createElement('small');b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',String(i===index));b.textContent=COURT[s.id];k.textContent=isClaimed(s)?'assemblé':pret(s)?'prêt à assembler':ownedCount(s)+' sur '+s.parts.length;b.classList.toggle('pret',pret(s));b.append(k);b.onclick=()=>{index=i;selected=0;paint()};return b}))}
+window.v44Ouvrir=async id=>{if(document.body.dataset.v2Page!=='collection')window.v2Navigate('collection');const i=treasures.findIndex(s=>s.id===id);if(i>=0){index=i;selected=0;choisi=true}open()};
+window.v44Pret=id=>{const s=treasures.find(x=>x.id===id);return !!s&&pret(s)};
+let choisi=false;
 function paint(){
+ peindreChoix();
  const spec=treasures[index],n=ownedCount(spec),claimed=isClaimed(spec);
  const isBot=spec.id==='urabot';
  const upgraded=isBot&&!!state.urabot_evolved;
@@ -186,6 +195,7 @@ async function refresh(){
   if(result.error)throw result.error;
   state={inventory:result.data?.inventory||{},completed:result.data?.completed||[],urabot_rewarded:!!result.data?.urabot_rewarded,urabot_evolved:!!result.data?.urabot_evolved};
   window.v44VacrerieUnlocked=state.completed.includes('vacrerie');
+  if(opened&&!choisi){choisi=true;const i=treasures.findIndex(pret);if(i>=0){index=i;selected=0}}/* on ouvre directement sur celui qu'on peut assembler */
   window.v44RedrawVacrerie?.();
  }catch(e){
   if(opened)$('vt44-info').textContent='Synchronisation indisponible : '+e.message;
@@ -236,7 +246,7 @@ function open(){
  root.scrollIntoView({behavior:'smooth',block:'start'});
 }
 opener.addEventListener('click',open);
-$('vt44-close').onclick=()=>{opened=false;root.hidden=true;opener.focus()};
+$('vt44-close').onclick=()=>{opened=false;choisi=false;root.hidden=true;opener.focus()};
 $('vt44-prev').onclick=()=>move(-1);
 $('vt44-next').onclick=()=>move(1);
 $('vt44-claim').onclick=claim;

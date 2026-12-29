@@ -28,7 +28,7 @@ function peindre(){
  const m=melange(),spell=sort?.available;dedans.replaceChildren();
  for(let i=0;i<4;i++){const n=choix[i],b=el('button',i===3?'bonus':'');b.type='button';
   if(n){b.append(mini(n));b.setAttribute('aria-label','Reprendre '+beau(n));b.disabled=occupe||!!attente;b.onclick=()=>{choix.splice(i,1);change()}}
-  else if(i===3&&!window.v44VacrerieUnlocked){b.classList.add('ferme');b.setAttribute('aria-label','Quatrième place, à débloquer');b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v9H5Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>';b.onclick=()=>dire('Reconstitue le cadre de la Vacrerie dans tes trésors pour ouvrir cette place : elle fait baisser le prix de 25 %.')}
+  else if(i===3&&!window.v44VacrerieUnlocked){b.classList.add('ferme');b.setAttribute('aria-label','Quatrième place, à débloquer');b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v9H5Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>';const pret=window.v44Pret?.('vacrerie');if(pret){b.classList.add('pret');b.setAttribute('aria-label','Quatrième place, prête à débloquer')}b.onclick=()=>pret?window.v44Ouvrir('vacrerie'):dire('Trouve les 4 morceaux du cadre de la Vacrerie dans les boosters pour ouvrir cette place : elle fait baisser le prix de 25 %.')}
   else {b.classList.add('libre');b.disabled=true;b.setAttribute('aria-label','Place libre');if(i===3)b.append(el('small',null,'−25 %'))}
   dedans.append(b)}
  /* ce que le chaudron observe : la couleur du bouillon et le nombre de cartes */
