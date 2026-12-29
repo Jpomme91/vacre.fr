@@ -121,11 +121,13 @@ async function reglages(){
     if(l.length>1){for(const m of l)liste.append(ligne(m.nom,'',!coupes.has(m.cle),i=>regler(m.cle,i,compte)));liste.hidden=!ouverts.has(g);const o=bouton(ouverts.has(g)?'fermer':'choisir une par une',()=>{liste.hidden=!liste.hidden;liste.hidden?ouverts.delete(g):ouverts.add(g);o.textContent=liste.hidden?'choisir une par une':'fermer';o.setAttribute('aria-expanded',String(!liste.hidden))},'a53-non a53-detail');o.setAttribute('aria-expanded',String(!liste.hidden));b.append(o,liste)}
     compte();out.push(b);
    }
-   const e2=el('p','a53-etat');e2.setAttribute('role','status');out.push(bouton('m’envoyer un essai',async()=>{try{await rpc('vacre_53_push_essai');e2.textContent='C’est parti. Elle arrive dans la minute.'}catch(e){e2.textContent=e.message}}),e2);if(r.admin)out.push(annonce());
+   const e2=el('p','a53-etat');e2.setAttribute('role','status');out.push(bouton('m’envoyer un essai',async()=>{try{await rpc('vacre_53_push_essai');e2.textContent='C’est parti. Elle arrive dans la minute.'}catch(e){e2.textContent=e.message}}),e2);
   }
  }else if(!peut())out.push(el('p',null,'Ce navigateur ne gère pas les notifications.'));
  zone.replaceChildren(...out);
 }
+/* affiché en haut de l'onglet modération (v54-moderation.js) */
+window.v53Annonce=()=>annonce();
 function annonce(){
  const p=el('div','a53-bloc'),f=el('form'),t=el('input'),x=el('textarea'),g=el('select'),b=el('button',null,'envoyer à tout le monde'),m=el('p');p.id='a53-annonce';let sur=false;
  t.maxLength=60;t.required=true;t.placeholder='Titre';t.setAttribute('aria-label','Titre');x.maxLength=160;x.required=true;x.rows=3;x.placeholder='Message';x.setAttribute('aria-label','Message');g.setAttribute('aria-label','Page ouverte');for(const [v,n] of [['accueil','ouvre l’accueil'],['boutique','ouvre la boutique'],['casino','ouvre le casino'],['collection','ouvre la collection'],['suggestions','ouvre la communauté']])g.append(new Option(n,v));m.setAttribute('role','status');
