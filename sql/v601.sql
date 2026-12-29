@@ -1,0 +1,1 @@
+-- 6.0.1 : vacre_vx_status() renvoie aussi « bons », les mélanges offerts par le sortilège ; recette « update » : 'Vacre Flocko' écrit comme dans le catalogue.

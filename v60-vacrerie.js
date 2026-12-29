@@ -8,7 +8,7 @@ const lab=root.querySelector('.vx-lab'),pot=$('vx-pot'),cuillere=$('vx-spoon'),l
 const calme=matchMedia('(prefers-reduced-motion:reduce)'),dodo=ms=>new Promise(f=>setTimeout(f,ms)),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const user=()=>{try{return currentUser}catch(e){return null}},rpc=async(n,a={})=>{const {data,error}=await supabaseClient.rpc(n,a);if(error)throw error;return data};
 const beau=n=>typeof vacreBotDisplayName==='function'?vacreBotDisplayName(n):n,simple=x=>String(x).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),infos=n=>cards.find(c=>c.name===n),u=n=>Number(n).toLocaleString('fr-FR',{maximumFractionDigits:2})+' U';
-let inv={},choix=[],rar=0,occupe=false,attente=null,demande=null,sort=null,sur=false,surT=0,gratuit=false,charge=null;
+let inv={},choix=[],rar=0,occupe=false,attente=null,demande=null,sort=null,sur=false,surT=0,gratuit=false,bons=0,charge=null;
 const reste=n=>Number(inv[n]||0)-choix.filter(x=>x===n).length,max=()=>window.v44VacrerieUnlocked?4:3,rang=n=>RAR.indexOf(infos(n)?.rarity);
 const dire=t=>{dit.textContent=t};
 
@@ -33,7 +33,7 @@ function peindre(){
   dedans.append(b)}
  /* ce que le chaudron observe : la couleur du bouillon et le nombre de cartes */
  const k=m.vide?Math.min(rar,3):Math.min(m.i<0?0:m.i,3);$('vx-rarity').replaceChildren(...[0,1,2,3].map(i=>el('button',i===k?'active':'')));$('vx-slots').replaceChildren(...choix.map(()=>{const d=el('div');d.append(el('span'));return d}));
- const prix=m.ok?(gratuit?0:PRIX[m.i]*(m.n===4?.75:1)):0,bloque=sort?.recognized&&!spell;
+ const prix=m.ok?(gratuit||bons>0?0:PRIX[m.i]*(m.n===4?.75:1)):0,bloque=sort?.recognized&&!spell;
  go.disabled=occupe||!!attente||!user()||!(spell||m.ok&&!bloque);
  go.textContent=sur?'oui, je suis sûr':occupe?'ça mijote…':spell?'lancer le sortilège':m.ok?'mélanger, '+(prix?u(prix):'gratuit'):m.vide?'mélanger':m.pareil&&m.i<4?'encore '+(3-m.n)+' '+UN[m.i]+(3-m.n>1?'s':''):'mélanger';
  $('v60-vider').disabled=occupe||!choix.length;$('v60-remplir').disabled=occupe||!!attente||!user();peindreOnglets();quantites();
@@ -42,7 +42,7 @@ function parler(){
  const m=melange();if(!user())return dire('Connecte-toi pour te servir du chaudron.');if(attente)return dire('Ta carte est prête : touche-la pour la voir.');
  if(sort?.available)return dire('Le chaudron frémit… c’est un sortilège ! Les cartes seront consommées, et il ne marche qu’une fois.');
  if(sort?.used)return dire('Ce sortilège est déjà dans ton grimoire, il ne marche qu’une fois.');
- if(m.vide)return dire(gratuit?'Glisse 3 cartes de la même rareté dans le chaudron. Le premier mélange du jour est gratuit.':'Glisse 3 cartes de la même rareté dans le chaudron.');
+ if(m.vide)return dire(gratuit?'Glisse 3 cartes de la même rareté dans le chaudron. Le premier mélange du jour est gratuit.':bons>0?'Glisse 3 cartes de la même rareté dans le chaudron. Il te reste '+bons+(bons>1?' mélanges offerts.':' mélange offert.'):'Glisse 3 cartes de la même rareté dans le chaudron.');
  if(!m.pareil)return dire('Raretés mélangées : ça ne donne rien, sauf si tu tombes sur un sortilège.');
  if(m.i===4)return dire('Une mythique ne monte pas plus haut. Elle peut servir pour un sortilège.');
  if(!m.ok)return dire('Tu obtiendras 1 carte '+UN[m.i+1]+' au hasard.');
@@ -101,7 +101,7 @@ go.onclick=async()=>{
  sur=false;clearTimeout(surT);occupe=true;peindre();dire(spell?'Le sortilège prend…':'Le chaudron travaille…');lab.scrollIntoView({block:'nearest',behavior:calme.matches?'auto':'smooth'});
  try{
   if(spell){const d=await rpc('vacre_35_invoke_spell',{p_cards:choix});sort=null;choix=[];await touiller(3100,'vx35-casting');montrerSort(d);dire('Sortilège réussi !');await recharger(false)}
-  else{demande=demande||crypto.randomUUID();attente=await rpc(choix.length===4?'vacre_44_vx_transmute':'vacre_vx_transmute',{p_cards:choix,p_request_id:demande});demande=null;gratuit=window.vxFreeToday=false;await touiller(3700);choix=[];$('vx-cloud').hidden=false;$('vx-result').hidden=true}
+  else{demande=demande||crypto.randomUUID();attente=await rpc(choix.length===4?'vacre_44_vx_transmute':'vacre_vx_transmute',{p_cards:choix,p_request_id:demande});demande=null;if(gratuit)gratuit=window.vxFreeToday=false;else if(bons>0)bons--;await touiller(3700);choix=[];$('vx-cloud').hidden=false;$('vx-result').hidden=true}
  }catch(e){pot.classList.remove('stir','vx35-casting');cuillere.classList.remove('stir');if(e.code)demande=null;occupe=false;await recharger(false);peindre();dire(/^Sort reconnu/.test(e.message)?'C’est bien un sortilège, mais il n’est pas encore terminé. Tes cartes sont gardées.':e.message==='Solde URACOIN insuffisant'?'Il te manque des urabucks.':e.code?e.message:'Connexion perdue. Réessaie : le mélange ne sera pas compté deux fois.');return}
  occupe=false;peindre();parler();if(!attente)dire('Sortilège réussi ! Il est dans ton grimoire.');
 };
@@ -114,7 +114,7 @@ $('vx-result-close').onclick=async()=>{const b=$('vx-result-close');b.disabled=t
 /* ---------- Grimoire et chargement ---------- */
 async function grimoire(){const g=$('vx35-grimoire-pages');if(!user()){g.replaceChildren(el('p',null,'Connecte-toi pour voir tes découvertes.'));return}try{const l=await rpc('vacre_35_grimoire')||[];g.replaceChildren(...l.map(x=>{const a=el('article'),c=el('div','v60-recette');for(const n of x.ingredients)c.append(mini(n));a.append(el('h4',null,x.title),el('p',null,x.description),c);return a}));if(!l.length)g.append(el('p',null,'Aucun pour l’instant. Certaines cartes vont très bien ensemble, même de raretés différentes : essaie, tant que tu ne lances rien, tu ne perds rien.'))}catch(e){g.replaceChildren(el('p',null,'Le grimoire ne s’ouvre pas. Réessaie dans un instant.'))}}
 async function recharger(tout=true){const id=user()?.id||null;if(id!==charge){charge=id;inv={};choix=[];attente=null;sort=null;sur=false;$('vx-cloud').hidden=$('vx-result').hidden=true}
- if(id&&!occupe||!tout)try{const [a,b]=await Promise.all([rpc('vacre_vx_status'),rpc('vacre_inventory_status')]);if(user()?.id!==id)return;inv=Object.fromEntries((b.items||[]).map(x=>[x.name,Number(x.quantity)]));gratuit=window.vxFreeToday=!!a.free_today;
+ if(id&&!occupe||!tout)try{const [a,b]=await Promise.all([rpc('vacre_vx_status'),rpc('vacre_inventory_status')]);if(user()?.id!==id)return;inv=Object.fromEntries((b.items||[]).map(x=>[x.name,Number(x.quantity)]));gratuit=window.vxFreeToday=!!a.free_today;bons=Number(a.bons||0);
   if(!attente&&a.pending&&!occupe){attente=a.pending;choix=[]}if(attente&&$('vx-result').hidden&&!occupe)$('vx-cloud').hidden=false;
   const garde=[];for(const n of choix)if(garde.filter(x=>x===n).length<Number(inv[n]||0))garde.push(n);if(garde.length!==choix.length)choix=garde}catch(e){dire('La Vacrerie ne répond pas. Réessaie dans un instant.');peindre();return}
  peindreListe();peindre();if(tout)parler();grimoire()}
