@@ -86,7 +86,7 @@ async function refreshShop(force=false){
   latestDay=String(data.day||day);latestUser=uid;
   root.replaceChildren();
   root.append(element('h3',null,'les paquets surprises'));
-  root.append(element('p','v463-subtitle','Trois sélections renouvelées chaque jour à minuit (Paris). Un achat possible par type de pack et par jour. Les cartes niveau 3 sont exclues de tes sélections.'));
+  root.append(element('p','v463-subtitle','Trois sélections renouvelées chaque jour à minuit (Paris). Un achat possible par type de pack et par jour. Tes cartes déjà au niveau 3 passent en dernier.'));
   const grid=element('div','v463-grid');
   for(const pack of data.packs||[]){
    const card=element('article','v463-pack');card.dataset.rarity=pack.id;

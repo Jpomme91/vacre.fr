@@ -27,7 +27,7 @@ const page=document.createElement('div');page.className='r52';page.innerHTML=`<d
 <div id="r52-jeu" hidden><div class="v50-onglets" role="group" aria-label="Type de mise"><button type="button" data-rk="ura" aria-pressed="true">urabucks</button><button type="button" data-rk="card" aria-pressed="false">cartes</button></div>
 <div id="r52-cartes" hidden><p id="r52-aide"></p><div class="v50-liste" id="r52-liste"></div><div class="v50-ligne"><button type="button" id="r52-moins" aria-label="Un exemplaire de moins">−</button><strong id="r52-qte"></strong><button type="button" id="r52-plus" aria-label="Un exemplaire de plus">+</button><span id="r52-der"></span></div></div>
 <div class="v50-ligne r52-outils"><button type="button" id="r52-zero">tout enlever</button><button type="button" id="r52-meme" hidden>remettre la même mise</button><span id="r52-solde"></span></div>
-<button type="button" class="v50-or v50-large" id="r52-go">lancer la bille</button></div><p id="r52-msg" class="v50-msg" role="alert"></p></div>
+<p class="v61-gain" id="r52-gain"></p><button type="button" class="v50-or v50-large" id="r52-go">lancer la bille</button></div><p id="r52-msg" class="v50-msg" role="alert"></p></div>
 <div class="v50-bas"><details><summary>Les règles</summary><p>La roue a 37 cases : 18 rouges, 18 noires et un zéro vert. Si ta couleur sort, tu récupères 2 fois ta mise. Si ton numéro sort, 36 fois. Quand le zéro tombe, les mises sur rouge et noir sont perdues. Mise ce que tu veux à partir de 10 urabucks : chaque appui sur une case y ajoute la mise choisie.</p><p>Avec une carte, tu gagnes des exemplaires de la même carte. Sur une couleur, tu en mises jusqu’à 10 et tu les doubles. Sur un numéro, tu en mises un seul et tu en récupères 36 pour une commune, 20 pour une rare, 10 pour une épique, 5 pour une légendaire, 3 pour une mythique.</p></details><p>Monnaie fictive : les urabucks ne s’achètent pas et ne valent pas d’argent réel.</p></div>`;
 nav.after(page);
 const $=id=>document.getElementById('r52-'+id),souris=matchMedia('(hover:hover) and (pointer:fine)');
@@ -36,6 +36,9 @@ let etat=null,mises=new Map(),avant=null,sorte='ura',prise=100,choix=null,qte=1,
 const dire=t=>{$('dit').textContent=t};
 function croupier(triste){if(window.v48Pet)$('pet').innerHTML=window.v48Pet.creature({shape:'ovale',color:'#8ec7e8',eyes:triste?'ronds':'endormis',mustache:'fine',beard:'bouc',hair:'aucun',equipped:[],fun:triste?5:90})}
 const court=(v,u)=>{const x=v/u;return x>=100?String(Math.floor(x)):String(Math.floor(x*10)/10).replace('.',',')};
+/* ce que rapporte la meilleure case, mise comprise */
+function gains(c){if(!mises.size)return '';if(sorte==='card')return c?'Gain potentiel : '+([...mises.keys()].some(k=>k!=='rouge'&&k!=='noir')?PLAFOND[c.rarity]:qte*2)+' exemplaires':'';
+ const t=[...Array(37)].map((_,n)=>(mises.get(String(n))||0)*36+(n?(mises.get(coul(n))||0)*2:0)),m=Math.max(...t);return 'Gain potentiel : '+fmt(m)+' U'+(mises.size>1?' <small>au mieux, si '+t.map((v,n)=>v===m?n:-1).filter(n=>n>=0).slice(0,3).join(' ou ')+(t.filter(v=>v===m).length>3?'… sort':' sort')+'</small>':'')}
 const somme=()=>[...mises.values()].reduce((a,b)=>a+b,0),maCarte=()=>etat?.cards?.find(c=>c.name===choix);
 function peindre(){
  const co=!!user();$('co').hidden=co;$('jeu').hidden=!co;
@@ -47,6 +50,7 @@ function peindre(){
  $('liste').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.n===choix)));
  page.querySelectorAll('[data-on]').forEach(b=>{const v=mises.get(b.dataset.on),o=b.querySelector('i');if(o)o.remove();const nom=b.dataset.on;b.setAttribute('aria-label',v?nom+', mise de '+v:nom);b.disabled=occupe;if(v){const i=document.createElement('i');if(sorte==='card'){i.className='r52-mini';i.style.setProperty('--k',COL[c?.rarity]||'#9aa5ad');i.textContent=(c?.symbol||'')+(v>1?'×'+v:'')}else{const j=JETONS.filter(x=>x[0]<=v).pop()||JETONS[0];i.innerHTML=jeton(j[0],j[1],j[2],v>=1e9?court(v,1e9)+'Md':v>=1e6?court(v,1e6)+'M':v>=1000?court(v,1e3)+'k':v)}b.append(i)}});
  const s=somme(),b=Number(etat?.balance||0);$('solde').textContent=etat?'Tu as '+fmt(Math.floor(b))+' U':'';$('zero').disabled=occupe||!mises.size;$('meme').hidden=!avant||avant.k!==sorte||occupe||!!mises.size;
+ $('gain').innerHTML=gains(c);
  const ok=etat&&mises.size&&(sorte==='ura'?s<=b:!!c);$('go').disabled=occupe||!ok;
  $('go').textContent=occupe?'rien ne va plus':!mises.size?(sorte==='card'&&!c?'choisis une carte':'pose ta mise sur le tapis'):sorte==='ura'?(s>b?'pas assez d’urabucks':'lancer la bille pour '+fmt(s)+' U'):'lancer la bille pour '+qte+' × '+choix;
 }

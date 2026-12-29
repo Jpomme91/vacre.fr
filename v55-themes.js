@@ -10,6 +10,8 @@ function mettre(t,garder){
  if(garder){ecrire('vacre-theme',t);if(t!=='nuit')ecrire('vacre-theme-clair',t)}
  document.querySelectorAll('.v55-themes input').forEach(i=>i.checked=i.value===t);
 }
+/* La Nuit des Morts : il fait nuit pour tous, puis chacun retrouve son thème */
+window.v55Nuit=on=>mettre(on?'nuit':lire('vacre-theme')||(lire('vacre-theme-v21')==='dark'?'nuit':'creme'));
 mettre(lire('vacre-theme')||(lire('vacre-theme-v21')==='dark'?'nuit':'creme'));
 btn?.addEventListener('click',()=>mettre(actuel==='nuit'?lire('vacre-theme-clair')||'creme':'nuit',true));
 /* Une mini-page VACRE aux couleurs du thème */

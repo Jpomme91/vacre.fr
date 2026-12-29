@@ -1,0 +1,4 @@
+-- 6.1 : appliqué par les migrations vacre_610_sortileges et vacre_611_evolution_par_rarete (voir l'historique Supabase).
+-- Sortilèges : vacre_61_actif/jeton/remise/prix_pack/conv/attente/solder/minute/effets, vacre_35_invoke_spell ; codes cadeaux : vacre_61_codes.
+-- Choc thermique : à la fin, la moitié en trop du mouvement est rendue (vacre_61_solder), sinon acheter pendant et vendre après créerait des urabucks.
+-- Évolution d'une rareté : vacre_61_evoluer_rarete. Paquets du jour : les cartes niveau 3 passent en dernier.

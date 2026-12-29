@@ -157,19 +157,19 @@ async function collectionDe(x,v){
  v.append(el('p','s54-doux','Chargement…'));let inv;stock.delete(x.id);try{inv=await inventaire(x.id)}catch(e){v.replaceChildren(el('p','s54-doux',e.message));return}
  let q='',f='toutes';const noms=Object.keys(inv),g=el('div','s54-grille'),h=el('div','s54-filtres'),c=el('input'),n=el('p','s54-doux');
  c.type='search';c.placeholder='Chercher une carte';c.setAttribute('aria-label','Chercher une carte');
- const s=el('select');s.setAttribute('aria-label','Filtrer');for(const [k,t] of [['toutes','toutes ses cartes'],['manque','celles que je n’ai pas'],['double','ses doubles']])s.append(new Option(t,k));
- const peindre=()=>{const l=ordonner(noms.filter(k=>sansAccent(beau(k)).includes(sansAccent(q))&&(f==='toutes'||(f==='manque'?!(v23Inventory?.[k]>0):inv[k]>1))));n.textContent=l.length?l.length+' carte'+(l.length>1?'s':'')+'. Touche une carte pour proposer un échange.':'Aucune carte ici.';g.replaceChildren(...l.map(k=>{const b=bouton('',()=>composer(x,'trade',k));b.append(mini(k,inv[k]));b.setAttribute('aria-label','Demander '+beau(k));return b}))};
+ const s=el('select');s.setAttribute('aria-label','Filtrer');for(const [k,t] of [['toutes','toutes ses cartes'],['manque','celles que je n’ai pas'],['double','ses doubles'],['plus','celles que j’ai et pas lui']])s.append(new Option(t,k));
+ const peindre=()=>{const plus=f==='plus',miens=v23Inventory||{},l=ordonner((plus?Object.keys(miens).filter(k=>miens[k]>0&&!(inv[k]>0)):noms).filter(k=>sansAccent(beau(k)).includes(sansAccent(q))&&(plus||f==='toutes'||(f==='manque'?!(v23Inventory?.[k]>0):inv[k]>1))));n.textContent=l.length?l.length+' carte'+(l.length>1?'s':'')+'. '+(plus?'Touche une carte pour la lui proposer en échange.':'Touche une carte pour proposer un échange.'):plus?'Il a déjà toutes tes cartes.':'Aucune carte ici.';g.replaceChildren(...l.map(k=>{const b=bouton('',()=>plus?composer(x,'trade',null,k):composer(x,'trade',k));b.append(mini(k,plus?miens[k]:inv[k]));b.setAttribute('aria-label',(plus?'Proposer ':'Demander ')+beau(k));return b}))};
  c.oninput=()=>{q=c.value.trim();peindre()};s.onchange=()=>{f=s.value;peindre()};h.append(c,s);v.replaceChildren(h,n,g);peindre();
 }
 
 /* ---------- Composer un échange ou un cadeau ---------- */
-async function composer(x,genre,voulue){
+async function composer(x,genre,voulue,offerte){
  if(!moi()||document.querySelector('.s54-boite'))return;
  const d=el('dialog','s54-boite'),tete=el('header'),titre=el('h3'),scene=el('div','s54-scene'),choix=el('div','s54-choix'),pied=el('footer'),msg=el('p','s54-doux'),ok=bouton('',envoyer,'s54-plein'),fin=()=>{d.close();d.remove()};
  msg.setAttribute('role','status');const croix=bouton('',fin,'s54-croix');croix.setAttribute('aria-label','Fermer');croix.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
  titre.id='s54-titre';d.setAttribute('aria-labelledby','s54-titre');tete.append(titre,croix);pied.append(msg,ok);d.append(tete,scene,choix,pied);document.getElementById('amis').append(d);
  d.addEventListener('cancel',e=>{e.preventDefault();if(!ok.disabled||!ok.dataset.envoi)fin()});d.addEventListener('click',e=>{if(e.target===d)fin()});
- let sorte=genre==='trade'?'trade':'carte',place=voulue||genre!=='trade'?'don':'veut',couleur='jaune',nb=1,q='';const pris={don:null,veut:voulue||null},qte={don:1,veut:1};let mien=v23Inventory||{},sien={};
+ let sorte=genre==='trade'?'trade':'carte',place=voulue||genre!=='trade'?'don':'veut',couleur='jaune',nb=1,q='';const pris={don:offerte||null,veut:voulue||null},qte={don:1,veut:1};let mien=v23Inventory||{},sien={};
  choix.append(el('p','s54-doux','Chargement…'));d.showModal();
  try{const [,s]=await Promise.all([v23RefreshInventory(),genre==='trade'?inventaire(x.id):null]);mien=v23Inventory;if(s)sien=s;if(genre==='gift')await refreshServerBoosters().catch(()=>{})}catch(e){choix.replaceChildren(el('p','s54-doux',e.message));return}
  const inv=p=>p==='don'?mien:sien,boosters=()=>{try{return Math.min(10,Math.floor(Number(boosterStock)||0))}catch(e){return 0}};
