@@ -266,6 +266,10 @@ body.vacre-dark .s54-dit{background:var(--fond-jaune)!important;color:var(--encr
 }
 /* Casino : mise libre et bouton max */
 #casino .v50-max{font-weight:900}
+.v64-ordre{display:grid;gap:4px;padding:16px 0;border-top:1px solid var(--trait)}.v64-ordre small{color:var(--doux);font-size:15px;line-height:1.4}
+.v64-choix{display:flex;gap:4px;padding:4px;margin-top:8px;width:fit-content;max-width:100%;box-sizing:border-box;border-radius:14px;background:var(--fond-creme)}
+@layer v52{#parametres .v64-choix button{min-height:44px !important;margin:0 !important;padding:8px 20px !important;border:0 !important;border-radius:11px !important;background:none !important;box-shadow:none !important;color:var(--texte) !important;font:800 16px Nunito,system-ui,sans-serif !important;text-transform:none !important;cursor:pointer !important;touch-action:manipulation !important}
+#parametres .v64-choix button[aria-pressed=true]{background:var(--fond-jaune) !important;color:var(--encre) !important}}
 .r52-mise{margin:0 0 14px;color:#f6efdc}#casino .r52-mise input{width:150px;box-sizing:border-box;min-height:46px;padding:8px 12px;border:1px solid var(--trait);border-radius:12px;background:var(--fond-creme);color:var(--texte);font:800 17px Nunito,system-ui,sans-serif;margin:0 2px 0 6px}
 
 /* ---------- Machine à sous (5.8) ---------- */
