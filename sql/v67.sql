@@ -1,4 +1,4 @@
--- 6.7 : chaque doublon tiré d'un booster ou d'un pack fait baisser le cours de 0,3 U (au plus 10 % du cours à la fois, 100 U par jour).
+-- 6.7 : chaque doublon tiré d'un booster ou d'un pack fait baisser le cours de 0,1 U (au plus 10 % du cours à la fois, 100 U par jour).
 -- Table vacre_67_baisses(id,montant,cree), colonne vacre_54_hausses_jour.baisse, raison 'doublon' dans vacre_market_history.
 -- vacre_67_doublons est appelée à la fin de vacre_open_boosters, vacre_open_wheel_boosters, vacre_464_buy_daily_pack et vacre_56_ouvrir.
 CREATE OR REPLACE FUNCTION public.vacre_54_monter()
@@ -37,7 +37,7 @@ BEGIN
  SELECT coalesce(sum(d.n-CASE WHEN i.quantity>d.n THEN 0 ELSE 1 END),0) INTO n
  FROM (SELECT c->>'name' nom,count(*)::integer n FROM jsonb_array_elements(p_cartes) c WHERE NOT coalesce((c->>'is_urabucks')::boolean,false) GROUP BY 1) d
  JOIN public.vacre_inventory i ON i.user_id=p_user AND i.card_name=d.nom;
- IF n>0 THEN INSERT INTO public.vacre_67_baisses(montant) VALUES(n*0.3); END IF;
+ IF n>0 THEN INSERT INTO public.vacre_67_baisses(montant) VALUES(n*0.1); END IF;
  RETURN n;
 EXCEPTION WHEN OTHERS THEN RAISE WARNING 'vacre_67_doublons : %',SQLERRM; RETURN 0;
 END $function$
