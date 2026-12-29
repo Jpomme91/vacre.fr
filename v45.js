@@ -6,7 +6,7 @@
  // Libellés de navigation sobres, sans toucher aux badges de notifications.
  const labels={
   accueil:'accueil',boutique:'boutique',collection:'collection',journal:'quête',
-  market:'market','v34-bank':'banque',roue:'roue',vacrerie:'vacrerie',casino:'casino',
+  market:'market','v34-bank':'banque',roue:'roue',vacrerie:'vacrerie',casino:'casino',distributeur:'distributeur à assiettes',
   amis:'social',assemblee:'communauté',profil:'profil',parametres:'paramètres',
   mentions:'mentions légales','vacre-pet':'vacre pet',arbre:'arbre à vacres',
   surprise:'surprise',convertisseur:'convertisseur',suggestions:'suggestions',

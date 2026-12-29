@@ -30,7 +30,7 @@ const barre=document.querySelector('meta[name="theme-color"]'),teinte=()=>{if(ba
 teinte();new MutationObserver(teinte).observe(document.body,{attributes:true,attributeFilter:['class','data-theme']});
 
 /* ---------- Page demandée par une notification, site déjà ouvert ---------- */
-const PAGES=new Set(['accueil','boutique','collection','journal','amis','market','roue','vacrerie','suggestions','assemblee','arbre','vacre-pet','mentions','profil','parametres','v34-bank','casino','moderation']);
+const PAGES=new Set(['accueil','boutique','collection','journal','amis','market','roue','vacrerie','suggestions','assemblee','arbre','vacre-pet','mentions','profil','parametres','v34-bank','casino','distributeur','moderation']);
 const ouvrir=p=>{if(PAGES.has(p)){window.v2Navigate(p);scrollTo(0,0)}};
 
 /* ---------- Hors connexion ---------- */
