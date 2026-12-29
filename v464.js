@@ -96,7 +96,7 @@ function makeMuseum(){
  top.append(porte('g'),name,porte('d'));
  const floor=element('div','v464-floor');floor.setAttribute('aria-hidden','true');floor.innerHTML=window.v51Sol||'';
  scene.append(top);
- let sx=null,sy=0;scene.addEventListener('pointerdown',e=>{sx=e.pointerType==='touch'?e.clientX:null;sy=e.clientY});scene.addEventListener('pointerup',e=>{if(sx===null)return;const dx=e.clientX-sx,dy=e.clientY-sy;sx=null;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.8){const d=dx<0?1:-1;goRoom(voisine(d)[0],d)}});
+ let sx=null,sy=0;scene.addEventListener('pointerdown',e=>{/* Sur téléphone, glisser change d'onglet (v68-glisser.js) ; les salles gardent leurs boutons et leurs flèches. */sx=e.pointerType==='touch'&&!window.v68Actif?.()?e.clientX:null;sy=e.clientY});scene.addEventListener('pointerup',e=>{if(sx===null)return;const dx=e.clientX-sx,dy=e.clientY-sy;sx=null;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.8){const d=dx<0?1:-1;goRoom(voisine(d)[0],d)}});
  grid.parentNode.insertBefore(scene,grid);scene.append(grid,floor);const pg=porte('g'),pd=porte('d');pg.className='v51-porte v51-pg';pd.className='v51-porte v51-pd';floor.removeAttribute('aria-hidden');floor.append(pg,pd);portes();
  section.append(element('small','v464-footnote','Pour examiner une œuvre, touche sa vitrine. Les évolutions conservent un exemplaire et rapportent des Urabucks.'));
  grid.addEventListener('input',()=>refresh());
