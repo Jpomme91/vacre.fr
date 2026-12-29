@@ -23,7 +23,7 @@ function vendeur(triste){if(window.v48Pet)$('v51-vendeur').innerHTML=window.v48P
 vendeur();dire('Bienvenue !');
 for(const id of ['v30-toast','v361-buy-status'])if($(id))new MutationObserver(()=>{const x=$(id).textContent;if(!x)return;const ok=/rejoint|achet[ée]|ajout|merci|crédit/i.test(x)&&!/impossible|insuffisant|erreur|connecte/i.test(x);vendeur(!ok);dire(ok?'Merci, reviens vite !':'Oups, ça n’a pas marché.')}).observe($(id),{childList:true,characterData:true,subtree:true});
 shop.addEventListener('pointerover',e=>{const a=e.target.closest('.v30-card,.v361-pack-grid article,.v463-pack');if(!a||a===shop._v)return;shop._v=a;if(a.classList.contains('v30-bought'))dire('Celle-là est à toi !');else dire(a.classList.contains('v30-mythic')?'Très bon choix, elle est mythique.':a.classList.contains('v30-card')?'Une légendaire, rien que ça.':a.classList.contains('v463-pack')?'Emballé avec amour.':'Tout frais de ce matin !')});
-const nav=window.v2Navigate;window.v2Navigate=function(p,...a){const r=nav.call(this,p,...a);if(p==='boutique'){vendeur();dire(['Bienvenue !','Te revoilà !','Regarde les étagères !'][Math.floor(Math.random()*3)])}return r};
+const nav=window.v2Navigate;window.v2Navigate=function(p,...a){const r=nav.call(this,p,...a);if(p==='boutique'){vendeur();if(!window.v68Arrive)dire(['Bienvenue !','Te revoilà !','Regarde les étagères !'][Math.floor(Math.random()*3)])}return r};
 
 const B='#boutique',bois='repeating-linear-gradient(90deg,#0000 0 118px,#0002 118px 121px),linear-gradient(#c68a4c,#a8703d)';
 const st=document.createElement('style');st.textContent=`@layer interface{

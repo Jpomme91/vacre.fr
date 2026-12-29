@@ -63,7 +63,7 @@ const actus=$('v23-news-card');if(actus)tuiles.after(actus);
 let lu=false;
 function actualiser(){
  let connecte=false;try{connecte=!!currentUser}catch(e){}
- const page=document.body.dataset.v2Page||'accueil';
+ const page=window.v68Vers||document.body.dataset.v2Page||'accueil';
  document.querySelectorAll('[data-v47-page]').forEach(b=>{
   if(b.dataset.v47Page===page)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
  });
