@@ -9,7 +9,7 @@ style.textContent=window.v51MuseeCSS||'';
 document.head.append(style);
 const roomData=[
  ['all','','grand hall'],['common','','communs'],['rare','','rares'],['epic','','épiques'],
- ['legendary','','légendaires'],['mythic','','mythiques'],['special','','trésors']
+ ['legendary','','légendaires'],['mythic','','mythiques'],['special','','spéciales']
 ];
 let room='all',ownedOnly=false,evolOnly=false,ready=false;
 /* Assez d'exemplaires pour monter de niveau (un exemplaire est toujours gardé). */
