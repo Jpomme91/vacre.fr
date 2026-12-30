@@ -11,7 +11,7 @@ function monter(){
  if(fait)return true;
  const tete=q('.v464-entrance'),progres=q('.collection-progress'),outils=q('.v29-collection-tools'),tresors=document.getElementById('vt44-open'),doublons=outils?.querySelector('button:not(#vt44-open)');
  const cur=q('.v464-curator'),salles=q('.v464-rooms'),evo=q('.v61-evo'),tri=q('.v24-sort-label'),cherche=q('.v36-search-label'),miennes=q('.v464-only-owned'),pretes=document.getElementById('v52-evol');scene=q('.v464-scene');
- if(!(tete&&progres&&tresors&&doublons&&cur&&salles&&evo&&tri&&cherche&&miennes&&pretes&&scene))return false;
+ if(!(tete&&progres&&tresors&&doublons&&cur&&salles&&tri&&cherche&&miennes&&pretes&&scene))return false;
  fait=true;C.classList.add('v70');
  /* 1. Où j'en suis */
  tete.querySelector('p')?.remove();tete.querySelectorAll('.v51-col').forEach(x=>x.remove());tete.querySelector('h2').textContent='ma collection';tete.append(progres);
@@ -21,7 +21,8 @@ function monter(){
  const monteB=habiller(el('button'),'<path d="M12 19V5M6 11l6-6 6 6"/>','faire évoluer');monteB.type='button';monteB.id='v70-monter';const n=el('b');monteB.append(n);
  outils.replaceChildren(tresors,doublons,monteB);
  const panneau=el('div','v70-panneau');panneau.id='v70-panneau';panneau.hidden=true;monteB.setAttribute('aria-controls','v70-panneau');monteB.setAttribute('aria-expanded','false');
- panneau.append(el('p',null,'Monte d’un coup toutes les cartes prêtes d’une rareté :'),evo,pretes);outils.after(panneau);
+ /* v61-sortileges pose ses boutons juste après .v464-curator, parfois bien plus tard (à la connexion). */
+ panneau.append(el('p',null,'Monte d’un coup toutes les cartes prêtes d’une rareté :'),cur);if(evo)panneau.append(evo);panneau.append(pretes);outils.after(panneau);
  monteB.onclick=()=>{panneau.hidden=!panneau.hidden;monteB.setAttribute('aria-expanded',String(!panneau.hidden))};
  pretes.addEventListener('click',()=>setTimeout(()=>{etat();if(pretes.getAttribute('aria-pressed')==='true')haut(true)}));
  /* 3. Ranger les cartes, dans la salle */
@@ -33,7 +34,7 @@ function monter(){
  for(const o of liste.options)o.textContent=({rarity:'par rareté',niveau:'par niveau',alpha:'par nom',obtention:'par date d’obtention',recent:'dernières tirées'})[o.value]||o.textContent;
  const filtre=el('button','v70-filtre','prêtes à évoluer ✕');filtre.type='button';filtre.hidden=true;filtre.setAttribute('aria-label','Enlever le filtre : prêtes à évoluer');filtre.onclick=()=>pretes.click();
  ligne.append(cherche,miennes);range.append(tri,filtre);barre.append(ligne,salles,range);scene.prepend(barre);
- const vide=q('.v47-vide');if(vide)barre.after(vide);cur.remove();
+ const vide=q('.v47-vide');if(vide)barre.after(vide);
  for(const b of salles.children)if(b.dataset.room==='all')b.textContent='toutes';
  // Un nouveau rangement se regarde depuis le début.
  liste.addEventListener('change',()=>haut());document.getElementById('v68-sens').addEventListener('click',()=>haut());
