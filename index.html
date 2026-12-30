@@ -159,7 +159,7 @@ id="ouvrir">
 
 <p class="open-description">
 
-<strong>et le vacre viendra à toi.</strong><span class="v47-total">341</span> cartes à collectionner, un booster gratuit toutes les 11 minutes.</p>
+<strong>et le vacre viendra à toi.</strong><span class="v47-total">341</span> cartes à collectionner, <span id="v69-rythme">un booster gratuit toutes les 11 minutes</span>.</p>
 
 <div class="booster-balance">
 
@@ -1479,10 +1479,12 @@ function guestRefresh(){
  else guestBoosterTime=now;
  localStorage.setItem('vacreBoosters',String(boosterStock));localStorage.setItem('vacreBoosterAt',String(guestBoosterTime));
 }
+/* 6.9 — Plus la collection avance, plus les boosters gratuits s'espacent : 11, 13, 15 puis 17 minutes. */
+function v69Rythme(m){const e=document.getElementById('v69-rythme');if(!e)return;const q={13:'communes',15:'rares',17:'épiques'}[m],t=`un booster gratuit toutes les ${m} minutes`+(q?` (${q} complètes)`:'');if(e.textContent!==t)e.textContent=t}
 async function refreshServerBoosters(){
  if(!currentUser)return;
  const {data,error}=await supabaseClient.rpc('vacre_booster_status');if(error)throw error;
- boosterStock=Number(data.stock);updateBoosterStock(false);
+ boosterStock=Number(data.stock);updateBoosterStock(false);v69Rythme(Number(data.minutes)||11);
  const ms=data.next_at?Math.max(0,new Date(data.next_at).getTime()-Date.now()):null;
  document.getElementById('daily-message').textContent=ms===null?'Stock complet':`Prochain booster dans ${Math.ceil(ms/60000)} min`;
 }
