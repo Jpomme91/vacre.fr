@@ -23,3 +23,4 @@ begin
   if r.a<>r.b then execute replace(d,r.a,r.b); end if;
  end loop;
 end $p$;
+-- 7.2.1 : finalement, le passage 3 -> 4 coûte et rapporte comme les autres (migration vacre_721 : retrait des trois « * 2 »).

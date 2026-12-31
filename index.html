@@ -757,8 +757,8 @@ Ajouter
    115 VACRES
 ================================================== */
 
-/* Niveaux des cartes : 4 au plus. Le dernier passage coûte et rapporte le double. */
-window.vacreNiv={max:4,de:n=>Math.max(1,Math.min(4,Number(v37.levels.get(n)||1))),cout:(r,l=1)=>({common:50,rare:35,epic:20,legendary:10,mythic:5}[r]||0)*(l===3?2:1),gain:(r,l=1)=>({common:225,rare:450,epic:750,legendary:1125,mythic:1500}[r]||0)*(l===3?2:1),degats:l=>[0,0,3,8,15][l]||0,revente:l=>[1,1,1.5,2,2.5][l]||1};
+/* Niveaux des cartes : 4 au plus. Chaque passage coûte et rapporte la même chose. */
+window.vacreNiv={max:4,de:n=>Math.max(1,Math.min(4,Number(v37.levels.get(n)||1))),cout:(r,l=1)=>({common:50,rare:35,epic:20,legendary:10,mythic:5}[r]||0),gain:(r,l=1)=>({common:225,rare:450,epic:750,legendary:1125,mythic:1500}[r]||0),degats:l=>[0,0,3,8,15][l]||0,revente:l=>[1,1,1.5,2,2.5][l]||1};
 const cards = [
 {name:"Dragon Vacre — Trésor",rarity:"special",symbol:"🐉"},
 {name:"VFR4000 — Trésor",rarity:"special",symbol:"🚀"},
