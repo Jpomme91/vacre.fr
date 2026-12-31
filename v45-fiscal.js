@@ -137,12 +137,10 @@
   if(!signedIn()){for(const id of ['v45-home-wealth','v45-bank-isv','v45-market-isv']){const e=$(id);if(e)e.hidden=true;}return;}
   const hero=document.getElementById('accueil');
   const bank=document.getElementById('v34-bank');
-  const market=document.querySelector('#market .market-dashboard .market-panel:last-child');
   // L'avis du ministère reste dans l'onglet Banque : plus de bandeau en haut de chaque écran.
   let target=$('v45-bank-isv');
   if(!target&&bank){target=make('section','v45-tax-card');target.id='v45-bank-isv';const tabs=bank.querySelector('.v35-tabs');if(tabs)tabs.before(target);else bank.append(target);}
   fill(target,fiscal,true);
-  fill(card(market,'v45-market-isv'),fiscal,false);
   const isNegative=Number(fiscal?.cash||0)<0;
   for(const id of ['v311-header-coins','v35-balance','urabucks-balance','uracoin-balance','total-wealth']){
    $(id)?.classList.toggle('v45-overdraft',isNegative);
@@ -206,8 +204,7 @@
   startLabel.append(start);endLabel.append(end);
   const btn=make('button');btn.type='button';btn.textContent='analyser';btn.id='v45-analyse';
   range.append(startLabel,endLabel,btn);
-  const marketBox=head.closest('.market-panel');
-  if(marketBox)head.after(range);
+  head.after(range);
   const info=make('p');info.id='v45-market-status';range.after(info);
   btn.addEventListener('click',()=>loadPeriod());
   periods.addEventListener('click',evt=>{

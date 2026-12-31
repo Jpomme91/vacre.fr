@@ -54,7 +54,7 @@
 <link rel="stylesheet" href="css/base.css?v=471">
 <link rel="stylesheet" href="css/v52.css?v=681">
 <link rel="stylesheet" href="css/v66.css?v=660">
-<link rel="stylesheet" href="css/v70.css?v=720">
+<link rel="stylesheet" href="css/v70.css?v=720"><link rel="stylesheet" href="css/v73.css?v=730">
 <link rel="stylesheet" href="css/v54-virement.css?v=550">
 <link rel="stylesheet" href="css/interface.css?v=610">
 </head>
@@ -485,10 +485,20 @@ Ajouter
 </section>
 
 <section class="market-section" id="market"><div class="market-inner">
-<div class="v2-market-eyebrow">LE MARCHÉ FICTIF DE VACRE <span id="market-sync-status">● CONNEXION AU MARCHÉ…</span></div><h2 class="market-title">vacre <em>market.</em></h2><p class="market-subtitle">Suis le cours du Vacre, explore son évolution et gère ton portefeuille d’urabucks.</p><p class="v39-tax-notice">🏛️ FRAIS DE DRAMA : sur les ventes, la banque récupère 1 %, 2 %, 3 % ou 4 % selon le montant. « Votre bénéfice nous offense personnellement. »</p><span class="market-warning">ÉCONOMIE VIRTUELLE · AUCUN ARGENT RÉEL</span>
-<div class="market-dashboard"><div class="market-panel"><strong>COURS DU VACRE</strong><div class="market-price"><span id="market-price">0,00</span> U</div><div id="market-change" class="market-change">0,00 %</div><p id="v26-market-mood" class="v26-market-mood" aria-live="polite">Le marché prépare ses prochaines absurdités…</p><div class="market-stats"><div class="market-stat"><small>OUVERTURE</small><strong id="market-open">—</strong></div><div class="market-stat"><small>PLUS HAUT</small><strong id="market-high">—</strong></div><div class="market-stat"><small>PLUS BAS</small><strong id="market-low">—</strong></div></div><div class="v2-chart-head"><div><strong>Évolution du Vacre</strong><small>Historique mondial enregistré · actualisation automatique</small></div><div class="v245-periods" role="group" aria-label="Période du graphique"><button type="button" data-period="20m">20 MIN</button><button type="button" data-period="1h">1 H</button><button type="button" data-period="6h">6 H</button><button type="button" data-period="24h" class="active">24 H</button><button type="button" data-period="7d">7 J</button><button type="button" data-period="30d">30 J</button></div></div><div class="chart-container v2-chart-container" id="v2-chart-touch" tabindex="0" aria-label="Graphique du prix du Vacre sur trente jours. Déplace ton doigt ou ta souris pour consulter une cotation."><svg id="market-chart" viewBox="0 0 800 330" preserveAspectRatio="none"></svg><div class="v2-chart-tooltip" id="v2-chart-tooltip" hidden><span id="v2-chart-date"></span><strong id="v2-chart-value"></strong></div></div><div class="v2-chart-caption"><span>← IL Y A MONDIAL</span><span>DERNIÈRE COTATION →</span></div></div>
-<div class="market-panel"><strong>PORTEFEUILLE</strong><div class="wallet-balance"><span id="urabucks-balance">0</span> <small>urabucks</small></div><div class="portfolio-line">Vacres possédés : <span id="owned-vacre">0</span></div><div class="portfolio-line">Valeur : <span id="portfolio-value">0</span> U</div><div class="portfolio-line">Patrimoine total : <span id="total-wealth">0</span> U</div><div class="trade-box"><input id="trade-amount" type="number" min="1" step="1" value="1" placeholder="Nombre de Vacres"><p class="trade-limit-hint" style="font-size:12px;opacity:.8;margin:7px 0 10px;line-height:1.5"><strong>Achats et ventes illimités par jour.</strong> Quantités selon ton portefeuille · <strong>Prix moyen progressif</strong> et frais de transaction de 0,7 %.</p><div class="v33-max-actions"><button type="button" onclick="v33Max('buy')">ACHETER MAX</button><button type="button" onclick="v33Max('sell')">VENDRE MAX</button></div><div class="trade-buttons"><button class="trade-button buy-market" onclick="buyVacre()">ACHETER</button><button class="trade-button sell-market" onclick="sellVacre()">VENDRE</button></div><div class="trade-message" id="trade-message"></div></div></div></div>
-<div class="news-board"><div class="news-header"><span>VACRE NEWS NETWORK</span><span id="news-date"></span></div><div class="news-content"><div class="news-main" id="news-title"></div><div class="news-description" id="news-description"></div><div class="news-impact" id="news-impact"></div></div></div>
+<span id="market-price" hidden></span><span id="market-change" hidden></span><span id="trade-message" hidden></span>
+<div class="v73-haut">
+<div class="v73-tableau">
+<h2>cours du Vacre</h2>
+<div class="v73-prix" id="v73-prix"></div>
+<p class="v73-var"><b id="v73-var"></b> <span id="v73-quand"></span></p>
+<div class="v73-graphe" id="v73-graphe" role="slider" tabindex="0" aria-label="Courbe du cours du Vacre. Glisse ton doigt, ou utilise les flèches, pour lire le cours à un moment précis."></div>
+<div class="v2-chart-head"><div class="v245-periods" role="group" aria-label="Période de la courbe"><button type="button" data-period="20m">20 min</button><button type="button" data-period="1h">1 h</button><button type="button" data-period="6h">6 h</button><button type="button" data-period="24h" class="active">24 h</button><button type="button" data-period="7d">7 j</button><button type="button" data-period="30d">30 j</button><button type="button" data-period="all">tout</button><button type="button" data-period="custom" aria-label="choisir des dates" title="choisir des dates"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10.5h16M8.5 3v4M15.5 3v4"/></svg></button></div></div>
+<p class="v73-flash" id="v73-flash"></p>
+</div>
+<form class="v73-ordre" id="v73-ordre" autocomplete="off"></form>
+</div>
+<dl class="v73-avoir" id="v73-avoir"></dl>
+<div class="v73-bas"><section id="v73-causes" aria-label="Ce qui a fait bouger le cours"></section><section id="v73-ordres" aria-label="Tes ordres"></section></div>
 </div></section>
 <!-- ROUE DU VACRE -->
 <section class="wheel-section" id="roue"><div class="wheel-inner">
@@ -2450,7 +2460,7 @@ async function refreshWorldMarket(){
   if(state.error)throw state.error;
   const [summary,recent,mood]=await Promise.all([
    supabaseClient.rpc('vacre_market_history_30d').range(0,1999),
-   supabaseClient.from('vacre_market_history').select('recorded_at,price,id').gte('recorded_at',new Date(Date.now()-24*3600000).toISOString()).order('recorded_at',{ascending:false}).limit(1000),
+   supabaseClient.from('vacre_market_history').select('recorded_at,price,id,reason').gte('recorded_at',new Date(Date.now()-24*3600000).toISOString()).order('recorded_at',{ascending:false}).limit(1000),
    supabaseClient.rpc('vacre_market_mood')
   ]);
   if(summary.error)throw summary.error;if(recent.error)throw recent.error;
@@ -2462,7 +2472,7 @@ async function refreshWorldMarket(){
   const latestTime=new Date(state.data.updated_at);
   if(!unique.length||unique[unique.length-1].date.getTime()<latestTime.getTime()-1000)unique.push({date:latestTime,value:price});
   else unique[unique.length-1].value=price;
-  worldMarketHistory=unique;liveMarketPrice=price;v245MarketLoaded=true;
+  worldMarketHistory=unique;liveMarketPrice=price;v245MarketLoaded=true;window.v73Mouvements=(recent.data||[]).slice().reverse();
   const day=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit'});
   const todayKey=day.format(new Date());const today=unique.filter(x=>day.format(x.date)===todayKey);
   const values=today.length?today.map(x=>x.value):[price];
@@ -2497,58 +2507,13 @@ const crisisNews=[
 ];
 function createMarketDay(){const today=marketDayKey(),saved=JSON.parse(localStorage.getItem("vacreMarketDay")||"null");if(saved&&saved.date===today)return saved;let open=parseFloat(localStorage.getItem("vacreLastClose"));if(isNaN(open))open=42.67;const rnd=seededRandom(hashString(today)),crisis=rnd()<.08,list=crisis?crisisNews:normalNews,n=list[Math.floor(rnd()*list.length)],pct=n[2]+(rnd()-.5)*5,close=Math.max(2,open*(1+pct/100)),history=[];for(let i=0;i<30;i++){const p=i/29,target=open+(close-open)*p,vol=open*(crisis?.05:.015);let val=target+(rnd()-.5)*vol;if(i===0)val=open;if(i===29)val=close;history.push(Math.max(1,val))}const day={date:today,open,close,high:Math.max(...history),low:Math.min(...history),percentChange:(close-open)/open*100,crisis,news:{title:n[0],description:n[1]},history};localStorage.setItem("vacreMarketDay",JSON.stringify(day));localStorage.setItem("vacreLastClose",close);return day}
 let market=createMarketDay(),liveMarketPrice=market.close;
-function v2MarketSeries(){return v245Series();}
-function drawMarketChart(){
- const svg=document.getElementById('market-chart');if(!svg)return;
- const all=v2MarketSeries();const data=all.length>650?all.filter((_,i)=>i%Math.ceil(all.length/650)===0||i===all.length-1):all;
- if(!data.length){svg.innerHTML='<text x="400" y="160" text-anchor="middle" fill="#777" font-size="20">Historique en attente de cotations</text>';return;}
- const left=73,right=773,top=24,bottom=280;
- const vals=data.map(x=>x.value);const rawMin=Math.min(...vals),rawMax=Math.max(...vals);
- const pad=Math.max(.005,(rawMax-rawMin)*.12);const min=Math.max(0,rawMin-pad),max=rawMax+pad;
- const minT=data[0].date.getTime(),maxT=data[data.length-1].date.getTime();
- const x=d=>left+(d.date.getTime()-minT)/Math.max(1,maxT-minT)*(right-left);
- const y=v=>bottom-(v-min)/Math.max(.000001,max-min)*(bottom-top);
- const points=data.map(d=>`${x(d).toFixed(2)},${y(d.value).toFixed(2)}`).join(' ');
- const rising=data[data.length-1].value>=data[0].value;const color=rising?'#43a975':'#dc6b69';
- let grid='';for(let i=0;i<5;i++){const yy=top+(bottom-top)*i/4;const val=max-(max-min)*i/4;grid+=`<line x1="${left}" y1="${yy}" x2="${right}" y2="${yy}" stroke="#999" opacity=".3" stroke-dasharray="4 6"/><text x="${left-9}" y="${yy+4}" text-anchor="end" font-size="13" fill="#888">${val.toFixed(2)}</text>`;}
- let dates='';[0,.25,.5,.75,1].forEach(f=>{const idx=Math.round(f*(data.length-1)),d=data[idx];dates+=`<text x="${x(d)}" y="${bottom+28}" text-anchor="middle" font-size="12" fill="#888">${d.date.toLocaleDateString('fr-FR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}</text>`;});
- svg.innerHTML=`<defs><linearGradient id="v245-gradient" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${color}" stop-opacity=".2"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient></defs>${grid}<polygon points="${left},${bottom} ${points} ${x(data[data.length-1])},${bottom}" fill="url(#v245-gradient)"/><polyline points="${points}" fill="none" stroke="${color}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>${dates}<line id="v2-chart-crosshair" x1="${right}" x2="${right}" y1="${top}" y2="${bottom}" stroke="#888" stroke-dasharray="5 5" opacity="0"/><circle id="v2-chart-point" cx="${right}" cy="${y(liveMarketPrice)}" r="5" fill="${color}" stroke="white" stroke-width="2" opacity="0"/>`;
- const area=document.getElementById('v2-chart-touch'),tip=document.getElementById('v2-chart-tooltip');if(!area||!tip)return;
- function show(i){i=Math.max(0,Math.min(data.length-1,i));const d=data[i],px=x(d);svg.querySelector('#v2-chart-crosshair').setAttribute('x1',px);svg.querySelector('#v2-chart-crosshair').setAttribute('x2',px);svg.querySelector('#v2-chart-crosshair').setAttribute('opacity','1');svg.querySelector('#v2-chart-point').setAttribute('cx',px);svg.querySelector('#v2-chart-point').setAttribute('cy',y(d.value));svg.querySelector('#v2-chart-point').setAttribute('opacity','1');document.getElementById('v2-chart-date').textContent=d.date.toLocaleString('fr-FR');document.getElementById('v2-chart-value').textContent=d.value.toFixed(2).replace('.',',')+' urabucks';tip.hidden=false;tip.style.left=Math.min(78,Math.max(24,px/800*100))+'%';}
- area.onpointermove=e=>{const rect=area.getBoundingClientRect(),pos=left+(e.clientX-rect.left)/rect.width*(right-left);let low=0,high=data.length-1;while(low<high){const mid=(low+high)>>1;if(x(data[mid])<pos)low=mid+1;else high=mid;}show(low);};
- area.onpointerleave=()=>{tip.hidden=true;svg.querySelector('#v2-chart-crosshair').setAttribute('opacity','0');svg.querySelector('#v2-chart-point').setAttribute('opacity','0');};
- area.onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();const i=Number(area.dataset.pointIndex??data.length-1)+(e.key==='ArrowRight'?1:-1);area.dataset.pointIndex=String(Math.max(0,Math.min(data.length-1,i)));show(Number(area.dataset.pointIndex));}};
-}
+/* L'écran du Market est dessiné par v73-market.js ; ici, juste le cours et sa variation (lus aussi par l'accueil). */
 function renderMarket(){
- if(!document.getElementById('market-price'))return;
+ const prix=document.getElementById('market-price');if(!prix)return;
  const series=v245Series();const base=series.length?series[0].value:liveMarketPrice;
  const change=(liveMarketPrice-base)/Math.max(.000001,base)*100;
- const write=(id,t)=>{const n=document.getElementById(id);if(n)n.textContent=t;};
- write('market-price',liveMarketPrice.toFixed(2).replace('.',','));
- const ce=document.getElementById('market-change');ce.textContent=(change>=0?'+':'')+change.toFixed(2).replace('.',',')+' % · '+v245Period.toUpperCase();ce.className='market-change '+(change>=0?'up':'down');
- write('market-open',market.open.toFixed(2).replace('.',',')+' U');write('market-high',market.high.toFixed(2).replace('.',',')+' U');write('market-low',market.low.toFixed(2).replace('.',',')+' U');
- write('urabucks-balance',Math.floor(uracoin).toLocaleString('fr-FR'));write('owned-vacre',ownedVacre.toFixed(2).replace('.',','));
- const pv=ownedVacre*liveMarketPrice;write('portfolio-value',Math.floor(pv).toLocaleString('fr-FR',{maximumFractionDigits:2}));write('total-wealth',Math.floor(uracoin+pv).toLocaleString('fr-FR',{maximumFractionDigits:2}));
- write('news-date',new Date().toLocaleString('fr-FR',{maximumFractionDigits:2}));
- const abs=Math.abs(change);const status=abs<.05?'STABLE':change>0?'HAUSSIER':'BAISSIER';
- write('news-title',status==='STABLE'?'Le cours du Vacre reste stable':status==='HAUSSIER'?'Le Vacre progresse sur '+v245Period:'Le Vacre recule sur '+v245Period);
- write('news-description',`Variation constatée sur les cotations mondiales des ${v245Period} : ${change>=0?'+':''}${change.toFixed(2).replace('.',',')} %. ${abs>=5?'Mouvement important observé.':abs>=1?'Mouvement notable observé.':'Variation modérée.'} Ces indications décrivent le marché fictif et ne prédisent pas son évolution.`);
- const exceptional=v26Mood.event_kind==='crash'&&change<0?'crash':v26Mood.event_kind==='surge'&&change>0?'surge':null;
- const moodLines={
-  crash:['ALERTE : le VACRE vient de trébucher dans les escaliers de la Bourse.','Le ministère du Vacre conseille de ne pas regarder le graphique.'],
-  surge:['Le VACRE décolle. La NASA réclame des explications.','La courbe monte si vite que les ascenseurs portent plainte.'],
-  bull:['Le VACRE grimpe. Les économistes vérifient si la gravité existe.','Les détenteurs de VACRE envisagent de racheter la Lune.'],
-  bear:['Le VACRE descend. Même les escaliers trouvent ça excessif.','La courbe plonge : un économiste a demandé une bouée.'],
-  stable:['Le marché hésite. Même les voyants n’osent plus prédire quoi que ce soit.','Le VACRE réfléchit très fort, mais personne ne sait à quoi.']
- };
- const actualKey=exceptional|| (status==='HAUSSIER'?'bull':status==='BAISSIER'?'bear':'stable');
- const messages=moodLines[actualKey];
- const msg=messages[Math.floor(Date.now()/60000)%messages.length];
- write('v26-market-mood',msg);
- write('news-title',actualKey==='crash'?'KRACH EXCEPTIONNEL DU VACRE':actualKey==='surge'?'ENVOLÉE EXCEPTIONNELLE DU VACRE':status==='STABLE'?'Le marché fait une pause':status==='HAUSSIER'?'Le Vacre est en hausse':'Le Vacre est en baisse');
- write('news-description',msg+' Variation constatée sur '+v245Period+' : '+(change>=0?'+':'')+change.toFixed(2).replace('.',',')+' %.');
- write('news-impact',exceptional?('ÉVÉNEMENT EXCEPTIONNEL · '+(exceptional==='crash'?'KRACH ▼':'ENVOLÉE ▲')):`MARCHÉ ${status} ${status==='HAUSSIER'?'▲':status==='BAISSIER'?'▼':'▬'}`);
- drawMarketChart();
+ prix.textContent=liveMarketPrice.toFixed(2).replace('.',',');
+ document.getElementById('market-change').textContent=(change>=0?'+':'')+change.toFixed(2).replace('.',',')+' % · '+v245Period.toUpperCase();
 }
 document.addEventListener('DOMContentLoaded',()=>{
  document.querySelectorAll('.v245-periods button').forEach(btn=>btn.addEventListener('click',()=>{
@@ -2556,51 +2521,6 @@ document.addEventListener('DOMContentLoaded',()=>{
  }));
 });
 function saveMarketWallet(){return Promise.reject(new Error("Écriture directe interdite : utilise les fonctions serveur."));}
-function showTradeMessage(t){document.getElementById("trade-message").textContent=t}
-let tradeBusy=false;
-async function v33DailyRemaining(side){return Infinity}
-async function v33Max(side){
- if(!walletReady||!currentUser)return showTradeMessage('Portefeuille non synchronisé.');
- const price=Math.max(.01,Number(liveMarketPrice));const budget=Math.max(0,Number(uracoin));
- const k=window.v61?.k||.00025,frais=1+(window.v61?.frais??.007);
- const affordable=side==='buy'?Math.floor(Math.log1p(budget*k/(price*frais))/k):Math.floor(ownedVacre);
- const technical=side==='buy'?Math.max(0,Math.floor(Math.log(999999999999/price)/k)):2147483647;
- let quantity=Math.max(0,Math.min(2147483647,technical,affordable));
- if(side==='buy'){while(quantity>0&&price*Math.expm1(k*quantity)/k*frais>budget)quantity--}
- document.getElementById('trade-amount').value=quantity||'';
- showTradeMessage(quantity?quantity.toLocaleString('fr-FR',{maximumFractionDigits:2})+' Vacre(s) sélectionné(s). Vérifie la simulation avant de confirmer.':'Solde ou Vacres insuffisants.');
-}
-function v33Preview(side,quantity){
- return new Promise(resolve=>{
-  const modal=document.getElementById('v33-trade-modal');
-  const price=liveMarketPrice,k=window.v61?.k||.00025,frais=window.v61?.frais??.007,total=side==='buy'?price*Math.expm1(k*quantity)/k*(1+frais):-price*Math.expm1(-k*quantity)/k*(1-frais),impact=Math.abs(Math.expm1((side==='buy'?1:-1)*k*quantity))*100;
-  const fmt=n=>Number(n).toLocaleString('fr-FR',{maximumFractionDigits:2,minimumFractionDigits:2});
-  const next=Math.max(.01,price*(side==='buy'?1+impact/100:1-impact/100));
-  document.getElementById('v33-preview-body').textContent=`${side==='buy'?'ACHAT':'VENTE'} DE ${quantity} VACRE(S) · Cours indicatif : ${fmt(price)} U · Total estimé : ${fmt(total)} U · Impact : ${side==='buy'?'+':'−'}${fmt(impact)} % · Nouveau cours estimé : ${fmt(next)} U · Solde urabucks estimé : ${fmt(uracoin+(side==='buy'?-total:total))} U · Vacres après opération : ${fmt(ownedVacre+(side==='buy'?quantity:-quantity))}.`;
-  document.getElementById('v33-preview-note').textContent='Simulation indicative : le serveur recalculera le prix et les limites à la confirmation.';
-  modal.hidden=false;
-  const close=ok=>{modal.hidden=true;document.getElementById('v33-confirm').onclick=null;document.getElementById('v33-cancel').onclick=null;resolve(ok)};
-  document.getElementById('v33-confirm').onclick=()=>close(true);
-  document.getElementById('v33-cancel').onclick=()=>close(false);
- });
-}
-async function tradeWorld(side){
- if(tradeBusy||!walletReady||!currentUser)return showTradeMessage("Connecte-toi et attends la synchronisation du portefeuille.");
- const a=Number(document.getElementById("trade-amount").value);
- if(!Number.isSafeInteger(a)||a<1||a>2147483647)return showTradeMessage("Saisis une quantité entière positive valide.");
- if(!(await v33Preview(side,a)))return showTradeMessage("Transaction annulée.");
- tradeBusy=true;setWalletControls(false);showTradeMessage("Transaction en cours…");
- try{
-  const {data,error}=await supabaseClient.rpc("vacre_market_trade",{p_side:side,p_quantity:a});
-  if(error)throw error;
-  // Le serveur effectue atomiquement le transfert et l'impact sur le cours.
-  await Promise.all([refreshWorldMarket(),loadMarketWallet()]);
-  showTradeMessage(`${side==='buy'?'Achat':'Vente'} confirmé(e) : ${a} Vacre(s) au prix moyen de ${Number(data.executed_price).toFixed(2).replace('.',',')} U · Total ${Number(data.total).toFixed(2).replace('.',',')} U frais compris.${Number(data.fiscal_withheld||0)>0?' Retenue pour dette fiscale : −'+Number(data.fiscal_withheld).toFixed(2).replace('.',',')+' U.':''} Nouveau cours : ${Number(data.new_price).toFixed(2).replace('.',',')} U.`);
- }catch(error){showTradeMessage("Transaction refusée : "+error.message);await loadMarketWallet();}
- finally{tradeBusy=false;setWalletControls(walletReady);}
-}
-function buyVacre(){return tradeWorld("buy")}
-function sellVacre(){return tradeWorld("sell")}
 function fluctuateMarket(){refreshWorldMarket()}
 const wheelRewards=[
  {short:["100","U"],label:"100 urabucks",type:"uracoin",amount:100},
@@ -3057,7 +2977,7 @@ const v28OldNavigate=window.v2Navigate;window.v28Refresh=v28Refresh;
 </script>
 
 
-<div id="v33-trade-modal" hidden role="dialog" aria-modal="true" aria-label="Aperçu de la transaction"><div class="v33-trade-card"><h3>CONFIRMER LA TRANSACTION</h3><p id="v33-preview-body"></p><p id="v33-preview-note" class="v33-note"></p><div class="v33-trade-actions"><button id="v33-cancel" type="button">ANNULER</button><button id="v33-confirm" type="button">CONFIRMER</button></div></div></div>
+
 
 
 
@@ -3634,7 +3554,7 @@ function v38ProfileUpdate(){
 <div class="v39-hud player"><span>VACREUR</span><div class="v39-pvbar"><i id="v39-player-bar"></i></div><small id="v39-player-hp">PV 100/100</small></div></div>
 <div class="v39-commands"><div id="v39-message" class="v39-message" role="status">L'huissier demande des justificatifs…</div><div class="v39-commands-bar"><select id="v39-card" class="v39-select" aria-label="Choisir un Vacre à sacrifier"></select><button id="v39-attack" type="button" onclick="v39Attack()">ATTAQUER !</button><button id="v39-abandon" class="v39-surrender" type="button" onclick="v39Abandon()">PAYER L'IMPÔT</button></div><div class="v39-footer" id="v39-detail">1 carte sacrifiée par attaque · 10 % critique · 5 cartes d'huissier récupérables maximum</div></div>
 </div></div>
-<script src="v39.js?v=510"></script><script src="v41.js?v=720"></script><script src="v42-market.js"></script><script src="v42-evolution.js?v=720"></script><script src="v51-arbre.js?v=510"></script><script src="v43.js?v=510"></script><script src="v44-treasures.js?v=630"></script><script src="v45.js?v=590"></script><script src="v45-fiscal.js?v=600"></script><script src="v461-gifts.js"></script><script src="v462.js"></script><script src="v463.js?v=720"></script><script src="v51-musee.js?v=510"></script><script src="v464.js?v=720"></script><script src="v47-interface.js?v=681"></script><script src="v48-chaudron.js?v=600"></script><script src="v49-boosters.js?v=550"></script><script src="v50-casino.js?v=640"></script><script src="v51-roue.js?v=600"></script><script src="v51-boutique.js?v=681"></script><script src="v52-banque.js?v=520"></script><script src="v52-quetes.js?v=600"></script><script src="v52-profil.js?v=542"></script><script src="v52-roulette.js?v=640"></script><script src="v52-reactions.js?v=520"></script><script src="v54-virement.js?v=540"></script><script src="v54-social.js?v=610"></script><script src="v56-parrainage.js?v=560"></script><script src="v57-communaute.js?v=570"></script><script src="v58-machine.js?v=650"></script><script src="v59-assiettes.js?v=591"></script><script src="v60-vacrerie.js?v=630"></script><script src="v61-sortileges.js?v=720"></script><script src="v54-moderation.js?v=620"></script><script src="v53-appli.js?v=620"></script><script src="v70-collection.js?v=701"></script><script src="v68-glisser.js?v=681"></script>
+<script src="v39.js?v=510"></script><script src="v41.js?v=720"></script><script src="v42-evolution.js?v=720"></script><script src="v51-arbre.js?v=510"></script><script src="v43.js?v=510"></script><script src="v44-treasures.js?v=630"></script><script src="v45.js?v=590"></script><script src="v45-fiscal.js?v=730"></script><script src="v461-gifts.js"></script><script src="v462.js"></script><script src="v463.js?v=720"></script><script src="v51-musee.js?v=510"></script><script src="v464.js?v=720"></script><script src="v47-interface.js?v=681"></script><script src="v48-chaudron.js?v=600"></script><script src="v49-boosters.js?v=550"></script><script src="v50-casino.js?v=640"></script><script src="v51-roue.js?v=600"></script><script src="v51-boutique.js?v=681"></script><script src="v52-banque.js?v=520"></script><script src="v52-quetes.js?v=600"></script><script src="v52-profil.js?v=542"></script><script src="v52-roulette.js?v=640"></script><script src="v52-reactions.js?v=520"></script><script src="v54-virement.js?v=540"></script><script src="v54-social.js?v=610"></script><script src="v56-parrainage.js?v=560"></script><script src="v57-communaute.js?v=570"></script><script src="v58-machine.js?v=650"></script><script src="v59-assiettes.js?v=591"></script><script src="v60-vacrerie.js?v=630"></script><script src="v61-sortileges.js?v=720"></script><script src="v54-moderation.js?v=620"></script><script src="v53-appli.js?v=620"></script><script src="v70-collection.js?v=701"></script><script src="v73-market.js?v=730"></script><script src="v68-glisser.js?v=681"></script>
 </body>
 </html>
 
