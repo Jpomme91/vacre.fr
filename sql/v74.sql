@@ -6,3 +6,5 @@ BEGIN
  FROM public.vacre_card_catalog t LEFT JOIN public.vacre_inventory i ON i.user_id=p_user AND i.card_name=t.name WHERE t.rarity IN('common','rare','epic');
  RETURN CASE WHEN c AND r AND e THEN 17 WHEN c AND r THEN 15 WHEN c THEN 13 ELSE 11 END;
 END $function$;
+
+-- 7.4.1 : urabucks trouvés dans les boosters divisés par deux (vacre_open_boosters) : 100 / 250 / 500 / 1500 / 5000.
