@@ -62,7 +62,7 @@ async function tirage(s){
 }
 /* ---------- 3. La règle, puis le jeu ---------- */
 function reprendre(s,neuf){
- const jeu=s.jeu||'combat',lance=jeu==='combat'?s.turns>0:s.partie&&Object.keys(s.partie).length>0,n=Number(s.tax)<100?15:Number(s.tax)<500?20:25;
+ const jeu=s.jeu||'combat',lance=jeu==='combat'?s.turns>0:s.partie&&Object.keys(s.partie).length>0,n=30;
  if(jeu==='combat'&&lance){combat(s);return}
  const c=cadre(jeu==='combat'?'le combat':jeu==='shifumi'?'shifumi':'la course');
  if(jeu==='combat')c.append(decor(pixel('v1',5),pixel('h1',5),bulle('Tu vas payer.')),el('p','v75-regle','Fais tomber l’huissier à zéro avant lui. Chaque carte jouée est perdue, mais si tu gagnes, tu récupères les siennes.'));
@@ -155,7 +155,7 @@ function combat(s){
  const go=el('button','fort','choisis une carte');go.type='button';const bas=el('div','v75-boutons');const stop=el('button',null,'payer l’impôt');stop.type='button';stop.onclick=()=>{if(!pris)payer()};bas.append(go,stop);const butin=el('p','v75-note');
  const maj=()=>{vieE(ehp,emax);vieM(hp,100)};maj();const gagner=L=>{butin.textContent=L.length?'Si tu gagnes, tu récupères : '+L.map(x=>x.name).join(', ')+'.':''};gagner(s.enemy_cards||[]);
  c.append(A,dit,main,bas,butin);
- async function lire(){const d=await rpc('vacre_41_get_deck');await v23RefreshInventory();deck=(d.cards||[]).map(x=>({c:carteDe(x.name),n:Math.min(Number(x.amount),Number(v23Inventory[x.name]||0))})).filter(x=>x.c&&x.n>0);if(!deck.some(x=>x.c.name===choix))choix=deck[0]?.c.name||null;mainPeinte()}
+ async function lire(){const [d]=await Promise.all([rpc('vacre_41_get_deck'),v23RefreshInventory(),v37FetchLevels()]);deck=(d.cards||[]).map(x=>({c:carteDe(x.name),n:Math.min(Number(x.amount),Number(v23Inventory[x.name]||0))})).filter(x=>x.c&&x.n>0);if(!deck.some(x=>x.c.name===choix))choix=deck[0]?.c.name||null;mainPeinte()}
  function mainPeinte(){
   if(!deck){go.disabled=true;go.textContent='un instant…';return}
   main.replaceChildren(...deck.map(x=>{const b=window.v75Carte(x.c,{n:x.n});b.setAttribute('aria-pressed',String(choix===x.c.name));b.disabled=pris;b.onclick=()=>{choix=x.c.name;mainPeinte()};return b}));

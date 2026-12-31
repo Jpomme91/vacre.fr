@@ -20,7 +20,7 @@ function garder(){ // enregistre tout le deck d'un coup ; en cas de refus on rec
  file=file.then(async()=>{const {error}=await supabaseClient.rpc('vacre_75_deck',{p_deck:p});if(error)throw error;dire('Deck enregistré.')}).catch(async e=>{dire('Pas enregistré : '+e.message);await lire();peindre()});
 }
 const dire=t=>{if(V)V.dit.textContent=t};
-async function lire(){const {data,error}=await supabaseClient.rpc('vacre_41_get_deck');if(error)throw error;deck=[null,null,null,null,null];for(const c of data.cards||[])if(info(c.name)&&c.slot>=1&&c.slot<=5)deck[c.slot-1]={name:c.name,amount:c.amount};publique=!!data.public}
+async function lire(){const [{data,error}]=await Promise.all([supabaseClient.rpc('vacre_41_get_deck'),v37FetchLevels()]);if(error)throw error;deck=[null,null,null,null,null];for(const c of data.cards||[])if(info(c.name)&&c.slot>=1&&c.slot<=5)deck[c.slot-1]={name:c.name,amount:c.amount};publique=!!data.public}
 function mettre(n,i){deck[i]={name:n,amount:combien(n)};choisie=null;ouverte=null;garder();peindre();V.cases.children[i]?.animate?.([{transform:'scale(.8)'},{transform:'scale(1.06)'},{transform:'none'}],{duration:260,easing:'ease-out'})}
 function toucher(n){const i=deck.findIndex(d=>d?.name===n);if(i>=0){ouverte=ouverte===i?null:i;choisie=null;peindre();return}const v=deck.indexOf(null);if(v>=0){mettre(n,v);return}choisie=choisie===n?null:n;ouverte=null;peindre()}
 function meilleures(){ // les plus fortes, d'abord celles qu'on a en double pour ne pas perdre la dernière

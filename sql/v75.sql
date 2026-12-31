@@ -51,7 +51,7 @@ begin
  if not found then raise exception 'Aucune course en cours'; end if;
  d:=coalesce((b.partie->>'departs')::int,0)+1;
  if d>2 then perform public.vacre_75_finir(b.id,false); return jsonb_build_object('status','lost','tax',b.base_tax); end if;
- n:=case when b.base_tax<100 then 15 when b.base_tax<500 then 20 else 25 end;
+ n:=30;
  for k in 1..n loop
   x:=random(); g:=case when k<=3 or x<0.5 then 0 when x<0.75 then 1 else 2 end;
   o:=o||jsonb_build_array(jsonb_build_array(round(t)::int,g,round((case g when 1 then 40 else 26 end)*1000/(300+8*t/1000))::int));
