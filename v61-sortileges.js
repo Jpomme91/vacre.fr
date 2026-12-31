@@ -22,9 +22,9 @@ window.v61Effets=charger;setInterval(()=>{if(document.visibilityState==='visible
 supabaseClient.auth.onAuthStateChange(()=>setTimeout(charger,800));setTimeout(charger,1600);
 
 /* ---------- Faire évoluer une rareté ---------- */
-const RAR=['common','rare','epic','legendary','mythic'],NOM=['commun','rare','épique','légendaire','mythique'],LES=['communes','rares','épiques','légendaires','mythiques'],COUL=['#9aa5ad','#4a9ce8','#a56fe6','#efb92f','#e4505c'],COUT=[50,35,20,10,5],GAIN=[225,450,750,1125,1500];
+const RAR=['common','rare','epic','legendary','mythic'],NOM=['commun','rare','épique','légendaire','mythique'],LES=['communes','rares','épiques','légendaires','mythiques'],COUL=['#9aa5ad','#4a9ce8','#a56fe6','#efb92f','#e4505c'];
 let boite=null,choix=-1,occupe=false,sign='',mot='';
-function pretes(i){let cartes=0,ev=0;for(const c of cards){if(c.rarity!==RAR[i])continue;let q=Number(v23Inventory?.[c.name]||0),l=Number(v37.levels.get(c.name)||1),a=0;while(l<3&&q>COUT[i]){q-=COUT[i];l++;a++}if(a){cartes++;ev+=a}}return {cartes,ev}}
+function pretes(i){let cartes=0,ev=0,dep=0,gain=0;for(const c of cards){if(c.rarity!==RAR[i])continue;let q=Number(v23Inventory?.[c.name]||0),l=vacreNiv.de(c.name),a=0,k;while(l<4&&q>(k=vacreNiv.cout(RAR[i],l))){q-=k;dep+=k;gain+=vacreNiv.gain(RAR[i],l);l++;a++}if(a){cartes++;ev+=a}}return {cartes,ev,dep,gain}}
 function installer(){const apres=document.querySelector('#collection .v464-curator');if(!apres)return false;boite=el('div','v61-evo');boite.setAttribute('role','group');boite.setAttribute('aria-label','Faire évoluer une rareté');apres.after(boite);return true}
 function evo(){
  if(document.body.dataset.v2Page!=='collection'||!user()||typeof v37==='undefined'){if(boite)boite.hidden=true;return}if(!boite?.isConnected&&!installer())return;boite.hidden=false;
@@ -32,7 +32,7 @@ function evo(){
  const r=el('div','v61-rangs');r.append(el('strong',null,'Faire évoluer'));p.forEach((x,i)=>{const b=el('button',null,NOM[i]);b.type='button';b.style.setProperty('--c',COUL[i]);b.disabled=occupe||!x.ev;b.append(el('small',null,x.cartes));b.setAttribute('aria-label','Faire évoluer '+NOM[i]+', '+x.cartes+(x.cartes>1?' cartes prêtes':' carte prête'));b.setAttribute('aria-pressed',String(choix===i));b.onclick=()=>{choix=choix===i?-1:i;mot='';evo()};r.append(b)});
  boite.replaceChildren(r);
  if(choix>=0&&p[choix].ev){const x=p[choix],c=el('div','v61-sur'),o=el('button','oui',occupe?'évolution…':'faire évoluer '+(x.cartes>1?'ces '+x.cartes+' '+LES[choix]:'cette '+LES[choix].slice(0,-1))),n=el('button','non','annuler');o.type=n.type='button';o.disabled=n.disabled=occupe;o.onclick=lancer;n.onclick=()=>{choix=-1;evo()};
-  c.append(el('p',null,'Ça consomme '+u(x.ev*COUT[choix])+' exemplaires en double et te rapporte '+u(x.ev*GAIN[choix])+' U. Tu gardes toujours un exemplaire de chaque.'),o,n);boite.append(c)}
+  c.append(el('p',null,'Ça consomme '+u(x.dep)+' exemplaires en double et te rapporte '+u(x.gain)+' U. Tu gardes toujours un exemplaire de chaque.'),o,n);boite.append(c)}
  else if(mot)boite.append(el('p','v61-mot',mot));else if(!p.some(x=>x.ev))boite.append(el('p','v61-mot','Aucune carte n’a assez de doublons pour évoluer.'));
 }
 async function lancer(){if(occupe||choix<0)return;const i=choix;occupe=true;evo();try{const r=await rpc('vacre_61_evoluer_rarete',{p_rarity:RAR[i]}),l=r.cartes.map(c=>(typeof vacreBotDisplayName==='function'?vacreBotDisplayName(c.name):c.name)+' (niveau '+c.level+')');mot=l.length+(l.length>1?' cartes ont évolué : ':' carte a évolué : ')+l.slice(0,5).join(', ')+(l.length>5?' et '+(l.length-5)+' autres':'')+'. +'+u(r.gain)+' U.';choix=-1;

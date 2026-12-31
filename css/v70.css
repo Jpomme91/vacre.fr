@@ -46,3 +46,14 @@
 }
 }
 .v47-vide:not([hidden])~.v464-scene{display:block!important}
+/* 7.2 — Niveau 4 : laque noire et or */
+@layer v52{
+#collection .collection-card.v72-n4>.symbol{border-image:linear-gradient(135deg,#3a3b3f,#0d0e10 30%,#4a4b50 50%,#0b0c0d 72%,#2c2d31) 1!important;color:#ffe9a0!important;background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--k) 62%,#15161a) 0,color-mix(in srgb,var(--k) 26%,#0e0f12) 62%,#0b0c0e 100%)!important;box-shadow:inset 0 0 0 3px #e6bf57,inset 0 0 0 6px #0b0c0e,inset 0 0 0 7px #b98a3599,0 0 0 2px #d6ab45,0 16px 20px -4px #000a,0 0 30px #f3cf6a59!important}
+#collection .collection-card.v72-n4:not(.locked)>.symbol:before{background:repeating-conic-gradient(#f3cf6a3d 0 9deg,#0000 9deg 24deg)!important}
+#collection .collection-card.v72-n4>.symbol:after{inset:-20% -60%!important;background:linear-gradient(112deg,#fff0 44%,#fff3c94d 49%,#fff3c994 50%,#fff3c94d 51%,#fff0 56%)!important;transform:translateX(-60%);animation:v72-reflet 7s cubic-bezier(.4,0,.3,1) infinite!important}
+#collection .collection-card.v72-n4>strong{background:linear-gradient(120deg,#17181b,#34353a 48%,#121315)!important;color:#ffe08a!important;box-shadow:0 3px 7px #0007,inset 0 0 0 1.5px #d6ab45!important}
+#collection .collection-card.v72-n4 .v41-level{color:#ffe08a!important}
+#v37-evolve-modal .v37-evolve-card.v72-n4{border-image:linear-gradient(135deg,#3a3b3f,#0d0e10 30%,#4a4b50 50%,#0b0c0d 72%,#2c2d31) 1!important;background:#141518!important;color:#ffe08a!important;box-shadow:inset 0 0 0 3px #e6bf57,0 0 0 2px #d6ab45!important}
+}
+@keyframes v72-reflet{0%,62%{transform:translateX(-60%)}100%{transform:translateX(60%)}}
+@media(prefers-reduced-motion:reduce){@layer v52{#collection .collection-card.v72-n4>.symbol:after{animation:none!important}}}

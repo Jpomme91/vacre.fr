@@ -13,8 +13,8 @@ const roomData=[
 ];
 let room='all',ownedOnly=false,evolOnly=false,ready=false;
 /* Assez d'exemplaires pour monter de niveau (un exemplaire est toujours gardé). */
-const COUT={common:50,rare:35,epic:20,legendary:10,mythic:5};
-function peutEvoluer(name,rarity,n){let lvl=1;try{lvl=Number(v37.levels.get(name)||1)}catch(e){}return !!COUT[rarity]&&lvl<3&&n>COUT[rarity]}
+
+function peutEvoluer(name,rarity,n){const l=vacreNiv.de(name),c=vacreNiv.cout(rarity,l);return !!c&&l<4&&n>c}
 function element(tag,klass,text){
  const el=document.createElement(tag);
  if(klass)el.className=klass;

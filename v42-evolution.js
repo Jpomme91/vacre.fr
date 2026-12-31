@@ -35,23 +35,22 @@
   const head=document.createElement('div');head.className='v42-info-heading';
   const symbol=document.createElement('div');symbol.className='v42-info-symbol';symbol.textContent=card.symbol||'✦';
   const group=document.createElement('div');const title=document.createElement('h3');title.textContent=typeof vacreBotDisplayName==='function'?vacreBotDisplayName(card.name):card.name;
-  const subtitle=document.createElement('div');subtitle.className='v42-info-subtitle';subtitle.textContent=(typeof rarityText==='function'?rarityText(card.rarity):card.rarity).toUpperCase()+' · NIVEAU '+Math.max(1,Math.min(3,Number(v37.levels.get(card.name)||1)));
+  const subtitle=document.createElement('div');subtitle.className='v42-info-subtitle';subtitle.textContent=(typeof rarityText==='function'?rarityText(card.rarity):card.rarity).toUpperCase()+' · NIVEAU '+vacreNiv.de(card.name);
   group.append(title,subtitle);head.append(symbol,group);box.append(head);
-  const rarity=card.rarity,level=Math.max(1,Math.min(3,Number(v37.levels.get(card.name)||1))),owned=Number(v23Inventory?.[card.name]||0);
-  const costs={common:50,rare:35,epic:20,legendary:10,mythic:5};
-  const rewards={common:225,rare:450,epic:750,legendary:1125,mythic:1500};
+  const rarity=card.rarity,level=vacreNiv.de(card.name),owned=Number(v23Inventory?.[card.name]||0);
+  const max=level>=vacreNiv.max,bonus=vacreNiv.degats(level);
   const damage={common:2,rare:7,epic:12,legendary:17,mythic:23};
   const heading=document.createElement('div');heading.className='v42-info-section';heading.textContent='Statistiques';box.append(heading);
   row('Rareté',(typeof rarityText==='function'?rarityText(rarity):rarity));
-  row('Niveau d’évolution',level+' / 3');
+  row('Niveau d’évolution',level+' / 4');
   row('Exemplaires possédés',owned.toLocaleString('fr-FR'));
   if(damage[rarity]!=null){
    row('Dégâts de base',damage[rarity]);
-   row('Dégâts actuels',damage[rarity]+(level===3?8:level===2?3:0));
-   row('Dégâts en coup critique',(damage[rarity]+(level===3?8:level===2?3:0))*2);
+   row('Dégâts actuels',damage[rarity]+bonus);
+   row('Dégâts en coup critique',(damage[rarity]+bonus)*2);
    const highlight=document.createElement('div');highlight.className='v42-info-highlight';
-   const label=document.createElement('span');label.textContent=level===3?'ÉVOLUTION TERMINÉE':'PROCHAINE ÉVOLUTION';
-   const value=document.createElement('strong');value.textContent=level===3?'NIVEAU MAXIMUM':(costs[rarity]+1)+' requis (dont 1 conservé) · '+owned+' possédés · +'+rewards[rarity]+' U';
+   const label=document.createElement('span');label.textContent=max?'ÉVOLUTION TERMINÉE':'PROCHAINE ÉVOLUTION';
+   const value=document.createElement('strong');value.textContent=max?'NIVEAU MAXIMUM':(vacreNiv.cout(rarity,level)+1)+' requis (dont 1 conservé) · '+owned+' possédés · +'+vacreNiv.gain(rarity,level)+' U';
    highlight.append(label,value);box.append(highlight);
   }
   const sect=document.createElement('div');sect.className='v42-info-section';sect.textContent='Description du Vacre';box.append(sect);
