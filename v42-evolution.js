@@ -53,8 +53,7 @@
    const value=document.createElement('strong');value.textContent=max?'NIVEAU MAXIMUM':(vacreNiv.cout(rarity,level)+1)+' requis (dont 1 conservé) · '+owned+' possédés · +'+vacreNiv.gain(rarity,level)+' U';
    highlight.append(label,value);box.append(highlight);
   }
-  const sect=document.createElement('div');sect.className='v42-info-section';sect.textContent='Description du Vacre';box.append(sect);
-  const description=document.createElement('p');description.className='v42-info-description';description.textContent='La description personnalisée de ce Vacre sera ajoutée dans une prochaine mise à jour.';box.append(description);
+  window.v82Legende?.(card,box);
   const closeBtn=document.createElement('button');closeBtn.className='v42-info-close';closeBtn.textContent='FERMER';closeBtn.onclick=close;box.append(closeBtn);
   modal.hidden=false;closeBtn.focus();
  };

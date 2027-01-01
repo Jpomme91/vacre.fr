@@ -1,0 +1,2 @@
+-- VACRE 6.6 — Légendes des Vacres (déjà en place, migration vacre_82_legendes) : table vacre_82_legendes, lecture publique vacre_82_legendes(), écriture vacre_82_legende(carte, texte, texte_avant) réservée à vacre_52_admins.
+-- Pince, agents du fisc adoucis (migration vacre_81_fisc_plus_doux).

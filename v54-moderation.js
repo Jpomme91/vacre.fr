@@ -20,7 +20,7 @@ async function charger(){
  g.append(bloc('Modérateurs',d.moderateurs.length>1?'Ils voient cet onglet et les signalements, et peuvent envoyer une annonce.':'La seule personne à voir cet onglet, les signalements et l’envoi d’annonces.',d.moderateurs.map(x=>ligne(x,x.id===u.id?'c’est toi':''))));
  const s=bloc('Notifications activées',n+' joueur'+(n>1?'s':'')+' sur '+d.joueurs.length,oui.map(x=>ligne(x,'depuis le '+jour(x.depuis)+(x.appareils>1?', sur '+x.appareils+' appareils':''))));
  if(non.length){const h=el('h4',null,'Pas encore activées'),l=el('ul');l.append(...non.map(x=>ligne(x,'')));s.append(h,l)}
- g.append(s);envoi||=window.v53Annonce?.();if(root.firstChild!==envoi||!envoi)root.replaceChildren(...(envoi?[envoi]:[]),g);else{while(envoi.nextSibling)envoi.nextSibling.remove();envoi.after(g)}/* le brouillon reste en place */
+ g.append(s);envoi||=window.v53Annonce?.();const leg=window.v82Liste?.(),fixes=[envoi,leg].filter(Boolean);for(const n of [...root.children])if(!fixes.includes(n))n.remove();fixes.forEach((n,i)=>{if(root.children[i]!==n)root.insertBefore(n,root.children[i]||null)});root.append(g);/* le brouillon reste en place */
 }
 const aller=window.v2Navigate;window.v2Navigate=function(p,...a){const r=aller.call(this,p,...a);if(document.body.dataset.v2Page==='moderation')charger();return r};
 supabaseClient.auth.onAuthStateChange(ev=>{if(ev==='INITIAL_SESSION'||ev==='SIGNED_IN'||ev==='SIGNED_OUT')setTimeout(charger,1200)});
