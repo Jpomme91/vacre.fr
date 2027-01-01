@@ -35,8 +35,8 @@
  ].join('\n');
  document.head.append(css);
 
- // Les nouveautés : les neuf dernières mises à jour, la plus récente en premier (écrites dans index.html).
- function latestNews(){const root=$('v23-news-details');if(root)for(const n of [...root.children].slice(9))n.remove()}
+ // Les nouveautés : les trois dernières versions, la plus récente en premier (écrites dans index.html).
+ function latestNews(){const root=$('v23-news-details');if(root)for(const n of [...root.children].slice(3))n.remove()}
  latestNews();
 
  // Le panneau de profil d’ami n’occupe plus la page tant qu’aucun ami n’a été choisi.
