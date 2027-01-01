@@ -1,0 +1,3 @@
+-- VACRE 6.6 — La broyeuse (déjà en place sur le serveur, migration vacre_80_broyeuse).
+-- vacre_80_broyages : journal. vacre_80_broyeuse() : bonus du moment et total broyé. vacre_80_broyer(demande, [{"n":"nom","q":3}]) : vend les doublons choisis, garde toujours un exemplaire, tout ou rien.
+-- Prix : 2, 5, 10, 30, 70 U, multipliés par vacre_61_conv (sortilèges). vacre_52_releve affiche « Broyeuse ».
