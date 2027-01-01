@@ -19,6 +19,7 @@ const OBJETS=[['....oooooo....','...olllaaAo...','..olllaaaAAo..','.ollaaaaaaAAo
 const cache=new Map();
 function image(cle,L){let c=cache.get(cle);if(c)return c;c=document.createElement('canvas');c.width=Math.max(...L.map(x=>x.length));c.height=L.length;const x=c.getContext('2d');L.forEach((l,y)=>[...l].forEach((p,i)=>{if(PAL[p]){x.fillStyle=PAL[p];x.fillRect(i,y,1,1)}}));cache.set(cle,c);return c}
 const IM={h1:()=>image('h1',[...HAUT,...J1]),h2:()=>image('h2',[...HAUT,...J2]),g1:()=>image('g1',[...CHAPEAU,...HAUT.slice(2),...J1]),g2:()=>image('g2',[...CHAPEAU,...HAUT.slice(2),...J2]),v1:()=>image('v1',[...VHAUT,...V1]),v2:()=>image('v2',[...VHAUT,...V2]),o0:()=>image('o0',OBJETS[0]),o1:()=>image('o1',OBJETS[1]),o2:()=>image('o2',OBJETS[2])};
+window.v75Images=IM;
 function pixel(nom,px,cl){const s=IM[nom](),c=el('canvas','px '+(cl||''));c.width=s.width;c.height=s.height;c.style.width=s.width*px+'px';c.style.height=s.height*px+'px';c.getContext('2d').drawImage(s,0,0);c.setAttribute('aria-hidden','true');return c}
 
 /* ---------- Le cadre ---------- */

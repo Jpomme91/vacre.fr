@@ -1,0 +1,3 @@
+-- VACRE 6.6 — Pince : les agents du fisc (déjà en place, migration vacre_81_pince_fisc).
+-- vacre_81_pince_fisc(objet) = [agents, secondes avant la trappe, vitesses]. vacre_81_pince_serrer attrape toujours l'objet visé et tire les agents. vacre_81_pince_retour rejoue le trajet (vacre_81_pince_rejouer, identique à regleFuite dans v78-pince.js).
+-- Les anciennes portes (vacre_78_pince_jouer, vacre_79_pince_serrer, vacre_79_pince_retour) répondent « recharge la page ».

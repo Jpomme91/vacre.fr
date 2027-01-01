@@ -1,4 +1,4 @@
-/* La machine à pince. Le joueur vise, le serveur décide si la pince tient (vacre_79_pince_serrer). Puis le joueur ramène l'objet jusqu'à la fente avec une pince devenue folle (vacre_79_pince_retour). */
+/* La machine à pince. La pince attrape ce qu'on vise (vacre_81_pince_serrer), puis les agents du fisc viennent reprendre le lot : il faut les esquiver jusqu'à l'ouverture de la trappe. Le serveur rejoue toute la fuite (vacre_81_pince_retour). */
 (function(){
 'use strict';
 const root=document.getElementById('casino'),avant=root?.querySelector('.m58');if(!avant)return;
@@ -7,10 +7,10 @@ const user=()=>{try{return currentUser}catch(e){return null}},rpc=async(n,a={})=
 const COUL={common:'#9aa5ad',rare:'#4a9ce8',epic:'#ac70f0',legendary:'#efb92f',mythic:'#e4505c'},RAR={common:'une commune',rare:'une rare',epic:'une épique',legendary:'une légendaire',mythic:'une mythique'};
 const page=document.createElement('div');page.className='p78';
 page.innerHTML=`<div class="m58-table"><div class="p78-meuble"><div class="p78-fronton"><b>la pince</b><span>100 U le coup</span></div>
-<canvas class="p78-vitre" role="img" aria-label="La machine à pince"></canvas><p class="p78-dit" role="status">Vise bien. Elle se balance.</p>
-<div class="p78-bord"><div class="p78-manche" tabindex="0" role="slider" aria-label="Déplacer la pince" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><i></i></div><button type="button" class="p78-go"><span>lâcher</span></button></div></div></div>
+<canvas class="p78-vitre" role="img" aria-label="La machine à pince"></canvas><p class="p78-dit" role="status">Choisis ton lot et lâche la pince.</p>
+<div class="p78-bord"><div class="p78-manche" tabindex="0" role="group" aria-label="Manche : les flèches déplacent la pince"><i></i></div><button type="button" class="p78-go"><span>lâcher</span></button></div></div></div>
 <div class="m58-bas"><p class="p78-solde"></p><button type="button" class="v50-or p78-co" hidden>se connecter</button></div>
-<div class="v50-bas"><details><summary>Les règles</summary><p>Un coup coûte 100 urabucks. Tire le manche pour déplacer la pince, attends qu’elle arrête de se balancer, puis lâche. Plus tu tombes au milieu d’un objet, mieux elle le tient. Pile au milieu, elle l’attrape environ 6 fois sur 10 pour une commune ou un sac de 150 U, 4 sur 10 pour une rare, 3 sur 10 pour un sac de 400 U, 1 sur 5 pour un booster ou une épique, 1 sur 12 pour une légendaire ou un sac de 1 500 U, et 1 sur 30 pour une mythique. Ensuite, à toi de ramener l’objet au-dessus de la sortie et d’appuyer sur lâcher. Trop de balancement, et il glisse. La pince a des ratés, le manche s’inverse parfois, elle fatigue au bout de 15 secondes, et une fois sur onze, elle casse. Ce qui tombe se remélange dans le tas.</p></details><p>Monnaie fictive : les urabucks ne s’achètent pas et ne valent pas d’argent réel.</p></div>`;
+<div class="v50-bas"><details><summary>Les règles</summary><p>Un coup coûte 100 urabucks. Place la pince au-dessus d’un lot et appuie sur lâcher : elle l’attrape à tous les coups. Mais le fisc n’est pas d’accord. Des agents arrivent pour reprendre le lot, et la trappe de sortie met quelques secondes à s’ouvrir. Esquive-les avec le manche ou directement dans la vitre, puis amène le lot au-dessus de la sortie. Un seul contact et il est saisi. Plus le lot est gros, plus ils sont nombreux et rapides : 2 agents pour une commune ou un sac de 150 U, 3 pour une rare, 4 pour un sac de 400 U, 5 pour une épique, 6 pour un booster, 7 pour une légendaire, 8 pour un sac de 1 500 U et 10 pour une mythique. Ce qui est saisi retourne dans le tas.</p></details><p>Monnaie fictive : les urabucks ne s’achètent pas et ne valent pas d’argent réel.</p></div>`;
 avant.after(page);
 const $=s=>page.querySelector(s),cv=$('canvas'),x=cv.getContext('2d'),manche=$('.p78-manche'),boule=manche.firstChild,go=$('.p78-go'),L=400,H=430,SOL=412,RAIL=34,INK='#25282a';
 const dire=t=>{$('.p78-dit').textContent=nb(t)};
@@ -40,37 +40,59 @@ function dessin(){
  const f=x.createLinearGradient(0,0,0,H);f.addColorStop(0,'#3a8f86');f.addColorStop(1,'#1f5b5a');x.fillStyle=f;x.fillRect(-8,0,L+16,H);
  x.fillStyle='#ffffff10';for(let i=0;i<9;i++){x.save();x.translate(28+i*46,118+i%2*46);x.rotate(.78);x.fillRect(-9,-9,18,18);x.restore()}
  // goulotte
- x.fillStyle='#14302f';x.fillRect(0,SOL-92,82,H);x.fillStyle='#0b1b1b';x.fillRect(8,SOL-84,66,H);if(gain)poser(gain.o,gain.x??41,gain.y,gain.r);rr(x,78,SOL-96,9,120,3,'#f3da63',INK,2.5);x.fillStyle='#f3da63';x.font='900 15px Nunito,system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('sortie',41,SOL-104);
+ x.fillStyle='#14302f';x.fillRect(0,SOL-92,82,H);x.fillStyle='#0b1b1b';x.fillRect(8,SOL-84,66,H);if(gain)poser(gain.o,gain.x??41,gain.y,gain.r);rr(x,78,SOL-96,9,120,3,'#f3da63',INK,2.5);trappe();
  x.fillStyle='#163f3f';x.fillRect(87,SOL+4,L,30);
  // le tas
  for(const pair of [1,0])for(let i=0;i<bac.length;i++)if(i%2===pair&&bac[i]&&!(P.cache===i))poser(bac[i],placeX(i),placeY(i),pente(i));
  if(chute)poser(chute.o,chute.x,chute.y,chute.r);
  // rail, chariot, câble, pince
  rr(x,-10,10,L+20,13,2,'#c9ced0',INK,3);rr(x,P.x-25,5,50,25,5,'#d1434d',INK,3);x.fillStyle=INK;for(const a of [-14,14]){x.beginPath();x.arc(P.x+a,30,5,0,7);x.fill()}
- const [a,b]=pointe();x.strokeStyle=INK;x.lineWidth=5;x.beginPath();x.moveTo(P.x,RAIL-4);x.lineTo(a,b);x.stroke();x.strokeStyle='#c9ced0';x.lineWidth=2;x.stroke();
- if(P.casse){const q=P.casse;for(const [e,c] of [[5,INK],[2,'#c9ced0']]){x.strokeStyle=c;x.lineWidth=e;x.beginPath();x.moveTo(a,b);x.lineTo(a-5,b+7);x.moveTo(a,b);x.lineTo(a+6,b+6);x.stroke()}if(q.y>H+60){return}x.save();x.translate(q.x,q.y);x.rotate(q.r)}else{x.save();x.translate(a,b);x.rotate(-P.a*.8)}if(P.tient)poser(P.tient,0,43+(P.glisse||0),(P.pente||0)+Math.sin(t*21)*.05);
+ const [a,b]=R?[R.e.px,R.e.py]:pointe();x.strokeStyle=INK;x.lineWidth=5;x.beginPath();x.moveTo(P.x,RAIL-4);x.lineTo(a,b);x.stroke();x.strokeStyle='#c9ced0';x.lineWidth=2;x.stroke();
+ x.save();x.translate(a,b);x.rotate(R?(P.x-a)*.012:-P.a*.8);if(P.tient)poser(P.tient,0,43,(P.pente||0)+Math.sin(t*21)*.05);
  const o=P.ouv;for(const q of [-1,1]){x.save();x.scale(q,1);x.translate(8,8);x.rotate(-o*.55);x.lineCap=x.lineJoin='round';for(const [w,c] of [[10,INK],[5,'#d9dee0']]){x.strokeStyle=c;x.lineWidth=w;x.beginPath();x.moveTo(0,0);x.lineTo(15,17);x.lineTo(5,40);x.stroke()}x.restore()}
  rr(x,-15,-9,30,20,7,'#eef1f2',INK,3);x.fillStyle='#d1434d';x.beginPath();x.arc(0,1,4,0,7);x.fill();x.restore();
- if(R&&R.t<R.inverse){x.fillStyle='#d1434d';x.font='900 20px Nunito,system-ui,sans-serif';x.textAlign='center';x.fillText('⇄',P.x,64)}
+ agents();
  // reflets de la vitre
  x.fillStyle='#ffffff12';x.beginPath();x.moveTo(250,0);x.lineTo(310,0);x.lineTo(150,H);x.lineTo(90,H);x.fill();x.beginPath();x.moveTo(330,0);x.lineTo(345,0);x.lineTo(185,H);x.lineTo(170,H);x.fill();
 }
 
 /* ---------- Mouvement : le câble balance, et ça se voit surtout en bas ---------- */
-let R=null; // le retour : {t, prise (1 → 0), rate, inverse, prochain, casse}
+let R=null; // la fuite : {e : règle, X, Y : trajet, sens}
 function physique(dt){
- let voulu=occupe&&!R?0:(cle.has('g')?-1:0)+(cle.has('d')?1:0)||axe;
- if(R){R.t+=dt;if(R.t>R.prochain){const q=Math.random();R.prochain=R.t+.6+Math.random()*.9;
-   if(q<.4){R.rate=R.t+.3+Math.random()*.25;secoue=3;navigator.vibrate?.(20);dire(alea(['Un raté du moteur…','Krrr.','Elle tousse.']))}
-   else if(q<.75){P.w+=(Math.random()<.5?-1:1)*(calme.matches?.35:1.2+Math.random()*.55);dire(alea(['Un courant d’air ?!','Elle éternue !','Qui a secoué la machine ?']))}
-   else if(R.t>R.inverse+4){R.inverse=R.t+1.4;dire('Le manche s’inverse !')}}
-  if(R.t<R.inverse)voulu=-voulu;if(R.t<R.rate)voulu=0}
- const vm=voulu*(R?118:135),a0=P.v;P.v+=(vm-P.v)*(1-Math.exp(-dt*(R?5:9)));let acc=(P.v-a0)/Math.max(dt,.001);
- P.x+=P.v*dt;if(P.x<41){P.x=41;if(R&&P.v<-60)P.w-=P.v*.012;P.v=0}if(P.x>L-26){P.x=L-26;P.v=0}
- const k=980/(P.l+90),am=calme.matches?6:R?.55:.85,lim=R?.95:.5;P.w+=(-k*Math.sin(P.a)-am*P.w-acc*(R?.0098:.0052)*(120/(P.l+70)))*dt;P.a=Math.max(-lim,Math.min(lim,P.a+P.w*dt));
- if(R){const trop=Math.abs(P.a)-.24;if(trop>0)R.prise-=trop*dt*2.1;if(R.t>15)R.prise-=dt*.8;P.glisse=(1-Math.max(0,R.prise))*15}
+ if(R){P.x+=(R.e.px-P.x)*(1-Math.exp(-dt*14));return}
+ const voulu=occupe?0:(cle.has('g')?-1:0)+(cle.has('d')?1:0)||axe,a0=P.v;P.v+=(voulu*165-P.v)*(1-Math.exp(-dt*10));const acc=(P.v-a0)/Math.max(dt,.001);
+ P.x+=P.v*dt;if(P.x<41){P.x=41;P.v=0}if(P.x>L-26){P.x=L-26;P.v=0}
+ P.w+=(-9*P.a-5*P.w-acc*.0016)*dt;P.a=Math.max(-.16,Math.min(.16,P.a+P.w*dt)); // juste un peu de vie, sans gêner
  if(secoue>0)secoue=Math.max(0,secoue-dt*9);
 }
+/* Une image = 20 ms, positions en seizièmes de pixel, nombres entiers : le serveur rejoue la même fuite (vacre_81_pince_rejouer).
+   A = agents [t, x, y, accélération, vitesse, décalage x, décalage y] ; porte = image où la trappe s'ouvre. */
+function regleFuite(A,porte,x0){
+ const e={n:0,px:x0,py:72,porte,fin:null,par:-1,ag:A.map(a=>({t:a[0],X:a[1]*16,Y:a[2]*16,A:a[3],V:a[4],ox:a[5]*16,oy:a[6]*16,vx:0,vy:0}))};
+ const b=(v,a,z)=>v<a?a:v>z?z:v;
+ e.avance=(x,y)=>{const n=++e.n;x=b(Math.round(x),41,372);y=b(Math.round(y),72,250);e.px=b(x,e.px-3,e.px+3);e.py=b(y,e.py-3,e.py+3);const X=e.px*16,Y=(e.py+43)*16;
+  for(let i=0;i<e.ag.length;i++){const a=e.ag[i];if(n<a.t+35)continue;const p=X+a.ox,q=Y+a.oy;a.vx=b(a.vx+(p>a.X?a.A:p<a.X?-a.A:0),-a.V,a.V);a.vy=b(a.vy+(q>a.Y?a.A:q<a.Y?-a.A:0),-a.V,a.V);a.X+=a.vx;a.Y+=a.vy;if(Math.abs(a.X-X)<352&&Math.abs(a.Y-Y)<512){e.fin='pris';e.par=i;return}}
+  if(n>=porte&&e.px<=50){e.fin='gagne';return}if(n>=1500)e.fin='temps'};
+ return e;
+}
+window.v81Regle=regleFuite;
+/* La trappe de sortie et son compte à rebours. */
+function trappe(){
+ const ferme=R?Math.max(0,(R.e.porte-R.e.n)/50):0;x.textAlign='center';x.textBaseline='middle';
+ if(R&&ferme>0){rr(x,-6,SOL-97,88,14,2,'#f3da63',INK,2.5);x.save();x.beginPath();x.rect(0,SOL-95,80,10);x.clip();x.fillStyle=INK;for(let i=-1;i<7;i++){x.beginPath();x.moveTo(i*16,SOL-85);x.lineTo(i*16+8,SOL-85);x.lineTo(i*16+16,SOL-95);x.lineTo(i*16+8,SOL-95);x.fill()}x.restore();x.fillStyle='#fff6dc';x.font='900 30px Nunito,system-ui,sans-serif';x.fillText(Math.ceil(ferme),39,SOL-44)}
+ else{const ici=R&&(calme.matches||Math.sin(t*9)>-.3);x.fillStyle=ici?'#7edba3':'#f3da63';x.font='900 '+(R?19:15)+'px Nunito,system-ui,sans-serif';x.fillText('sortie',41,SOL-108);if(R){x.beginPath();x.moveTo(29,SOL-90+Math.sin(t*9)*3);x.lineTo(53,SOL-90+Math.sin(t*9)*3);x.lineTo(41,SOL-72+Math.sin(t*9)*3);x.fill()}}
+}
+/* Les agents : casquette à hélice, et un point d'exclamation avant d'entrer. */
+function agent(a,b,sens,pas){
+ const im=window.v75Images?.[pas?'h1':'h2']();x.save();x.translate(a,b);x.scale(sens,1);if(im){x.imageSmoothingEnabled=false;x.drawImage(im,-17,-21,34,47);x.imageSmoothingEnabled=true}else rr(x,-11,-17,22,36,5,'#25262c',INK,2);
+ x.strokeStyle=INK;x.lineWidth=3;x.lineCap='round';x.beginPath();x.moveTo(-2,-21);x.lineTo(-2,-28);x.stroke();const l=calme.matches?13:Math.abs(Math.sin(t*40+a))*14+3;x.lineWidth=4.5;x.beginPath();x.moveTo(-2-l,-29);x.lineTo(-2+l,-29);x.stroke();x.strokeStyle='#f3da63';x.lineWidth=2;x.stroke();x.restore()}
+function agents(){
+ if(saisie){agent(saisie.x,saisie.y,1,t*8&1);poser(saisie.o,saisie.x+2,saisie.y+34,Math.sin(t*9)*.15)}
+ if(!R)return;const e=R.e;for(const a of e.ag){if(e.n<a.t)continue;const X=a.X/16,Y=a.Y/16;if(e.n<a.t+35){if(calme.matches||e.n%12<8){const u=Math.max(20,Math.min(L-20,X)),v=Math.max(70,Math.min(SOL-70,Y));x.fillStyle='#d1434d';x.strokeStyle=INK;x.lineWidth=3;x.beginPath();x.arc(u,v,14,0,7);x.fill();x.stroke();x.fillStyle='#fff';x.font='900 20px Nunito,system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('!',u,v+1)}}
+  else agent(X,Y,e.px<X?-1:1,e.n%16<8)}
+ if(!calme.matches&&e.n<150){const a=e.ag.find(a=>e.n>a.t+35);if(a){x.font='900 15px Nunito,system-ui,sans-serif';const m='Contrôle fiscal !',l=x.measureText(m).width+16,u=Math.max(l/2+4,Math.min(L-l/2-4,a.X/16)),v=a.Y/16-52;rr(x,u-l/2,v-12,l,24,7,'#fff',INK,2.5);x.fillStyle=INK;x.textAlign='center';x.textBaseline='middle';x.fillText(m,u,v+1)}}
+}
+let saisie=null;
 function boucle(m){raf=0;if(document.body.dataset.v2Page!=='casino'||root.dataset.table!=='pince'||document.hidden){avantT=0;return}
  const dt=avantT?Math.min(.04,(m-avantT)/1000):0;avantT=m;for(let i=0;i<2;i++){physique(dt/2)}t+=dt;for(const f of [...anims])if(f(dt))anims.delete(f);dessin();raf=requestAnimationFrame(boucle)}
 const anims=new Set(),vers=(ms,f,e=q=>q)=>new Promise(ok=>{let q=0;if(calme.matches)ms=Math.min(ms,160);anims.add(dt=>{q=Math.min(1,q+dt*1000/ms);f(e(q));if(q>=1){ok();return true}})});
@@ -79,73 +101,64 @@ function taille(){const l=cv.clientWidth;if(!l)return;const r=Math.min(3,deviceP
 new ResizeObserver(taille).observe(cv);
 
 /* ---------- Commandes ---------- */
-let prise=null;const pencher=v=>{axe=v;boule.style.transform='translateX('+v*100+'%) rotate('+v*16+'deg)'};
+let prise=null,axeY=0,doigt=null;const pencher=(v,w=0)=>{axe=v;axeY=w;boule.style.transform=`translate(${v*90}%,${w*36}%)`};
+const bouge=e=>{if(prise!==e.pointerId)return;const r=manche.getBoundingClientRect(),b=q=>Math.max(-1,Math.min(1,q));pencher(b((e.clientX-r.left-r.width/2)/(r.width*.3)),R?b((e.clientY-r.top-r.height/2)/(r.height*.36)):0)};
 manche.addEventListener('pointerdown',e=>{if(e.button)return;e.preventDefault();prise=e.pointerId;try{manche.setPointerCapture(prise)}catch(_){}bouge(e)});
-const bouge=e=>{if(prise!==e.pointerId)return;const r=manche.getBoundingClientRect();pencher(Math.max(-1,Math.min(1,(e.clientX-r.left-r.width/2)/(r.width*.34))))};
 manche.addEventListener('pointermove',bouge);for(const k of ['pointerup','pointercancel'])manche.addEventListener(k,e=>{if(prise===e.pointerId){prise=null;pencher(0)}});
-page.addEventListener('keydown',e=>{const k=e.key==='ArrowLeft'?'g':e.key==='ArrowRight'?'d':'';if(!k)return;e.preventDefault();cle.add(k);boule.style.transform='translateX('+(k==='g'?-100:100)+'%)'});
-page.addEventListener('keyup',e=>{const k=e.key==='ArrowLeft'?'g':e.key==='ArrowRight'?'d':'';if(k){cle.delete(k);if(!cle.size)pencher(0)}});
-page.addEventListener('focusout',()=>{cle.clear();if(prise===null)pencher(0)});
+/* Le doigt dans la vitre : la pince suit son mouvement. */
+cv.addEventListener('pointerdown',e=>{if(e.button||occupe&&!R&&!R_bientot)return;try{cv.setPointerCapture(e.pointerId)}catch(_){}doigt={id:e.pointerId,x:e.clientX,y:e.clientY,px:R?R.e.px:P.x,py:R?R.e.py:72,cx:null,cy:null};if(R)e.preventDefault()});
+cv.addEventListener('pointermove',e=>{if(doigt?.id!==e.pointerId)return;const k=L/(cv.clientWidth||L)*1.35;doigt.cx=doigt.px+(e.clientX-doigt.x)*k;doigt.cy=doigt.py+(e.clientY-doigt.y)*k;if(!R&&!occupe){P.x=Math.max(41,Math.min(L-26,doigt.cx));P.v=0}});
+for(const k of ['pointerup','pointercancel'])cv.addEventListener(k,e=>{if(doigt?.id===e.pointerId)doigt=null});
+let R_bientot=false;const TOUCHES={ArrowLeft:'g',ArrowRight:'d',ArrowUp:'h',ArrowDown:'b'},peindreCle=()=>pencherVue((cle.has('d')?1:0)-(cle.has('g')?1:0),(cle.has('b')?1:0)-(cle.has('h')?1:0)),pencherVue=(a,b)=>{boule.style.transform=`translate(${a*90}%,${b*36}%)`};
+page.addEventListener('keydown',e=>{const k=TOUCHES[e.key];if(!k||e.target.closest('summary,a'))return;if(!R&&(k==='h'||k==='b')&&!R_bientot)return;e.preventDefault();cle.add(k);peindreCle()});
+page.addEventListener('keyup',e=>{const k=TOUCHES[e.key];if(k){cle.delete(k);peindreCle()}});
+page.addEventListener('focusout',e=>{if(page.contains(e.relatedTarget))return;cle.clear();if(prise===null)pencher(0)});
 
-const MOTS={vide:['Du vide. Un beau paquet de vide.','Il n’y avait rien, là.','Elle a attrapé de l’air.'],bas:['Elle l’a à peine touché.','Trop glissant.','Les pinces sont molles, non ?'],haut:['Ah non ! Il était presque là-haut.','Elle a eu un petit spasme.','Il a glissé tout seul, promis.'],bord:['À UN CENTIMÈTRE.','Sur le rebord… et non.','Il t’a regardé dans les yeux avant de tomber.'],glisse:['Trop de balancement, il a glissé.','Doucement, on avait dit !','Il a préféré sauter.'],fatigue:['Elle en avait marre de porter.','Trop long, elle a lâché.'],cote:['À côté !','Raté la fente. Elle est pourtant grande.','Il est tombé juste à côté.'],casse:['La pince a cassé. Le technicien arrive.','CRAC. Ça, c’est pour la machine.','Elle était pourtant neuve.']};
+const MOTS={vide:['Du vide. Un beau paquet de vide.','Il n’y avait rien, là.','Elle a attrapé de l’air.'],pris:['Saisi ! Le fisc te remercie.','Confisqué. Bonne année fiscale.','L’agent repart avec ton lot.','Redressement fiscal !'],temps:['Trop long, le fisc a fermé la machine.']};
 const nomDe=o=>o.g==='sac'?'un sac de '+fmt(o.u)+' urabucks':o.g==='booster'?'un booster':o.n+', '+RAR[o.r];
 async function tomber(o,a,b,r,i){ // retombe dans le tas
  chute={o,x:a,y:b,r};secoue=3;const fx=i==null?a:placeX(i),fy=i==null?SOL-28:placeY(i),fr=i==null?r:pente(i);await vers(520,q=>{chute.x=a+(fx-a)*q;chute.y=b+(fy-b)*q*q-Math.sin(q*Math.PI)*12;chute.r=r+(fr-r)*q+q*(1-q)*3});secoue=4;navigator.vibrate?.(18);chute=null}
-/* Le retour, aux mains du joueur. Rend la raison de la fin et l'endroit où l'objet part. */
-function ramener(condamnee){
- R={t:0,prise:1,rate:0,inverse:-9,prochain:1.1,casse:condamnee?1+Math.random()*2.6:1e9,lacher:false};P.glisse=0;page.classList.add('retour');peindre();
- return new Promise(ok=>{anims.add(()=>{let q='';if(R.t>=R.casse||condamnee&&R.lacher)q='casse';else if(R.prise<=0)q=R.t>15?'fatigue':'glisse';else if(R.lacher)q='lacher';if(!q)return false;const r=R;R=null;page.classList.remove('retour');P.glisse=0;ok([q,r]);return true})})}
+/* La fuite : 50 images par seconde, et tout le trajet est gardé pour le serveur. */
+function fuir(D){
+ const e=regleFuite(D.a,D.porte,D.x0);R={e,X:[],Y:[]};doigt&&Object.assign(doigt,{px:e.px,py:e.py,cx:null});page.classList.add('retour');peindre();let acc=0,ouvert=false;
+ return new Promise(ok=>{anims.add(dt=>{acc+=dt;while(acc>=.02&&!e.fin){acc-=.02;let a=axe,b=axeY;if(cle.size){a=(cle.has('d')?1:0)-(cle.has('g')?1:0);b=(cle.has('b')?1:0)-(cle.has('h')?1:0)}
+   const x=doigt&&doigt.cx!=null?doigt.cx:e.px+a*3,y=doigt&&doigt.cx!=null?doigt.cy:e.py+b*3;e.avance(x,y);R.X.push(e.px);R.Y.push(e.py)}
+  if(doigt&&doigt.cx!=null){/* le doigt ne prend pas d'avance sur la pince */const q=70;if(Math.abs(doigt.cx-e.px)>q)doigt.px-=Math.sign(doigt.cx-e.px)*(Math.abs(doigt.cx-e.px)-q);if(Math.abs(doigt.cy-e.py)>q)doigt.py-=Math.sign(doigt.cy-e.py)*(Math.abs(doigt.cy-e.py)-q)}
+  if(!ouvert&&e.n>=e.porte){ouvert=true;dire('La trappe est ouverte, fonce !');navigator.vibrate?.(30)}
+  if(!e.fin)return false;const r=R;R=null;page.classList.remove('retour');P.x=e.px;P.l=e.py-RAIL;P.a=P.w=P.v=0;ok(r);return true})})}
 async function jouer(){
- if(R){R.lacher=true;return}
  if(occupe)return;const u=user(),non=!u?'Connecte-toi pour jouer.':!etat?'La machine s’allume, réessaie.':Number(etat.solde)<etat.prix?'Il te faut '+etat.prix+' urabucks.':'';if(non){dire(non);if(u&&!etat)ouvrir();return}
- occupe=true;gain=null;page.classList.remove('gagne');pencher(0);peindre();dire('Elle descend…');lancer();
- const haut=46,bas=SOL-RAIL-92,porte=118;let r=null,mot='';
- const monter=(de,a,ms)=>vers(ms,q=>{P.l=de+(a-de)*q},doux);
- /* où l'objet se retrouve dans le nouveau tas */
+ occupe=true;gain=null;page.classList.remove('gagne');pencher(0);doigt=null;peindre();dire('Elle descend…');lancer();
+ const haut=46,bas=SOL-RAIL-92;let r=null,mot='';const monter=(de,a,ms)=>vers(ms,q=>{P.l=de+(a-de)*q},doux);
  const arrivee=(n,place,o)=>{const i=n.findIndex((v,i)=>i!==place&&JSON.stringify(v)===JSON.stringify(o)&&JSON.stringify(n[place])===JSON.stringify(bac[i]));return i<0?place:i};
- const retombe=async(o,place,n,a,b,rot)=>{const i=arrivee(n,place,o);if(i!==place){bac[place]=bac[i];bac[i]=o}P.cache=i;await tomber(o,a,b,rot,i);P.cache=-1};
+ const retombe=async(o,place,n,a,b,rot)=>{const i=arrivee(n,place,o);if(i!==place){bac[place]=bac[i];bac[i]=o}P.cache=i;await tomber(o,a??placeX(i),b,rot,i);P.cache=-1};
  try{
-  await vers(1050,q=>{P.l=haut+(bas-haut)*q},doux);
-  const vise=Math.max(0,Math.min(1000,V(pointe()[0])));dire('Elle serre…');const but=Math.round((vise-270)/80),la=but>=0&&but<=8&&Math.abs(vise-270-80*but)<=40;
-  P.w*=.2;const id=demande||(demande=crypto.randomUUID()),serre=vers(480,q=>{P.ouv=1-q*(la?.72:.96)},doux);[r]=await Promise.all([rpc('vacre_79_pince_serrer',{p_request_id:id,p_x:vise}),serre]);demande=null;
-  if(user()?.id!==u.id)return;const place=r.place,o=r.objet;etat=r;mot=r.fin;
-  if(o){P.tient=o;P.pente=pente(place);P.cache=place}
-  const lache=async()=>{const [a,b]=pointe();P.tient=null;P.ouv=.9;await retombe(o,place,r.bac,a,b+43,P.pente)};
-  if(!o)await monter(bas,haut,900);
-  else if(r.fin==='bas'){await monter(bas,bas-34,420);await lache();await monter(bas-34,haut,800)}
-  else if(r.fin==='haut'){dire(alea(['Oh… elle le tient.','Elle l’a. Elle l’a ?','Ne respire plus.']));await monter(bas,haut+8,1300);await dodo(calme.matches?0:380);P.w+=1.2;dire('Non…');await dodo(calme.matches?0:160);await lache()}
+  const vise=Math.max(0,Math.min(1000,V(P.x))),but=Math.round((vise-270)/80),la=but>=0&&but<=8&&Math.abs(vise-270-80*but)<=40,x1=P.x,x2=la?placeX(but):x1;P.w=0;
+  await vers(800,q=>{P.l=haut+(bas-haut)*q;P.x=x1+(x2-x1)*q;P.a*=.8},doux);dire('Elle serre…');
+  const id=demande||(demande=crypto.randomUUID()),serre=vers(300,q=>{P.ouv=1-q*(la?.72:.96)},doux);[r]=await Promise.all([rpc('vacre_81_pince_serrer',{p_request_id:id,p_x:vise}),serre]);demande=null;
+  if(user()?.id!==u.id)return;const place=r.place,o=r.objet;etat=r;
+  if(!o){mot='vide';await monter(bas,haut,700)}
   else{
-   dire('Elle l’a ! Prépare-toi…');await monter(bas,porte,1100);dire('Ramène-le jusqu’à la sortie !');navigator.vibrate?.(25);
-   const [q]=await ramener(r.fin==='casse'),[a,b]=pointe(),by=b+43;occupe=true;pencher(0);peindre();
-   if(q==='casse'){
-    mot='casse';dire('CRAC !');secoue=7;navigator.vibrate?.([60,30,90]);P.casse={x:a,y:b,r:-P.a*.8};const d=P.a>0?1:-1;
-    await vers(620,k=>{P.casse.y=b+(SOL-70-b)*k*k;P.casse.x=a+d*26*k;P.casse.r=d*k*1.5});secoue=5;P.tient=null;
-    await Promise.all([retombe(o,place,r.bac,P.casse.x,SOL-50,1.2),vers(700,k=>{P.casse.y=SOL-70+150*k*k-Math.sin(k*Math.PI)*46;P.casse.r=d*(1.5+k*3)})]);
-    await monter(P.l,-40,500);P.casse=null;P.ouv=1;P.a=P.w=0;await dodo(calme.matches?0:600);await monter(-40,haut,700);
-   }else{
-    let x0=null;
-    if(q==='lacher'){const elan=Math.max(-70,Math.min(70,(P.v+P.w*P.l*Math.cos(P.a))*.3));x0=a+elan}
-    P.tient=null;P.ouv=.9;const dans=x0!==null&&x0>=8&&x0<=72,retour=rpc('vacre_79_pince_retour',{p_request_id:id,p_x:x0===null?null:Math.round(Math.max(-22,Math.min(1000,dans?Math.min(150,V(x0)):Math.max(160,V(Math.max(x0,76))))))}).then(v=>[v],e=>[null,e]);
-    if(dans){gain={o,y:by,r:P.pente,x:a};await vers(680,k=>{gain.x=a+(x0-a)*k;gain.y=by+(SOL+60-by)*k*k;gain.r=P.pente+k*2});const [v,e]=await retour;if(!v)throw e;r=v;mot=r.fin==='gagne'?'gagne':'cote'}
-    else{
-     chute={o,x:a,y:by,r:P.pente};mot=q==='lacher'?'cote':q;const bordX=x0!==null&&x0>72&&x0<112;
-     if(bordX){await vers(420,k=>{chute.x=a+(84-a)*k;chute.y=by+(SOL-126-by)*k*k;chute.r=P.pente*(1-k)});dire('Il tient sur le rebord…');navigator.vibrate?.(15);mot='bord';await vers(1400,k=>{chute.r=Math.sin(k*17)*.3*(1-k*.4);chute.x=84+Math.sin(k*17)*4})}
-     const [v,e]=await retour;if(!v)throw e;r=v;const c=chute;await retombe(o,place,r.bac,c.x,c.y,c.r)}
-    etat=r;
-   }
+   const D=r.partie,nb=D.a.length;P.tient=o;P.pente=pente(place);P.cache=place;R_bientot=true;dire(nb>=7?'Aïe… '+nb+' agents du fisc arrivent !':nb+' agents du fisc arrivent !');const x3=P.x;await vers(900,q=>{P.l=bas+(72-RAIL-bas)*q;P.x=x3+(D.x0-x3)*q;P.a=0},doux);R_bientot=false;
+   navigator.vibrate?.(25);dire('Esquive-les jusqu’à l’ouverture !');const f=await fuir(D),e=f.e;pencher(0);doigt=null;peindre();
+   let retour=null;const envoi=async()=>{for(let k=0;;k++)try{return await rpc('vacre_81_pince_retour',{p_request_id:id,p_x:f.X,p_y:f.Y})}catch(z){if(k>=2||z.code==='P0001')throw z;await dodo(900)}};retour=envoi().then(v=>[v],z=>[null,z]);
+   if(e.fin==='gagne'){const a=e.px,b=e.py+43;P.tient=null;P.ouv=.9;gain={o,y:b,r:P.pente,x:a};await vers(680,k=>{gain.x=a+(41-a)*k;gain.y=b+(SOL+60-b)*k*k;gain.r=P.pente+k*2});const [v,z]=await retour;if(!v)throw z;r=v;mot=r.fin==='gagne'?'gagne':'pris'}
+   else{mot=e.fin;P.tient=null;P.ouv=.9;secoue=5;navigator.vibrate?.([50,30,50]);dire('SAISI !');const g=e.ag[e.par],a=g?g.X/16:e.px,b=g?g.Y/16:e.py;saisie={o,x:a,y:b};await vers(1000,k=>{saisie.x=a+(L*.62-a)*k;saisie.y=b+(-90-b)*k*k-Math.sin(k*Math.PI)*-14});saisie=null;
+    const [v,z]=await retour;if(!v)throw z;r=v;await retombe(o,place,r.bac,null,-40,.4)}
+   etat=r;
   }
   P.cache=-1;bac=r.bac;
-  if(mot==='gagne'){page.classList.add('gagne');dire('Ramené : '+nomDe(o)+' !');navigator.vibrate?.([30,40,60])}else dire(alea(MOTS[mot]||MOTS.cote));
+  if(mot==='gagne'){page.classList.add('gagne');dire('Sauvé du fisc : '+nomDe(o)+' !');navigator.vibrate?.([30,40,60])}else dire(alea(MOTS[mot]||MOTS.pris));
   Promise.allSettled([window.loadMarketWallet?.(),mot==='gagne'&&o.g==='booster'&&typeof refreshServerBoosters==='function'&&refreshServerBoosters(),mot==='gagne'&&o.g==='carte'&&window.v23RefreshInventory?.()]).then(()=>window.v311Coins?.());
- }catch(e){if(e.code==='P0001'){demande=null;dire(e.message)}else dire('Connexion perdue. Réessaie dans un instant.');P.tient=null;P.cache=-1;P.casse=null;chute=null;R=null;page.classList.remove('retour');setTimeout(()=>{charge=null;ouvrir()},600)}
- finally{const de=P.l,o0=P.ouv;if(Math.abs(de-haut)>1||o0<1)await vers(500,q=>{P.l=de+(haut-de)*q;P.ouv=o0+(1-o0)*q},doux);occupe=false;peindre()}
+ }catch(e){if(e.code==='P0001'){demande=null;dire(e.message)}else dire('Connexion perdue. Réessaie dans un instant.');P.tient=null;P.cache=-1;chute=saisie=null;R=null;R_bientot=false;page.classList.remove('retour');setTimeout(()=>{charge=null;ouvrir()},600)}
+ finally{const de=P.l,o0=P.ouv;if(Math.abs(de-haut)>1||o0<1)await vers(450,q=>{P.l=de+(haut-de)*q;P.ouv=o0+(1-o0)*q},doux);occupe=false;peindre()}
 }
 go.onclick=jouer;
-function peindre(){const u=user();$('.p78-co').hidden=!!u;go.disabled=occupe&&!R||!u;manche.classList.toggle('bloque',occupe&&!R);$('.p78-solde').textContent=!u?'Connecte-toi pour jouer.':etat?'Tu as '+fmt(Math.floor(etat.solde))+' U. '+(Number(etat.joues)?etat.gagnes+' attrapé'+(etat.gagnes>1?'s':'')+' en '+etat.joues+' coup'+(etat.joues>1?'s':'')+'.':''):''}
+function peindre(){const u=user();$('.p78-co').hidden=!!u;go.disabled=occupe||!u;manche.classList.toggle('bloque',occupe&&!R);page.classList.toggle('prete',occupe);$('.p78-solde').textContent=!u?'Connecte-toi pour jouer.':etat?'Tu as '+fmt(Math.floor(etat.solde))+' U. '+(Number(etat.joues)?etat.gagnes+' attrapé'+(etat.gagnes>1?'s':'')+' en '+etat.joues+' coup'+(etat.joues>1?'s':'')+'.':''):''}
 async function ouvrir(){const id=user()?.id||null;taille();lancer();if(occupe)return;if(id!==charge){charge=id;etat=null;demande=null;bac=[];gain=null;page.classList.remove('gagne')}peindre();if(id)try{const r=await rpc('vacre_78_pince_etat');if(user()?.id===id&&!occupe){etat=r;bac=r.bac}}catch(e){dire('La machine est en panne. Réessaie dans un instant.')}peindre()}
 window.v78Ouvrir=ouvrir;window.v78Pince={P,get bac(){return bac},get occupe(){return occupe},get retour(){return R}};
 $('.p78-co').onclick=()=>document.getElementById('account-button')?.click();
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)lancer()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)lancer()}); // caché, tout s'arrête : la fuite reprend où elle en était
 /* L'onglet, à côté des autres tables. */
 const nav=root.querySelector('.r52-choix'),b=document.createElement('button');b.type='button';b.dataset.t='pince';b.textContent='pince';b.setAttribute('aria-pressed','false');nav.append(b);
 nav.addEventListener('click',e=>{const q=e.target.closest('button');if(q?.dataset.t==='pince'){root.dataset.table='pince';nav.querySelectorAll('button').forEach(k=>k.setAttribute('aria-pressed',String(k===q)));ouvrir();const y=page.firstChild.getBoundingClientRect();if(y.bottom>innerHeight-80)scrollBy({top:y.top-70,behavior:calme.matches?'auto':'smooth'})}});
