@@ -1,0 +1,12 @@
+/* Vœux de bonne année sur l'accueil, retirés tout seuls après le 31 janvier 2027 */
+@layer v52{
+.an-voeux{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(220px,320px)!important;align-items:center!important;gap:12px 32px!important;margin:0 0 16px!important;padding:22px 32px!important;border:0!important;border-radius:28px!important;background:#25282a!important;color:#fbf3da!important;text-align:left!important}.an-voeux[hidden]{display:none!important}body.vacre-dark .an-voeux{background:#343a3b!important}
+.an-voeux h2{margin:0!important;font-size:clamp(30px,4.4vw,44px)!important;font-weight:900!important;line-height:1.05!important;letter-spacing:-.035em!important;text-transform:none!important;color:#f3da63!important;text-wrap:balance}
+.an-voeux p{margin:8px 0 0!important;max-width:52ch!important;color:#fbf3da!important;font-size:17px!important;line-height:1.5!important;text-wrap:pretty}.an-voeux .an-equipe{font-size:20px!important;font-weight:800!important;line-height:1.3!important}
+.an-voeux svg{display:block!important;width:100%!important;height:auto!important;overflow:visible!important}
+@media(max-width:700px){.an-voeux{grid-template-columns:minmax(0,1fr)!important;padding:16px 20px!important;row-gap:6px!important;border-radius:22px!important}.an-voeux svg{order:-1!important;width:170px!important;margin:0 auto -4px!important}.an-voeux .an-equipe{font-size:17px!important}.an-voeux p{font-size:16px!important;margin-top:5px!important}}
+}
+@media(prefers-reduced-motion:no-preference){
+.an-feu{animation:an-feu .9s cubic-bezier(.2,.8,.3,1) 2 both}.an-f2{animation-delay:.35s}.an-f3{animation-delay:.7s}.an-saut{animation:an-saut .5s ease-in-out 3 both}.an-s2{animation-delay:.14s}.an-s3{animation-delay:.28s}
+@keyframes an-feu{from{transform:scale(.1);opacity:0}45%{opacity:1}to{transform:none;opacity:1}}@keyframes an-saut{50%{transform:translateY(-9px)}}
+}
