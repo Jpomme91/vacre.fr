@@ -1,0 +1,1 @@
+-- VACRE 6.6 : évolution payante (déjà en place, migration vacre_84_evolution_payante). vacre_card_evolve retire 225/450/750/1125/1500 U au lieu de les donner ; vacre_61_evoluer_rarete s'arrête quand le solde ne suffit plus.

@@ -36,7 +36,7 @@
   const symbol=document.createElement('div');symbol.className='v42-info-symbol';symbol.textContent=card.symbol||'✦';
   const group=document.createElement('div');const title=document.createElement('h3');title.textContent=typeof vacreBotDisplayName==='function'?vacreBotDisplayName(card.name):card.name;
   const subtitle=document.createElement('div');subtitle.className='v42-info-subtitle';subtitle.textContent=(typeof rarityText==='function'?rarityText(card.rarity):card.rarity).toUpperCase()+' · NIVEAU '+vacreNiv.de(card.name);
-  group.append(title,subtitle);head.append(symbol,group);box.append(head);
+  group.append(title,subtitle);head.append(symbol,group);box.append(head);window.v82Legende?.(card,box);
   const rarity=card.rarity,level=vacreNiv.de(card.name),owned=Number(v23Inventory?.[card.name]||0);
   const max=level>=vacreNiv.max,bonus=vacreNiv.degats(level);
   const damage={common:2,rare:7,epic:12,legendary:17,mythic:23};
@@ -50,12 +50,11 @@
    row('Dégâts en coup critique',(damage[rarity]+bonus)*2);
    const highlight=document.createElement('div');highlight.className='v42-info-highlight';
    const label=document.createElement('span');label.textContent=max?'ÉVOLUTION TERMINÉE':'PROCHAINE ÉVOLUTION';
-   const value=document.createElement('strong');value.textContent=max?'NIVEAU MAXIMUM':(vacreNiv.cout(rarity,level)+1)+' requis (dont 1 conservé) · '+owned+' possédés · +'+vacreNiv.gain(rarity,level)+' U';
+   const value=document.createElement('strong');value.textContent=max?'NIVEAU MAXIMUM':(vacreNiv.cout(rarity,level)+1)+' requis (dont 1 conservé) · '+owned+' possédés · '+vacreNiv.prix(rarity,level).toLocaleString('fr-FR')+' U';
    highlight.append(label,value);box.append(highlight);
   }
-  window.v82Legende?.(card,box);
   const closeBtn=document.createElement('button');closeBtn.className='v42-info-close';closeBtn.textContent='FERMER';closeBtn.onclick=close;box.append(closeBtn);
-  modal.hidden=false;closeBtn.focus();
+  modal.hidden=false;box.scrollTop=0;closeBtn.focus({preventScroll:true});
  };
  modal.addEventListener('click',e=>{if(e.target===modal)close()});
  document.addEventListener('keydown',e=>{if(!modal.hidden&&e.key==='Escape')close()});
