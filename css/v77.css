@@ -61,3 +61,4 @@
 @media(max-width:900px){.p78 .m58-table{padding:10px}.p78-meuble{padding:12px 12px 18px;border-radius:24px 24px 16px 16px}}
 #casino .r52-choix{overflow-x:auto;scrollbar-width:none}@media(max-width:600px){#casino .r52-choix{gap:15px}#casino .r52-choix button{font-size:16px;padding:8px 0;min-width:0}}
 @layer v52{.v66-news{grid-column:1/-1!important}.v66-news p{margin:8px 0 0!important}.v66-news p strong{font-size:16px!important;font-weight:900!important;color:var(--texte)!important}}
+.p78.retour .p78-dit{background:#ffd9a8}.p78.retour .p78-go{animation:p78-pouls .7s ease-in-out infinite alternate}@keyframes p78-pouls{to{background:#ffb04d}}@media(prefers-reduced-motion:reduce){.p78.retour .p78-go{animation:none}}
