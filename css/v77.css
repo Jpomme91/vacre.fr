@@ -1,0 +1,49 @@
+/* VACRE 7.7 — packs du jour, briquet, favori, visite du Vacre Pet, tirelire, invasion. */
+@layer v52{
+/* packs du jour */
+#v463-shop .v77-vues{display:flex!important;flex-direction:column!important;gap:2px!important;width:100%!important;margin:10px 0 12px!important}
+#v463-shop .v77-vues button{width:100%!important;min-height:44px!important;margin:0!important;padding:8px 10px!important;border:0!important;border-radius:12px!important;background:none!important;color:var(--texte)!important;font-size:16px!important;font-weight:800!important;line-height:1.3!important;text-transform:none!important;text-decoration:underline!important;text-decoration-color:var(--trait)!important;text-decoration-thickness:2px!important;text-underline-offset:5px!important;cursor:pointer!important;opacity:1!important}
+#v463-shop .v77-vues button:disabled{color:var(--doux)!important;text-decoration:none!important;cursor:default!important}
+#v463-shop .v77-vues button[aria-expanded=true]{background:var(--fond-creme)!important;text-decoration:none!important}
+#v463-shop .v77-cartes{list-style:none!important;width:100%!important;max-height:330px!important;overflow-y:auto!important;overscroll-behavior:contain!important;margin:0 0 14px!important;padding:0!important;text-align:left!important;border-top:1px solid var(--trait)!important}#v463-shop .v77-cartes[hidden]{display:none!important}
+#v463-shop .v77-cartes li{display:grid!important;grid-template-columns:34px minmax(0,1fr) auto!important;align-items:center!important;gap:8px!important;margin:0!important;padding:9px 4px!important;border-bottom:1px solid var(--trait)!important;color:var(--texte)!important;font-size:16px!important}
+#v463-shop .v77-cartes b{font-size:23px!important;font-weight:400!important;text-align:center!important;line-height:1!important}#v463-shop .v77-cartes span{font-weight:800!important;line-height:1.25!important;overflow-wrap:anywhere!important;hyphens:auto!important}
+#v463-shop .v77-cartes small{font-size:15px!important;color:var(--doux)!important;white-space:nowrap!important}#v463-shop .v77-cartes .neuve small{padding:3px 8px!important;border-radius:7px!important;background:var(--fond-jaune)!important;color:var(--encre)!important;font-weight:800!important}
+/* briquet */
+.v77-mode .v49-holder{display:none!important}.v77-feu[hidden]{display:none!important}
+.v77-feu{width:min(620px,100%)!important;margin:0 auto!important;display:flex!important;flex-direction:column!important;align-items:center!important}
+.v77-feu canvas{display:block!important;touch-action:none!important;cursor:grab!important;outline:0!important;-webkit-tap-highlight-color:transparent!important;user-select:none!important;-webkit-user-select:none!important}.v77-feu canvas:active{cursor:grabbing!important}.v77-feu.clavier canvas:focus-visible{outline:3px solid #f3da63!important;outline-offset:2px!important;border-radius:14px!important}
+#v28-overlay .v77-un{min-height:44px!important;margin:0!important;padding:8px 12px!important;border:0!important;background:none!important;color:#f6efdc!important;font:800 16px Nunito,system-ui,sans-serif!important;text-decoration:underline!important;text-underline-offset:4px!important;text-transform:none!important;cursor:pointer!important}#v28-overlay .v77-un[hidden]{display:none!important}
+}
+@layer v52{
+/* invasion */
+.v75-tirage{grid-template-columns:repeat(4,1fr)!important}@media(max-width:560px){.v75-tirage{grid-template-columns:1fr 1fr!important}.v75-jeu{height:128px!important}}
+.v77-terrain{background:#8bbfeb!important}.v77-ciel{margin:0 auto!important}
+}
+@layer v52{
+/* favori */
+#collection .v77-bande{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;max-width:100%!important;min-height:44px!important;margin:10px auto 0!important;padding:6px 14px!important;border:0!important;background:none!important;color:inherit!important;font:800 16px/1.25 Nunito,system-ui,sans-serif!important;text-transform:none!important;cursor:pointer!important;opacity:1!important}#collection .v77-bande[hidden]{display:none!important}#collection .v77-bande:disabled{cursor:default!important;font-weight:700!important}
+.v77-bande svg,.v77-coeur svg{width:20px!important;height:20px!important;flex:none!important;fill:#e4505c!important}.v77-bande:disabled svg{fill:none!important;stroke:currentColor!important;stroke-width:2.2!important}
+#collection #collection-grid .v77-coeur{display:flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;line-height:1.2!important}#collection #collection-grid .v77-coeur:not([aria-pressed=true]) svg{fill:none!important;stroke:currentColor!important;stroke-width:2.4!important}
+#collection #collection-grid .collection-card.v77-aime>strong:before{content:""!important;display:inline-block!important;width:15px!important;height:14px!important;margin-right:6px!important;vertical-align:-1px!important;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='2 3 20 18'%3E%3Cpath d='M12 20.5C5 15.6 2.5 12.2 2.5 8.6A4.9 4.9 0 0 1 12 6.8a4.9 4.9 0 0 1 9.5 1.8c0 3.6-2.5 7-9.5 11.9Z' fill='%23d8323f'/%3E%3C/svg%3E") center/contain no-repeat!important}
+.v77-favori{margin:0 0 26px!important}.v77-favori:empty{display:none!important}.v77-favori h4,.v77-titre{margin:0 0 12px!important;font-size:18px!important;font-weight:900!important;letter-spacing:-.02em!important;text-transform:none!important;color:var(--texte)!important}
+.v77-favori .p52-carte{position:relative!important;width:210px!important;max-width:210px!important;flex:none!important}.v77-favori .p52-carte>svg{position:absolute!important;top:-15px!important;right:-15px!important;width:42px!important;height:42px!important;fill:#e4505c!important;stroke:#fbf8ee!important;stroke-width:2!important}
+}
+@layer v52{
+/* visite du Vacre Pet */
+.v77-visite{height:clamp(300px,46vh,390px)!important;margin:0!important}.v77-visite-mot{margin:14px 0 0!important;font-size:17px!important;line-height:1.45!important;color:var(--texte)!important}.v77-visite.mort .c66-corps{bottom:52%!important;height:41%!important;opacity:.86}.v77-visite.libre .c66-corps{bottom:31%!important;height:36%!important}
+#amis .s54-fiche .v77-saluer.v77-saluer{min-height:50px!important;margin:14px 0 0!important;padding:10px 22px!important;border:0!important;border-radius:14px!important;background:var(--fond-jaune)!important;color:var(--encre)!important;font-size:17px!important;font-weight:900!important;cursor:pointer!important}
+@media(max-width:560px){.v77-visite .c66-corps{margin-left:-145px!important}.v77-visite .c66-bulle{left:calc(50% + 34px)!important;max-width:calc(50% - 44px)!important;font-size:15px!important}}
+}
+@layer v52{
+/* tirelire */
+.v77-tire{border-top:1px solid var(--trait)!important;padding:22px 0!important}.v77-tire[hidden],.v77-lot[hidden]{display:none!important}
+.v77-cochon{position:relative!important;max-width:300px!important;margin:4px auto 6px!important}.v77-cochon svg{display:block!important;width:100%!important;height:auto!important;overflow:visible!important}
+.v77-corps{transform-box:fill-box;transform-origin:50% 100%}.v77-plein{transform:translateY(calc(180px - 142px*var(--v,0)));transition:transform .7s cubic-bezier(.3,.8,.3,1)!important}
+.v77-fissures path{opacity:0}.v77-cochon[data-coups="1"] .v77-fissures path:nth-child(1),.v77-cochon[data-coups="2"] .v77-fissures path:nth-child(-n+2),.v77-cochon[data-coups="3"] .v77-fissures path{opacity:1}
+.v77-cochon.casse svg{opacity:0;transition:opacity .12s!important}
+.v77-pieces{position:absolute!important;left:51%!important;top:45%!important;pointer-events:none!important}.v77-pieces i{position:absolute!important;width:16px!important;height:16px!important;margin:-8px!important;border-radius:50%!important;background:#f3da63!important;border:3px solid #292719!important;box-sizing:border-box!important}.v77-pieces i.tesson{width:24px!important;height:20px!important;border-radius:3px 12px 4px 8px!important;background:#f2a3b3!important}
+#v34-bank .v77-tire p{margin:0 0 14px!important;font-size:16px!important;line-height:1.45!important;color:var(--doux)!important}#v34-bank .v77-tire .v77-lot{padding:12px 16px!important;border-radius:14px!important;background:var(--fond-jaune)!important;color:var(--encre)!important;font-size:18px!important;font-weight:900!important}
+#v34-bank .v77-tire .b52-or{width:100%!important;min-height:50px!important}#v34-bank .v77-tire .b52-or:disabled{opacity:.5!important;cursor:default!important}
+@media(max-width:900px){.v77-tire{order:2!important}}
+}

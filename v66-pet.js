@@ -14,6 +14,23 @@ const client=()=>typeof supabaseClient!=='undefined'?supabaseClient:window.supab
 const surPage=()=>document.body.dataset.v2Page==='vacre-pet';
 async function rpc(a,d={}){const {data,error}=await client().rpc('vacre_pet_action',{p_action:a,p_data:d});if(error)throw error;derniere=Date.now();return data}
 
+/* ---------- Rendre visite au compagnon d'un autre : on regarde, on le salue, rien ne change chez lui ---------- */
+const VISITE={curieux:['T’es qui, toi ?','C’est comment, chez toi ?','Tu viens d’où ?'],calme:['Entre, installe-toi.','Pas de bruit, c’est parfait.'],joueur:['Tu viens jouer ?','Un invité ! Enfin !'],timide:['Oh… bonjour.','Je me cache derrière la lampe.'],tetu:['J’ai pas dit que tu pouvais entrer.','Touche pas à mon tapis.'],affectueux:['Un câlin, même si je te connais pas ?','Reviens quand tu veux !']};
+window.v66Visite=(zone,p,hote)=>{
+ const s=el('div','c66-scene v77-visite'),d=el('div','c66-decor'),c=el('div','c66-corps'),f=el('div','c66-fx'),b=el('div','c66-bulle'),bas=el('p','v77-visite-mot'),oeuf=p.stage==='egg',parti=p.stage==='dead'||p.stage==='abandoned';
+ s.dataset.moment=moment();d.innerHTML=parti?jardin(p.stage==='dead'):chambre();if(!parti)portrait(d,p,oeuf);s.append(d,c,f,b);
+ const faim=p.hunger<25,dort=p.energy<12&&!p.disease;
+ const poser=q=>{c.innerHTML=oeuf?P.egg():P.creature({...p,pose:q||(dort?'dort':''),sale:p.hygiene<25,eyes:p.energy<25&&p.eyes!=='etoiles'?'endormis':p.eyes})};
+ const parler=t=>{b.textContent=t.replace(/ ([!?…])/g,'\u00a0$1');b.hidden=!t};
+ if(parti){s.classList.add(p.stage==='dead'?'mort':'libre');b.hidden=true;c.innerHTML=P.creature({...p,disease:null,fun:90,pose:p.stage==='dead'?'joie':''})}
+ else{poser();parler(oeuf?'':p.disease?'Je suis malade… préviens '+hote+'.':dort?'Zzz…':faim?'Dis à '+hote+' que j’ai faim.':alea(VISITE[p.temperament]||VISITE.curieux))}
+ const j=jours(Date.parse(p.hatch_at),Date.now());bas.append(el('strong',null,p.name),oeuf?' est encore dans son œuf.':p.stage==='dead'?' n’est plus là.':p.stage==='abandoned'?' est parti explorer le monde.':', niveau '+p.level+'. Plutôt '+(HUMEURS[p.temperament]||'curieux')+', '+(j<1?'né aujourd’hui':j===1?'né hier':'né il y a '+j+' jours')+'.');
+ zone.replaceChildren(s,bas);if(parti||oeuf)return;
+ let pris=false;const saluer=bouton('v77-saluer','faire une caresse',async()=>{if(pris)return;pris=true;poser('joie');parler(alea(['Ça chatouille !','Encore !','T’es sympa, toi.','Hihi.']));
+  if(!calme.matches){c.animate([{transform:'none'},{transform:'translateY(-22px) scale(.97,1.04)'},{transform:'none'}],{duration:420,iterations:2,easing:'ease-in-out'});for(let i=0;i<5;i++){const h=el('div','c66-objet coeur');h.innerHTML=svg('0 0 48 48',GESTES.find(g=>g[0]==='cuddle')[4]);f.append(h);const x=(Math.random()-.5)*170;h.animate([{transform:`translate(${x*.6}px,20px) scale(.3)`,opacity:0},{transform:`translate(${x}px,-50px)`,opacity:1,offset:.3},{transform:`translate(${x*1.2}px,-150px) scale(.9)`,opacity:0}],{duration:1300+i*90,easing:'ease-out',fill:'both'}).finished.then(()=>h.remove(),()=>{})}}
+  await dodo(1900);poser();pris=false});zone.append(saluer);c.onclick=()=>saluer.click();
+};
+
 /* ---------- Ce que l'on peut faire ---------- */
 const GESTES=[
  ['feed','nourrir','hunger','faim',plein('M24 14C17 9 7 13 8 24 9 36 17 43 24 40 31 43 39 36 40 24 41 13 31 9 24 14Z','#e2574c',3)+trait('M24 14C24 9 26 6 30 4',3)+'<path d="M26 9C30 4 36 5 38 7 35 12 30 12 26 9Z" fill="#7ab55c"/>'+trait('M14 22C14 19 16 17 19 17',3,'#ffd0c8')],
@@ -53,7 +70,7 @@ function fenetre(){
  <path d="M36 190V96A64 64 0 0 1 164 96V190Z" fill="none" stroke="${INK}" stroke-width="4"/><path d="M100 32V190M36 118H164" stroke="${INK}" stroke-width="11"/><path d="M100 34V188M38 118H162" stroke="#fff8e6" stroke-width="5"/>
  ${plein('M12 20C44 32 48 74 30 118 26 150 28 176 24 204H6V20Z','#d9634f',4)}${plein('M188 20C156 32 152 74 170 118 174 150 172 176 176 204H194V20Z','#d9634f',4)}${trait('M20 40C28 60 26 90 18 118M180 40C172 60 174 90 182 118',3,'#b4473a')}
  ${trait('M0 18H200',8)}${trait('M4 18H196',2.5,'#e9b64a')}<rect x="16" y="196" width="168" height="15" rx="4" fill="#fff8e6" stroke="${INK}" stroke-width="4"/>`,'c66-fenetre')}
-const cadre=()=>{const v=P.visage(pet?.shape||look?.shape);return svg('0 0 190 210',`<rect x="22" y="14" width="98" height="98" rx="6" fill="#b98146" stroke="${INK}" stroke-width="5"/><rect x="35" y="27" width="72" height="72" fill="#cfe3e0" stroke="${INK}" stroke-width="3.5"/><g class="c66-portrait"></g>
+const cadre=()=>{return svg('0 0 190 210',`<rect x="22" y="14" width="98" height="98" rx="6" fill="#b98146" stroke="${INK}" stroke-width="5"/><rect x="35" y="27" width="72" height="72" fill="#cfe3e0" stroke="${INK}" stroke-width="3.5"/><g class="c66-portrait"></g>
  <rect x="6" y="176" width="178" height="13" rx="4" fill="#b98146" stroke="${INK}" stroke-width="4"/>${trait('M30 190V206M160 190V206',5)}
  ${plein('M22 176V134H36V176Z','#4d8bb8',3.5)}${plein('M36 176V126H48V176Z','#e9b64a',3.5)}${plein('M48 176V140H64V176Z','#d9634f',3.5)}${plein('M67 176L79 137 91 141 80 176Z','#7ab08a',3.5)}
  ${plein('M124 176L120 150H164L160 176Z','#d98a5a',3.5)}${plein('M142 150C126 146 120 130 122 118 136 122 143 134 142 150ZM142 150C140 130 148 114 162 110 166 128 158 146 142 150Z','#6fa568',3.5)}`,'c66-etagere')};
@@ -78,14 +95,16 @@ let bulleT=0;const dire=(t,ms=0)=>{clearTimeout(bulleT);bulle.textContent=t||'';
 const note=(t,mal)=>{etat.textContent=t||'';etat.classList.toggle('mal',!!mal)};
 const bas=()=>GESTES.map(g=>[g[2],pet[g[2]]]).filter(x=>x[1]<25).sort((a,b)=>a[1]-b[1])[0];
 function humeur(){if(!pet||pet.stage!=='alive')return '';if(pet.disease)return 'Je me sens pas bien…';const b=bas();return b?alea(BESOINS[b[0]]):alea(BONJOUR[pet.temperament]||BONJOUR.curieux)}
+/* Le petit cadre au mur. */
+function portrait(ou,qui,oeuf){
+ const g=ou.querySelector('.c66-portrait');if(!g)return;const v=P.visage(qui.shape),q=document.createElementNS('http://www.w3.org/2000/svg','svg');for(const [k,x] of [['x','36.5'],['y','28.5'],['width','69'],['height','69'],['viewBox',oeuf?'20 28 200 212':`40 ${v.face-78} 160 160`]])q.setAttribute(k,x);
+ q.innerHTML=(oeuf?P.egg():P.creature({...qui,disease:null,fun:90,equipped:[]})).replace(/^<svg[^>]*>|<\/svg>$/g,'');g.replaceChildren(q)}
 function dessiner(){
  if(mode==='vie')corps.innerHTML=P.creature({...pet,pose:pose||(pet.energy<12&&!pet.disease?'dort':''),sale:pet.hygiene<25,eyes:pet.energy<25&&pet.eyes!=='etoiles'?'endormis':pet.eyes});
  else if(mode==='oeuf')corps.innerHTML=P.egg();
  else if(mode==='parti')corps.innerHTML=P.creature({...pet,disease:null,fun:90,pose:pet.stage==='dead'?'joie':''});
  else if(mode==='creer')corps.innerHTML=P.creature({...look,equipped:[]});
- const g=decor.querySelector('.c66-portrait'),qui=mode==='creer'?look:pet;
- if(g){const v=P.visage(qui.shape),q=document.createElementNS('http://www.w3.org/2000/svg','svg');q.setAttribute('x','36.5');q.setAttribute('y','28.5');q.setAttribute('width','69');q.setAttribute('height','69');q.setAttribute('viewBox',`40 ${v.face-78} 160 160`);
-  if(mode==='oeuf')q.setAttribute('viewBox','20 28 200 212');q.innerHTML=(mode==='oeuf'?P.egg():P.creature({...qui,disease:null,fun:90,equipped:[]})).replace(/^<svg[^>]*>|<\/svg>$/g,'');g.replaceChildren(q)}
+ portrait(decor,mode==='creer'?look:pet,mode==='oeuf');
 }
 function monter(m){ // change d'écran
  mode=m;racine.dataset.mode=m;fx.replaceChildren();note('');const parti=m==='parti';scene.classList.toggle('mort',parti&&pet.stage==='dead');scene.classList.toggle('libre',parti&&pet.stage!=='dead');scene.dataset.moment=moment();

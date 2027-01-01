@@ -53,22 +53,23 @@ async function commencer(genre,arg,prixCarte){
  }catch(x){alert(x.message)}finally{occupe=false}
 }
 /* ---------- 2. Le tirage ---------- */
-const JEUX=[['combat','le combat','h1'],['shifumi','le shifumi','o2'],['course','la course','v1']];
+const JEUX=[['combat','le combat','h1'],['shifumi','le shifumi','o2'],['course','la course','v1'],['invasion','l’invasion','o1']];
 async function tirage(s){
- const c=cadre('le fisc choisit le jeu'),d=el('div','v75-tirage'),T=JEUX.map(([k,n,i])=>{const t=el('div','v75-jeu');t.append(pixel(i,k==='shifumi'?5:3.4),el('b',null,n));d.append(t);return t}),dit=el('p','v75-note','');dit.setAttribute('role','status');c.append(d,dit);
- const but=Math.max(0,JEUX.findIndex(j=>j[0]===s.jeu)),n=calme.matches?0:12+but;
- for(let i=0;i<=n;i++){const k=calme.matches?but:i%3;T.forEach((t,j)=>t.classList.toggle('ici',j===k));await dodo(60+Math.pow(i/Math.max(1,n),3)*260)}
+ const c=cadre('le fisc choisit le jeu'),d=el('div','v75-tirage'),T=JEUX.map(([k,n,i])=>{const t=el('div','v75-jeu');t.append(pixel(i,i[0]==='o'?5:3.4),el('b',null,n));d.append(t);return t}),dit=el('p','v75-note','');dit.setAttribute('role','status');c.append(d,dit);
+ const but=Math.max(0,JEUX.findIndex(j=>j[0]===s.jeu)),n=calme.matches?0:JEUX.length*3+but;
+ for(let i=0;i<=n;i++){const k=calme.matches?but:i%JEUX.length;T.forEach((t,j)=>t.classList.toggle('ici',j===k));await dodo(60+Math.pow(i/Math.max(1,n),3)*260)}
  T[but].classList.add('choisi');dit.textContent='Ce sera '+JEUX[but][1]+' !';await dodo(1100);
 }
 /* ---------- 3. La règle, puis le jeu ---------- */
 function reprendre(s,neuf){
  const jeu=s.jeu||'combat',lance=jeu==='combat'?s.turns>0:s.partie&&Object.keys(s.partie).length>0,n=30;
  if(jeu==='combat'&&lance){combat(s);return}
- const c=cadre(jeu==='combat'?'le combat':jeu==='shifumi'?'shifumi':'la course');
+ const c=cadre(jeu==='combat'?'le combat':jeu==='shifumi'?'shifumi':jeu==='invasion'?'l’invasion':'la course');
  if(jeu==='combat')c.append(decor(pixel('v1',5),pixel('h1',5),bulle('Tu vas payer.')),el('p','v75-regle','Fais tomber l’huissier à zéro avant lui. Chaque carte jouée est perdue, mais si tu gagnes, tu récupères les siennes.'));
  else if(s.jeu==='shifumi'){if(lance){shifumi(s);return}c.append(decor(pixel('h1',5),bulle('Pierre, feuille ou ciseaux ?')),el('p','v75-regle','Le premier à 3 manches gagne. En cas d’égalité, on rejoue.'))}
+ else if(jeu==='invasion')c.append(decor(pixel('h1',3.4),pixel('h2',3.4),pixel('h1',3.4),bulle('On vient pour les impôts.')),el('p','v75-regle','Repousse 24 huissiers à coups de pièces, avant qu’ils arrivent en bas. Évite leurs feuilles d’impôt. '+(lance?'Tu as quitté la partie : c’est ton dernier essai, avec une seule vie.':'Tu as 3 vies.')),el('p','v75-note','Glisse le doigt pour bouger et tirer. Au clavier\u00a0: les flèches et la barre espace.'));
  else c.append(decor(pixel('v1',5),pixel('h1',5),bulle('Paye, paye, paye !')),el('p','v75-regle','Saute par-dessus '+n+' huissiers. '+(lance?'Tu as quitté la course : c’est ton dernier essai, sans erreur possible.':'Tu as droit à une erreur, pas deux.')),el('p','v75-note','Touche l’écran, ou la barre espace, pour sauter.'));
- const B=[[lance?'reprendre':'c’est parti',()=>jeu==='combat'?combat(s):jeu==='shifumi'?shifumi(s):course(s),'fort']];if(!lance)B.push(['payer l’impôt : '+U(s.tax),payer]);if(!neuf)B.push(['plus tard',fermer]);
+ const B=[[lance?'reprendre':'c’est parti',()=>jeu==='combat'?combat(s):jeu==='shifumi'?shifumi(s):jeu==='invasion'?invasion(s):course(s),'fort']];if(!lance)B.push(['payer l’impôt : '+U(s.tax),payer]);if(!neuf)B.push(['plus tard',fermer]);
  c.append(boutons(...B));c.querySelector('.fort').focus({preventScroll:true});
 }
 async function payer(){occupe=true;try{const d=await rpc('vacre_39_fight_abandon');const c=cadre('impôt payé');c.append(decor(pixel('h1',5),bulle('Merci bien.')),el('p','v75-regle','Tu as payé '+U(d.tax)+' d’impôt et reçu ton achat.'),boutons(['fermer',fermer,'fort']));rafraichir()}catch(e){erreur(e)}finally{occupe=false}}
@@ -143,6 +144,64 @@ async function course(){
  function tour(m){if(fini&&vies<=0)return;const dt=Math.min(60,m-avant);avant=m;if(!enPause&&!fini){t+=Math.max(0,dt);juger();if(fini)return;if(t>=FIN){fini=true;t=FIN;dessin();dodo(600).then(envoyer);return}}dessin();image_=requestAnimationFrame(tour)}
  window.v75Course={O,get t(){return t},sauter:()=>sauter(),get sauts(){return sauts}};
  avant=performance.now();image_=requestAnimationFrame(tour);
+}
+
+/* ---------- L'invasion ---------- */
+/* Une image = 20 ms, tout en nombres entiers : le serveur rejoue exactement la même partie (vacre_77_invasion_rejouer). */
+function regleInvasion(F,vies){
+ const e={n:0,fx:20,fy:26,s:1,pas:0,suivant:16,viv:Array(24).fill(true),reste:24,bas:3,pieces:[],feuilles:[],fi:0,der:-99,px:184,inv:0,touches:0,fin:null,evts:[]};
+ e.avance=(px,tir)=>{
+  e.evts.length=0;const n=++e.n;px=Math.max(0,Math.min(368,Math.round(px)));px=Math.max(e.px-9,Math.min(e.px+9,px));e.px=px;
+  if(n>=e.suivant){if((e.s===1&&e.fx+6>140)||(e.s===-1&&e.fx-6<8)){e.s=-e.s;e.fy+=14}else e.fx+=6*e.s;e.pas++;e.suivant=n+Math.max(4,16-Math.floor(e.pas/12));if(e.fy+e.bas*46+42>=394){e.fin='sol';return false}}
+  let tire=false;if(tir&&n-e.der>=20){tire=true;e.der=n;e.pieces.push([px+16,396])}
+  const P=[];for(const [x,y] of e.pieces){const z=y-10;if(z<0)continue;const a=x-e.fx+3,b=z-e.fy;let q=-1;if(a>=0&&b>=0){const c=Math.floor(a/44),r=Math.floor(b/46);if(c<6&&r<4&&a%44<38&&b%46<42&&e.viv[r*6+c])q=r*6+c}
+   if(q>=0){e.viv[q]=false;e.reste--;e.evts.push(['mort',e.fx+q%6*44+16,e.fy+Math.floor(q/6)*46+20]);if(!e.reste){e.fin='gagne';e.pieces=[];return tire}while(!e.viv.slice(e.bas*6,e.bas*6+6).some(Boolean))e.bas--}else P.push([x,z])}e.pieces=P;
+  if(e.fi<F.length&&F[e.fi][0]===n){for(let i=0;i<6;i++){const c=(F[e.fi][1]+i)%6;let r=3;while(r>=0&&!e.viv[r*6+c])r--;if(r>=0){e.feuilles.push([e.fx+c*44+16,e.fy+r*46+30]);e.evts.push(['lance',r*6+c]);break}}e.fi++}
+  const G=[];for(const [x,y] of e.feuilles){const z=y+4;if(z>420)continue;if(z>=378&&n>=e.inv&&Math.abs(x-px-16)<22){e.touches++;e.inv=n+50;e.evts.push(['touche']);if(e.touches>=vies){e.fin='touche';e.feuilles=G;return tire}continue}G.push([x,z])}e.feuilles=G;return tire};
+ return e;
+}
+window.v77Regle=regleInvasion;
+async function invasion(){
+ occupe=true;let D;try{D=await rpc('vacre_77_invasion_depart')}catch(e){erreur(e);occupe=false;return}occupe=false;
+ if(D.status==='lost'){fin(false,Number(D.tax),'Tu as quitté la partie deux fois.');return}
+ const c=cadre('l’invasion'),J=regleInvasion(D.f,D.vies),L=400,H=460,traceX=[],traceT=[];
+ const haut=el('div','v75-haut'),compte=el('b',null,'24 restants'),jauge=el('span','v75-jauge'),reste=el('span',null,'');jauge.append(el('i'));haut.append(compte,jauge,reste);
+ const vie=()=>{const v=D.vies-J.touches;reste.textContent=v>1?v+' vies':v===1?'dernière vie':'touché';reste.classList.toggle('chaud',v<2)};vie();
+ const cv=el('canvas','v75-piste v77-ciel');cv.setAttribute('role','img');cv.setAttribute('aria-label','Invasion : glisse le doigt pour bouger et tirer, ou les flèches et la barre espace');cv.tabIndex=0;const pause=el('p','v75-pause','En pause. Touche pour reprendre.');pause.hidden=true;const B=el('div','v75-boite v77-terrain');B.append(cv,pause);c.append(haut,B);cv.focus({preventScroll:true});
+ const x=cv.getContext('2d');let ech=1;const taille=()=>{const l=Math.min(B.clientWidth||340,Math.max(240,(innerHeight-150)*L/H));cv.style.setProperty('width',Math.round(l)+'px','important');cv.style.height=Math.round(l*H/L)+'px';const r=Math.min(3,devicePixelRatio||1);cv.width=Math.round(l*r);cv.height=Math.round(l*H/L*r);ech=cv.width/L};taille();const ro=new ResizeObserver(taille);ro.observe(B);
+ let cible=184,tirer=false,dx=null,touche=new Set(),acc=0,avant=performance.now(),image_=0,arrete=false,enPause=false,eclats=[],aie=-999,mots=null,pret=J.n;
+ B.addEventListener('pointerdown',e=>{e.preventDefault();if(enPause){enPause=false;pause.hidden=true;avant=performance.now();return}try{B.setPointerCapture(e.pointerId)}catch(_){}dx=[e.clientX,J.px];cible=J.px;tirer=true});
+ B.addEventListener('pointermove',e=>{if(!dx)return;const k=L/(cv.clientWidth||L);cible=Math.max(0,Math.min(368,dx[1]+(e.clientX-dx[0])*k*1.25));if(cible===0||cible===368)dx=[e.clientX,cible]});
+ const lache=()=>{dx=null;tirer=false;cible=J.px};B.addEventListener('pointerup',lache);B.addEventListener('pointercancel',lache);
+ const clavier=e=>{const d=e.type==='keydown';if(!/^(Arrow(Left|Right|Up)| |q|d|a)$/i.test(e.key))return;e.preventDefault();if(d&&enPause){enPause=false;pause.hidden=true;avant=performance.now()}d?touche.add(e.key.toLowerCase()):touche.delete(e.key.toLowerCase())};
+ boite.addEventListener('keydown',clavier);boite.addEventListener('keyup',clavier);
+ const cache_=()=>{if(document.hidden&&!arrete){enPause=true;pause.hidden=false;lache();touche.clear()}};document.addEventListener('visibilitychange',cache_);
+ arret=()=>{arrete=true;cancelAnimationFrame(image_);ro.disconnect();boite.removeEventListener('keydown',clavier);boite.removeEventListener('keyup',clavier);document.removeEventListener('visibilitychange',cache_)};
+ const g=(...k)=>k.some(q=>touche.has(q));
+ function pas(){
+  if(g('arrowleft','q','a'))cible=J.px-8;else if(g('arrowright','d'))cible=J.px+8;else if(!dx)cible=J.px;
+  const t=J.avance(cible,tirer||g(' ','arrowup'));traceX.push(J.px);if(t)traceT.push(J.n);
+  for(const e of J.evts){if(e[0]==='mort'){for(let i=0;i<10;i++)eclats.push({x:e[1],y:e[2],vx:(Math.random()-.5)*5,vy:-Math.random()*5,t:0,c:['#25262c','#a93239','#fff','#f3da63'][i%4]})}else if(e[0]==='touche'){aie=J.n;vie();navigator.vibrate?.(40)}else if(Math.random()<.34)mots=[e[1],J.n]}
+  if(J.evts.some(e=>e[0]==='mort')){compte.textContent=J.reste+' restant'+(J.reste>1?'s':'');jauge.firstChild.style.transform='scaleX('+(24-J.reste)/24+')'}
+ }
+ const bloc=(f,a,b,l,h)=>{x.fillStyle=f;x.fillRect(Math.round(a),Math.round(b),Math.round(l),Math.round(h))};
+ const mot=(s,a,b)=>{x.font='900 15px Nunito,system-ui,sans-serif';const l=x.measureText(s).width+14,q=Math.max(4,Math.min(L-l-4,a-l/2));bloc('#273d52',q-3,b-27,l+6,28);bloc('#fff',q,b-24,l,22);x.fillStyle='#182a36';x.textAlign='center';x.textBaseline='middle';x.fillText(s,q+l/2,b-12);x.textAlign='start'};
+ function dessin(){
+  const sec=J.n-aie<16&&!calme.matches?Math.sin(J.n*2)*4:0;x.setTransform(ech,0,0,ech,sec*ech,0);x.imageSmoothingEnabled=false;
+  bloc('#8bbfeb',-6,0,L+12,H);for(const [a,b,l] of [[24,40,70],[250,86,92],[120,178,60],[300,250,70],[30,286,84]]){const q=((a-J.n*.12)%(L+120)+L+120)%(L+120)-100;bloc('#a5cff0',q,b,l,12);bloc('#a5cff0',q+14,b-10,l-34,12)}
+  for(let i=0;i<7;i++)bloc(i%2?'#a9cdea':'#93bbdd',i*62-10,H-30-(i*37%50)-36,56,120);bloc('#7cba76',-6,H-28,L+12,7);bloc('#b5c985',-6,H-21,L+12,30);for(let i=0;i<9;i++)bloc('#9db56e',i*48+8,H-13+i%2*5,18,3);
+  const im=IM[J.pas%2?'h1':'h2']();for(let q=0;q<24;q++)if(J.viv[q])x.drawImage(im,J.fx+q%6*44,J.fy+Math.floor(q/6)*46,32,44);
+  const o=IM.o1();for(const [a,b] of J.feuilles)x.drawImage(o,a-14,b,28,24);
+  for(const [a,b] of J.pieces){bloc('#b98a35',a-5,b-5,10,10);bloc('#f3da63',a-4,b-6,8,10);bloc('#fff6c8',a-3,b-5,2,6)}
+  if(!(J.n<J.inv&&J.n%8<4))x.drawImage(IM[traceX.length>1&&traceX[traceX.length-1]!==traceX[traceX.length-2]&&J.n%12<6?'v2':'v1'](),J.px-2,H-28-40,32,42);
+  for(const p of eclats)bloc(p.c,p.x,p.y,5,5);
+  if(mots&&J.n-mots[1]<45&&J.viv[mots[0]])mot('Paye !',J.fx+mots[0]%6*44+16,J.fy+Math.floor(mots[0]/6)*46-2);if(J.n-aie<40)mot('Aïe !',J.px+16,H-72);
+  if(J.n<90&&!traceT.length)mot('glisse pour bouger et lancer tes pièces',L/2,H-100);
+ }
+ function tour(m){if(arrete)return;const dt=Math.min(90,m-avant);avant=m;if(!enPause){acc+=dt;while(acc>=20&&!J.fin){acc-=20;pas();for(const p of eclats){p.t++;p.vy+=.35;p.x+=p.vx;p.y+=p.vy}eclats=eclats.filter(p=>p.t<40)}}dessin();if(J.fin){arrete=true;dodo(800).then(envoyer);return}image_=requestAnimationFrame(tour)}
+ async function envoyer(){const pourquoi=J.fin;arret?.();arret=null;for(let k=0;;k++){try{const r=await rpc('vacre_77_invasion_fin',{p_x:traceX,p_t:traceT});fin(r.status==='won',Number(r.tax),r.status==='won'?(r.touches?'Tous les huissiers sont repartis avec ta monnaie.':'Pas une seule feuille d’impôt ne t’a touché.'):pourquoi==='sol'?'Les huissiers sont arrivés jusqu’à toi.':r.reste+' huissier'+(r.reste>1?'s':'')+' encore debout.');return}catch(e){if(k>=2){const c=cadre('l’invasion');c.append(el('p','v75-regle','Le résultat n’est pas parti : '+e.message),boutons(['réessayer',()=>{J.fin=pourquoi;envoyer()},'fort'],['fermer',fermer]));return}await dodo(900)}}}
+ window.v77Invasion={J,viser:(a,t)=>{dx=[0,0];cible=a;tirer=t}};
+ image_=requestAnimationFrame(tour);
 }
 
 /* ---------- Le combat ---------- */

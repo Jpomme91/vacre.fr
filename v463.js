@@ -65,6 +65,8 @@ function mountShop(){
  }
  return root;
 }
+const combien=n=>{try{return Number(v23Inventory[n]||0)}catch(e){return 0}};
+function ligne(c){const n=combien(c.name),l=element('li',n?'':'neuve'),niv=n?vacreNiv.de(c.name):0;l.append(element('b',null,c.symbol||'✦'),element('span',null,c.name),element('small',null,n?'×'+n+(niv>1?', niveau '+niv:''):'nouvelle'));return l}
 async function refreshShop(force=false){
  const root=mountShop();
  if(!root)return;
@@ -80,7 +82,7 @@ async function refreshShop(force=false){
  fetching=true;
  const uid=currentUser.id;
  try{
-  const {data,error}=await supabaseClient.rpc('vacre_463_daily_packs');
+  const [{data,error}]=await Promise.all([supabaseClient.rpc('vacre_463_daily_packs'),window.v37FetchLevels?.().catch(()=>{}),Object.keys(v23Inventory||{}).length?null:window.v23RefreshInventory?.().catch?.(()=>{})]);
   if(error)throw error;
   if(!currentUser||currentUser.id!==uid){latestDay=null;latestUser=null;return}
   latestDay=String(data.day||day);latestUser=uid;
@@ -93,15 +95,16 @@ async function refreshShop(force=false){
    const title=element('h4',null,pack.title||pack.id);
    const qty=element('strong',null,pack.quantity+' VACRES');
    const desc=element('p',null,'Une sélection quotidienne de '+pack.quantity+' Vacres '+({common:'communs',rare:'rares',epic:'épiques'}[pack.id]||pack.id)+'.');
-   const details=element('details');const summary=element('summary',null,'Voir les cartes du jour');
-   const list=element('ul');for(const c of pack.cards||[])list.append(element('li',null,c.name));
-   details.append(summary,list);
+   const miennes=(pack.cards||[]).filter(c=>combien(c.name)>0),vues=element('div','v77-vues'),list=element('ul','v77-cartes');list.hidden=true;list.id='v77-'+pack.id;
+   const voir=(texte,cartes)=>{const b=element('button','v77-voir',texte);b.type='button';b.setAttribute('aria-expanded','false');b.setAttribute('aria-controls',list.id);b.disabled=!cartes.length;
+    b.addEventListener('click',()=>{const ouvre=b.getAttribute('aria-expanded')!=='true';for(const x of vues.children)x.setAttribute('aria-expanded','false');b.setAttribute('aria-expanded',String(ouvre));list.hidden=!ouvre;if(ouvre)list.replaceChildren(...cartes.map(ligne))});vues.append(b)};
+   voir('voir les cartes déjà obtenues : '+miennes.length+' sur '+(pack.cards||[]).length,miennes);voir('voir toutes les cartes du jour',pack.cards||[]);
    const label=pack.purchased?'déjà acheté aujourd’hui':!pack.purchase_enabled?'indisponible':'acheter pour '+Number(pack.price||0).toLocaleString('fr-FR')+' U';
    const purchase=element('button',null,label);purchase.type='button';
    purchase.disabled=!pack.purchase_enabled;
    purchase.title=pack.purchased?'Reviens après minuit pour acheter ce pack à nouveau':!pack.purchase_enabled?'Sélection indisponible ou toutes les cartes sont déjà au niveau maximum':'Payer exactement '+pack.price+' Urabucks';
    purchase.addEventListener('click',()=>buyDailyPack(pack,purchase));
-   card.append(title,qty,desc,details,purchase);grid.append(card);
+   card.append(title,qty,desc,vues,list,purchase);grid.append(card);
   }
   root.append(grid);
   const status=element('p','v464-daily-status');status.id='v464-daily-status';status.setAttribute('role','status');root.append(status);

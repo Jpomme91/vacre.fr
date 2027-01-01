@@ -127,12 +127,12 @@ async function ouvrir(x,discret){
  if(!discret)page.classList.add('ouverte');
  const retour=bouton('mes amis',fermer,'s54-retour'),corps=el('div');barre=el('div','s54-actions');corps.append(el('p','s54-doux','Chargement…'));fiche.replaceChildren(retour,corps);
  if(!discret&&!large.matches){scrollTo({top:0,behavior:'instant'});fiche.focus({preventScroll:true})}
- const f=await window.v52Fiche(x.id,x.nom).catch(e=>null);if(t!==tour)return;
+ const [f,p]=await Promise.all([window.v52Fiche(x.id,x.nom).catch(e=>null),rpc('vacre_77_pet',{p_user:x.id}).catch(()=>null)]);if(t!==tour)return;if(f)f.pet=p;
  if(!f){corps.replaceChildren(el('p','s54-doux','Ce profil ne répond pas. Réessaie dans un instant.'));return}
  const tete=f.tete||(()=>{const h=el('header','p52-tete'),q=el('div','p52-qui');q.append(el('h3',null,x.nom),el('p',null,'Ce joueur garde son profil privé.'));h.append(window.v52Avatar(x.id),q);return h})();
  const nav=el('div','p52-onglets'),vues={};nav.setAttribute('role','tablist');corps.replaceChildren(tete,barre,nav);actions();
- const faire={vitrine:v=>v.append(f.vitrine),collection:v=>collectionDe(x,v),deck:async v=>{await v41ShowPublicDeck(x.id,v);if(!v.querySelector('.v41-public'))v.append(el('p','s54-doux',x.nom+' ne montre pas son deck.'))},boutique:async v=>{await window.v33Mount?.(v,x.id,false);const h=v.querySelector('h3');if(h)h.textContent='Sa boutique'}};
- const onglets=[];if(f.vitrine)onglets.push('vitrine');if(lien(x.id)==='ami')onglets.push('collection');if(f.vitrine)onglets.push('deck','boutique');
+ const faire={vitrine:v=>v.append(f.vitrine),'vacre pet':v=>window.v66Visite(v,f.pet,x.nom),collection:v=>collectionDe(x,v),deck:async v=>{await v41ShowPublicDeck(x.id,v);if(!v.querySelector('.v41-public'))v.append(el('p','s54-doux',x.nom+' ne montre pas son deck.'))},boutique:async v=>{await window.v33Mount?.(v,x.id,false);const h=v.querySelector('h3');if(h)h.textContent='Sa boutique'}};
+ const onglets=[];if(f.vitrine)onglets.push('vitrine');const pet=f.pet;if(pet)onglets.push('vacre pet');if(lien(x.id)==='ami')onglets.push('collection');if(f.vitrine)onglets.push('deck','boutique');
  montrer=k=>{for(const b of nav.children)b.setAttribute('aria-selected',String(b.dataset.k===k));for(const o in vues)vues[o].hidden=o!==k;if(vues[k]&&!vues[k].dataset.pret){vues[k].dataset.pret='1';faire[k](vues[k])}};
  for(const k of onglets){const b=bouton(k,()=>montrer(k));b.setAttribute('role','tab');b.dataset.k=k;nav.append(b);const v=el('section');v.setAttribute('role','tabpanel');v.hidden=true;vues[k]=v;corps.append(v)}
  nav.hidden=onglets.length<2;if(onglets[0])montrer(onglets[0]);

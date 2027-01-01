@@ -39,10 +39,15 @@ function carte(nom){
  const s=el('b',null,c.symbol),n=el('span',null,typeof vacreBotDisplayName==='function'?vacreBotDisplayName(nom):nom);
  e.append(s,n,el('small',null,typeof rarityText==='function'?rarityText(c.rarity).toLowerCase():''));return e;
 }
-function vitrine(noms,propre){
- const v=el('div','p52-vitrine');for(const n of (noms||[]).slice(0,3))v.append(carte(n));
+/* Le Vacre favori passe devant les trois cartes. */
+function favori(nom,propre){
+ const f=el('div','v77-favori');if(nom){const c=carte(nom);c.insertAdjacentHTML('afterbegin',window.v77Coeur||'');f.append(el('h4',null,propre?'Mon Vacre favori':'Son Vacre favori'),c)}
+ else if(propre){const b=bouton('choisir mon Vacre favori',()=>v2Navigate('collection'),'p52-lien');f.append(b)}return f}
+function vitrine(noms,propre,aime){
+ const tout=el('div');if(aime||propre)tout.append(favori(aime,propre));if(aime&&noms?.length)tout.append(el('h4','v77-titre',propre?'Ma vitrine':'Sa vitrine'));
+ const v=el('div','p52-vitrine');tout.append(v);for(const n of (noms||[]).slice(0,3))v.append(carte(n));
  if(!noms?.length)v.append(el('p','p52-doux',propre?'Choisis trois cartes à montrer dans « modifier mon profil ».':'Ce joueur n’a pas encore choisi ses cartes.'));
- return v;
+ return tout;
 }
 function entete(id,p,o){
  const h=el('header','p52-tete'),t=el('div','p52-qui'),n=el('h3',null,p.username||'Vacre');
@@ -75,7 +80,7 @@ async function mien(){
   const b=bouton(nom,()=>montrer(k));b.setAttribute('role','tab');b.dataset.k=k;nav.append(b);const v=el('section','p52-vue');v.setAttribute('role','tabpanel');v.hidden=true;root.append(v);vues[k]=v;
  }
  function montrer(k){ouvert=k;for(const b of nav.children)b.setAttribute('aria-selected',String(b.dataset.k===k));for(const x in vues)vues[x].hidden=x!==k;if(k==='modifier'&&!vues.modifier.dataset.pret){vues.modifier.dataset.pret='1';modifier(vues.modifier,anniv)}}
- vues.vitrine.append(vitrine(vpOwn?.featured_cards,true));
+ vues.vitrine.append(vitrine(vpOwn?.featured_cards,true,vpOwn?.favori));
  if(deck){vues.deck.append(deck);window.v41Render?.()}
  window.v33Mount?.(vues.boutique,u.id,true);
  historique(vues.historique,tx);
@@ -137,7 +142,7 @@ async function recadrer(fichier,envoyer){
 window.v52Fiche=async(id,nom)=>{
  const [p,act,rk]=await Promise.all([rpc('vacre_profile_view_v28',{p_user:id}),rpc('vacre_361_profile_activity',{p_user:id}).catch(()=>null),rpc('vacre_32_public_rank',{p_user:id}).catch(()=>null),chargerPhotos([id])]);
  if(!p)return {};
- const f={tete:entete(id,p,{rank:rk?rang(Number(rk.owned),Number(rk.total)).name+', '+rk.owned+' cartes sur '+rk.total:'',vu:vuIlYA(act)}),vitrine:vitrine(p.featured_cards)};
+ const f={tete:entete(id,p,{rank:rk?rang(Number(rk.owned),Number(rk.total)).name+', '+rk.owned+' cartes sur '+rk.total:'',vu:vuIlYA(act)}),vitrine:vitrine(p.featured_cards,false,p.favori)};
  if(photos.has(id)){const s=bouton('signaler cette photo',async()=>{s.disabled=true;try{await rpc('vacre_52_photo_report',{p_user:id});s.textContent='photo signalée, merci'}catch(e){s.textContent=e.message}},'s54-lien');f.signaler=s}
  return f;
 };
