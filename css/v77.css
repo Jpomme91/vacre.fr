@@ -47,3 +47,16 @@
 #v34-bank .v77-tire .b52-or{width:100%!important;min-height:50px!important}#v34-bank .v77-tire .b52-or:disabled{opacity:.5!important;cursor:default!important}
 @media(max-width:900px){.v77-tire{order:2!important}}
 }
+/* machine à pince */
+#casino:not([data-table=pince])>.p78{display:none}#casino[data-table=pince]>:is(.v50-table,.v50-panneau,.v50-bas,.r52,.m58){display:none}#casino[data-table=pince]>.p78>.v50-bas{display:block}
+.p78-meuble{width:min(100%,480px);margin:0 auto;box-sizing:border-box;padding:16px 18px 20px;border:5px solid #25282a;border-radius:30px 30px 18px 18px;background:#e0524f}
+.p78-fronton{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0 6px 12px;color:#fffdf6;font-size:26px;font-weight:900;letter-spacing:-.02em}.p78-fronton span{font-size:18px;color:#ffe58a;letter-spacing:0}
+.p78-vitre{display:block;width:100%;aspect-ratio:400/430;border:5px solid #25282a;border-radius:16px;box-sizing:border-box;background:#1f5b5a}
+.p78 .p78-dit{margin:12px 0;min-height:48px;display:grid;place-items:center;padding:8px 14px;box-sizing:border-box;border-radius:12px;background:#fbf8ee;color:#25282a;font-size:17px;font-weight:800;line-height:1.25;text-align:center}.p78.gagne .p78-dit{background:#f3da63}
+.p78-bord{display:flex;align-items:center;gap:16px}
+.p78-manche{position:relative;flex:1;height:76px;border:5px solid #25282a;border-radius:22px;background:linear-gradient(#25282a,#25282a) 50% 50%/62% 10px no-repeat,#b93a3c;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}.p78-manche:active{cursor:grabbing}.p78-manche:focus-visible{outline:3px solid #f3da63;outline-offset:3px}.p78-manche.bloque{opacity:.6}
+.p78-manche i{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px;border:5px solid #25282a;border-radius:50%;box-sizing:border-box;background:radial-gradient(circle at 34% 30%,#fff9 0 12%,#0000 13%),#25282a;background-color:#f3da63;transition:transform .09s ease-out}
+#casino .p78-go{flex:none;width:96px;height:96px;min-height:0;padding:0;border:5px solid #25282a;border-radius:50%;background:#f3da63;color:#25282a;font-size:18px;font-weight:900;box-shadow:0 7px 0 #25282a;transition:transform .08s,box-shadow .08s;touch-action:manipulation}#casino .p78-go:active:not(:disabled){transform:translateY(6px);box-shadow:0 1px 0 #25282a}#casino .p78-go:disabled{opacity:1;background:#c9b558;transform:translateY(6px);box-shadow:0 1px 0 #25282a}
+.p78 [hidden]{display:none!important}
+@media(max-width:900px){.p78 .m58-table{padding:10px}.p78-meuble{padding:12px 12px 18px;border-radius:24px 24px 16px 16px}}
+#casino .r52-choix{overflow-x:auto;scrollbar-width:none}@media(max-width:600px){#casino .r52-choix{gap:15px}#casino .r52-choix button{font-size:16px;padding:8px 0;min-width:0}}

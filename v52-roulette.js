@@ -161,7 +161,7 @@ async function manege(){
  }finally{passager=false;g.style.display='none';g.replaceChildren();$('pet').classList.remove('parti');occupe=false;peindre()}
 }
 function table(t){root.dataset.table=t;nav.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===t)));if(t==='roulette')ouvrir();if(t==='machine')window.v58Ouvrir?.()}
-nav.querySelectorAll('button').forEach(b=>b.onclick=()=>table(b.dataset.t));top.querySelector('p').textContent='Trois jeux, un seul conseil : ne mise jamais ta carte préférée.';
+nav.querySelectorAll('button').forEach(b=>b.onclick=()=>table(b.dataset.t));top.querySelector('p').textContent='Quatre jeux, un seul conseil : ne mise jamais ta carte préférée.';
 const nv=window.v2Navigate;window.v2Navigate=function(p,...a){const r=nv.call(this,p,...a);if(p==='casino'&&root.dataset.table==='roulette')ouvrir();if(p==='casino'&&root.dataset.table==='machine')window.v58Ouvrir?.();return r};
 croupier();dire('Prends un jeton et pose-le sur une case.');table('blackjack');peindre();
 })();

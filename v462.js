@@ -35,24 +35,8 @@
  ].join('\n');
  document.head.append(css);
 
- function latestNews(){
-  const root=$('v23-news-details');if(!root||root.dataset.v462Done)return;
-  root.dataset.v462Done='1';
-  const blocks=[...root.children];
-  // Les notes sont maintenant réellement limitées aux deux dernières versions dans index.html.
-  if(blocks[0]?.textContent?.includes('VACRE 4.7')||blocks[0]?.textContent?.includes('4.6.5')||blocks[0]?.textContent?.includes('4.6.4')||blocks[0]?.textContent?.includes('4.6.3')||blocks[0]?.textContent?.includes('4.6.2')){
-    for(const node of blocks.slice(2))node.remove();
-    return;
-  }
-  const last=blocks[0];
-  for(const el of blocks.slice(1))el.remove();
-  const b=document.createElement('div');b.className='v361-news';
-  const h=document.createElement('b');h.textContent='VACRE 4.6.2 — COMMUNAUTÉ ET CORRECTIFS';
-  const p=document.createElement('p');
-  p.textContent='Réponses, pouces levés et baissés sous les publications. ISV uniquement à partir de 1,5 million U de patrimoine imposable, chaque lundi à minuit (Paris). Crédits bancaires réparés et solde bleu durant le crédit ; adoption de nouveau possible après le décès d’un Vacre Pet. Historique personnel du Market repliable, panneaux inutiles retirés et suggestions remises à zéro le lundi.';
-  b.append(h,p);
-  if(last)root.insertBefore(b,last);else root.append(b);
- }
+ // Les nouveautés : les neuf dernières mises à jour, la plus récente en premier (écrites dans index.html).
+ function latestNews(){const root=$('v23-news-details');if(root)for(const n of [...root.children].slice(9))n.remove()}
  latestNews();
 
  // Le panneau de profil d’ami n’occupe plus la page tant qu’aucun ami n’a été choisi.
