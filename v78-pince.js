@@ -8,7 +8,7 @@ const COUL={common:'#9aa5ad',rare:'#4a9ce8',epic:'#ac70f0',legendary:'#efb92f',m
 const page=document.createElement('div');page.className='p78';
 page.innerHTML=`<div class="m58-table"><div class="p78-meuble"><div class="p78-fronton"><b>la pince</b><span>100 U le coup</span></div>
 <canvas class="p78-vitre" role="img" aria-label="La machine à pince"></canvas><p class="p78-dit" role="status">Choisis ton lot et lâche la pince.</p>
-<div class="p78-bord"><div class="p78-manche" tabindex="0" role="group" aria-label="Manche : les flèches déplacent la pince"><i></i></div><button type="button" class="p78-go"><span>lâcher</span></button></div></div></div>
+<div class="p78-bord"><div class="p78-manche" tabindex="0" role="group" aria-label="Manche : les flèches déplacent la pince"><svg viewBox="0 0 140 140" aria-hidden="true"><path class="c" d="M53 3h34a8 8 0 0 1 8 8v34h34a8 8 0 0 1 8 8v34a8 8 0 0 1-8 8H95v34a8 8 0 0 1-8 8H53a8 8 0 0 1-8-8V95H11a8 8 0 0 1-8-8V53a8 8 0 0 1 8-8h34V11a8 8 0 0 1 8-8Z"/><path class="f" d="M70 12 81 26H59ZM70 128 59 114H81ZM12 70 26 59V81ZM128 70 114 81V59Z"/></svg><i></i></div><button type="button" class="p78-go"><span>lâcher</span></button></div></div></div>
 <div class="m58-bas"><p class="p78-solde"></p><button type="button" class="v50-or p78-co" hidden>se connecter</button></div>
 <div class="v50-bas"><details><summary>Les règles</summary><p>Un coup coûte 100 urabucks. Place la pince au-dessus d’un lot et appuie sur lâcher : elle l’attrape à tous les coups. Mais le fisc n’est pas d’accord. Des agents arrivent pour reprendre le lot, et la trappe de sortie met quelques secondes à s’ouvrir. Esquive-les avec le manche ou directement dans la vitre, puis amène le lot au-dessus de la sortie. Un seul contact et il est saisi. Plus le lot est gros, plus ils sont nombreux et rapides : 2 agents pour une commune ou un sac de 150 U, 3 pour une rare, 4 pour un sac de 400 U, 5 pour une épique, 6 pour un booster, 7 pour une légendaire, 8 pour un sac de 1 500 U et 10 pour une mythique. Ce qui est saisi retourne dans le tas.</p></details><p>Monnaie fictive : les urabucks ne s’achètent pas et ne valent pas d’argent réel.</p></div>`;
 avant.after(page);
@@ -62,6 +62,7 @@ function physique(dt){
  if(R){P.x+=(R.e.px-P.x)*(1-Math.exp(-dt*14));return}
  const voulu=occupe?0:(cle.has('g')?-1:0)+(cle.has('d')?1:0)||axe,a0=P.v;P.v+=(voulu*165-P.v)*(1-Math.exp(-dt*10));const acc=(P.v-a0)/Math.max(dt,.001);
  P.x+=P.v*dt;if(P.x<41){P.x=41;P.v=0}if(P.x>L-26){P.x=L-26;P.v=0}
+ const monte=occupe?0:(cle.has('b')?1:0)-(cle.has('h')?1:0)||axeY;if(!occupe)P.l=Math.max(46,Math.min(190,P.l+monte*165*dt));
  P.w+=(-9*P.a-5*P.w-acc*.0016)*dt;P.a=Math.max(-.16,Math.min(.16,P.a+P.w*dt)); // juste un peu de vie, sans gêner
  if(secoue>0)secoue=Math.max(0,secoue-dt*9);
 }
@@ -101,16 +102,16 @@ function taille(){const l=cv.clientWidth;if(!l)return;const r=Math.min(3,deviceP
 new ResizeObserver(taille).observe(cv);
 
 /* ---------- Commandes ---------- */
-let prise=null,axeY=0,doigt=null;const pencher=(v,w=0)=>{axe=v;axeY=w;boule.style.transform=`translate(${v*90}%,${w*36}%)`};
-const bouge=e=>{if(prise!==e.pointerId)return;const r=manche.getBoundingClientRect(),b=q=>Math.max(-1,Math.min(1,q));pencher(b((e.clientX-r.left-r.width/2)/(r.width*.3)),R?b((e.clientY-r.top-r.height/2)/(r.height*.36)):0)};
+let prise=null,axeY=0,doigt=null;const pencher=(v,w=0)=>{axe=v;axeY=w;boule.style.transform=`translate(${v*80}%,${w*80}%)`};
+const bouge=e=>{if(prise!==e.pointerId)return;const r=manche.getBoundingClientRect(),b=q=>Math.max(-1,Math.min(1,q));pencher(b((e.clientX-r.left-r.width/2)/(r.width*.3)),b((e.clientY-r.top-r.height/2)/(r.height*.3)))};
 manche.addEventListener('pointerdown',e=>{if(e.button)return;e.preventDefault();prise=e.pointerId;try{manche.setPointerCapture(prise)}catch(_){}bouge(e)});
 manche.addEventListener('pointermove',bouge);for(const k of ['pointerup','pointercancel'])manche.addEventListener(k,e=>{if(prise===e.pointerId){prise=null;pencher(0)}});
 /* Le doigt dans la vitre : la pince suit son mouvement. */
 cv.addEventListener('pointerdown',e=>{if(e.button||occupe&&!R&&!R_bientot)return;try{cv.setPointerCapture(e.pointerId)}catch(_){}doigt={id:e.pointerId,x:e.clientX,y:e.clientY,px:R?R.e.px:P.x,py:R?R.e.py:72,cx:null,cy:null};if(R)e.preventDefault()});
 cv.addEventListener('pointermove',e=>{if(doigt?.id!==e.pointerId)return;const k=L/(cv.clientWidth||L)*1.35;doigt.cx=doigt.px+(e.clientX-doigt.x)*k;doigt.cy=doigt.py+(e.clientY-doigt.y)*k;if(!R&&!occupe){P.x=Math.max(41,Math.min(L-26,doigt.cx));P.v=0}});
 for(const k of ['pointerup','pointercancel'])cv.addEventListener(k,e=>{if(doigt?.id===e.pointerId)doigt=null});
-let R_bientot=false;const TOUCHES={ArrowLeft:'g',ArrowRight:'d',ArrowUp:'h',ArrowDown:'b'},peindreCle=()=>pencherVue((cle.has('d')?1:0)-(cle.has('g')?1:0),(cle.has('b')?1:0)-(cle.has('h')?1:0)),pencherVue=(a,b)=>{boule.style.transform=`translate(${a*90}%,${b*36}%)`};
-page.addEventListener('keydown',e=>{const k=TOUCHES[e.key];if(!k||e.target.closest('summary,a'))return;if(!R&&(k==='h'||k==='b')&&!R_bientot)return;e.preventDefault();cle.add(k);peindreCle()});
+let R_bientot=false;const TOUCHES={ArrowLeft:'g',ArrowRight:'d',ArrowUp:'h',ArrowDown:'b'},peindreCle=()=>pencherVue((cle.has('d')?1:0)-(cle.has('g')?1:0),(cle.has('b')?1:0)-(cle.has('h')?1:0)),pencherVue=(a,b)=>{boule.style.transform=`translate(${a*80}%,${b*80}%)`};
+page.addEventListener('keydown',e=>{const k=TOUCHES[e.key];if(!k||e.target.closest('summary,a'))return;e.preventDefault();cle.add(k);peindreCle()});
 page.addEventListener('keyup',e=>{const k=TOUCHES[e.key];if(k){cle.delete(k);peindreCle()}});
 page.addEventListener('focusout',e=>{if(page.contains(e.relatedTarget))return;cle.clear();if(prise===null)pencher(0)});
 
@@ -133,8 +134,8 @@ async function jouer(){
  const arrivee=(n,place,o)=>{const i=n.findIndex((v,i)=>i!==place&&JSON.stringify(v)===JSON.stringify(o)&&JSON.stringify(n[place])===JSON.stringify(bac[i]));return i<0?place:i};
  const retombe=async(o,place,n,a,b,rot)=>{const i=arrivee(n,place,o);if(i!==place){bac[place]=bac[i];bac[i]=o}P.cache=i;await tomber(o,a??placeX(i),b,rot,i);P.cache=-1};
  try{
-  const vise=Math.max(0,Math.min(1000,V(P.x))),but=Math.round((vise-270)/80),la=but>=0&&but<=8&&Math.abs(vise-270-80*but)<=40,x1=P.x,x2=la?placeX(but):x1;P.w=0;
-  await vers(800,q=>{P.l=haut+(bas-haut)*q;P.x=x1+(x2-x1)*q;P.a*=.8},doux);dire('Elle serre…');
+  const vise=Math.max(0,Math.min(1000,V(P.x))),but=Math.round((vise-270)/80),la=but>=0&&but<=8&&Math.abs(vise-270-80*but)<=40,x1=P.x,x2=la?placeX(but):x1,l1=P.l;P.w=0;
+  await vers(800,q=>{P.l=l1+(bas-l1)*q;P.x=x1+(x2-x1)*q;P.a*=.8},doux);dire('Elle serre…');
   const id=demande||(demande=crypto.randomUUID()),serre=vers(300,q=>{P.ouv=1-q*(la?.72:.96)},doux);[r]=await Promise.all([rpc('vacre_81_pince_serrer',{p_request_id:id,p_x:vise}),serre]);demande=null;
   if(user()?.id!==u.id)return;const place=r.place,o=r.objet;etat=r;
   if(!o){mot='vide';await monter(bas,haut,700)}
