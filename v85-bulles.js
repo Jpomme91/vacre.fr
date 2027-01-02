@@ -39,6 +39,11 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&source){e.stopPropa
 addEventListener('resize',placer);const nav=window.v2Navigate;window.v2Navigate=function(...a){fermer();return nav.apply(this,a)};
 supabaseClient.auth.onAuthStateChange(()=>fermer());
 
+/* ---------- Dans les boutiques : toucher un Vacre ouvre sa fiche ---------- */
+window.v87Fiche=(n,nom,simple)=>{n.dataset.fiche=nom;if(simple)return n;n.tabIndex=0;n.setAttribute('role','button');n.setAttribute('aria-label',(typeof vacreBotDisplayName==='function'?vacreBotDisplayName(nom):nom)+', voir sa fiche');return n};
+document.addEventListener('click',e=>{const n=e.target.closest?.('[data-fiche]');if(n)fiche(n.dataset.fiche)});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('[data-fiche][role=button]')){e.preventDefault();fiche(e.target.dataset.fiche)}});
+
 /* ---------- Après un booster ---------- */
 const scene=$('reveal-stage'),fiche=n=>{const c=n&&cards.find(x=>x.name===n);if(c)v42ShowCardInfo(c)};
 let x0=0,y0=0;

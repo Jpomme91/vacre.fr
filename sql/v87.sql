@@ -1,0 +1,1 @@
+-- VACRE 6.6 : rocher surprise (déjà en place, migration vacre_87_rocher). vacre_87_rocher_attente / _commencer / _finir / _score ; colonnes points, essais, score, niveau de vacre_36_surprises ; taux dans vacre_open_boosters : 0,35 % -> 0,5 %.

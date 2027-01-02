@@ -66,7 +66,7 @@ function mountShop(){
  return root;
 }
 const combien=n=>{try{return Number(v23Inventory[n]||0)}catch(e){return 0}};
-function ligne(c){const n=combien(c.name),l=element('li',n?'':'neuve'),niv=n?vacreNiv.de(c.name):0;l.append(element('b',null,c.symbol||'✦'),element('span',null,c.name),element('small',null,n?'×'+n+(niv>1?', niveau '+niv:''):'nouvelle'));return l}
+function ligne(c){const n=combien(c.name),l=element('li',n?'':'neuve'),niv=n?vacreNiv.de(c.name):0;l.append(element('b',null,c.symbol||'✦'),element('span',null,c.name),element('small',null,n?'×'+n+(niv>1?', niveau '+niv:''):'nouvelle'));window.v87Fiche?.(l,c.name);return l}
 async function refreshShop(force=false){
  const root=mountShop();
  if(!root)return;
@@ -88,7 +88,7 @@ async function refreshShop(force=false){
   latestDay=String(data.day||day);latestUser=uid;
   root.replaceChildren();
   root.append(element('h3',null,'les paquets surprises'));
-  root.append(element('p','v463-subtitle','Trois sélections renouvelées chaque jour à minuit (Paris). Un achat possible par type de pack et par jour. Tes cartes déjà au niveau 4 passent en dernier.'));
+  root.append(element('p','v463-subtitle','Trois sélections renouvelées chaque jour à minuit (Paris). Un achat possible par type de pack et par jour. Tes cartes déjà au niveau 4 passent en dernier. Touche une carte pour lire sa légende.'));
   const grid=element('div','v463-grid');
   for(const pack of data.packs||[]){
    const card=element('article','v463-pack');card.dataset.rarity=pack.id;

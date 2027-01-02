@@ -32,3 +32,6 @@
 #collection #collection-grid>.v85-tete-col{background:#f3da63!important;color:#25282a!important}
 }
 @media(prefers-reduced-motion:no-preference){.v85-bulle{animation:v85-pop .16s cubic-bezier(.2,.8,.3,1) both;transform-origin:var(--p,50%) -8px}@keyframes v85-pop{from{opacity:0;transform:scale(.94) translateY(-4px)}}}
+/* Vacres à toucher dans les boutiques */
+@layer v52{[data-fiche]{cursor:pointer!important;-webkit-tap-highlight-color:transparent!important;touch-action:manipulation}#boutique .v30-art[data-fiche]:active{scale:.97}#v463-shop .v77-cartes li[data-fiche]:active{background:var(--fond-creme)!important}[data-fiche]:focus-visible{outline:3px solid #f3da63!important;outline-offset:2px!important}.v33-shop-row strong[data-fiche]{display:inline-block!important;padding:4px 0!important;text-decoration:underline!important;text-underline-offset:4px!important}}
+@media(hover:hover) and (pointer:fine){#v463-shop .v77-cartes li[data-fiche]:hover span{text-decoration:underline;text-underline-offset:3px}}
