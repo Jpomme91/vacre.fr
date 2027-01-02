@@ -1,0 +1,1 @@
+-- VACRE 6.6 : pétition du VACRE TROLL (déjà en place, migration vacre_86_petition_troll) : table vacre_86_petition, vacre_86_petition_etat(), vacre_86_petition_signer(oui).

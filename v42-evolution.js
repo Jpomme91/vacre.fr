@@ -26,12 +26,12 @@
  const modal=document.createElement('div');modal.id='v42-info-modal';modal.hidden=true;modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.setAttribute('aria-label','Informations du Vacre');
  const box=document.createElement('section');box.className='v42-info-panel';modal.append(box);document.body.append(modal);
  let restoreFocus=null;
- function close(){modal.hidden=true;box.replaceChildren();if(restoreFocus?.isConnected)restoreFocus.focus()}
+ function close(){window.v86Fin?.();modal.hidden=true;box.replaceChildren();if(restoreFocus?.isConnected)restoreFocus.focus()}
  function row(label,val){const el=document.createElement('div');el.className='v42-info-row';const l=document.createElement('span');l.textContent=label;const v=document.createElement('strong');v.textContent=val;el.append(l,v);box.append(el)}
  window.v42ShowCardInfo=function(card,mot){
   if(!card)return;
   if(modal.hidden)restoreFocus=document.activeElement;
-  box.replaceChildren();
+  window.v86Fin?.();box.replaceChildren();
   const head=document.createElement('div');head.className='v42-info-heading';
   const symbol=document.createElement('div');symbol.className='v42-info-symbol';symbol.textContent=card.symbol||'✦';
   const group=document.createElement('div');const title=document.createElement('h3');title.textContent=typeof vacreBotDisplayName==='function'?vacreBotDisplayName(card.name):card.name;
@@ -66,7 +66,7 @@
    window.v77Choisir?.(actions,card,owned);box.append(dit,actions);
   }
   const closeBtn=document.createElement('button');closeBtn.className='v42-info-close';closeBtn.textContent='fermer';closeBtn.onclick=close;box.append(closeBtn);
-  const reste=mot?box.scrollHeight:0;modal.hidden=false;box.scrollTop=reste;closeBtn.focus({preventScroll:true});
+  const reste=mot?box.scrollHeight:0;modal.hidden=false;box.scrollTop=reste;closeBtn.focus({preventScroll:true});window.v86Vie?.(card,mot);
  };
  modal.addEventListener('click',e=>{if(e.target===modal)close()});
  document.addEventListener('keydown',e=>{if(!modal.hidden&&e.key==='Escape')close()});

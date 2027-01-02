@@ -20,12 +20,12 @@ function champ(nom,nomBouton,apres,autres=[]){
  t.addEventListener('paste',e=>{e.preventDefault();document.execCommand('insertText',false,(e.clipboardData?.getData('text/plain')||'').replace(/\r/g,''))});t.addEventListener('drop',e=>e.preventDefault());
  const envoyer=async()=>{if(b.disabled)return;pris=true;dire();try{await garder(nom,texte());apres()}catch(x){dit.textContent=x.message;quand=0;pris=false;dire()}};b.onclick=envoyer;
  t.addEventListener('keydown',e=>{if(e.key==='Escape')e.stopPropagation();if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();envoyer()}});
- bas.append(b,...autres,n);f.append(t,bas,dit);dire();return {f,t}}
+ bas.append(b,...autres,n);f.append(t,el('p','l82-aide','Écris @ puis le nom d’un Vacre pour faire un lien vers sa fiche.'),bas,dit);dire();return {f,t}}
 
 /* ---------- Dans la fiche ---------- */
 window.v82Legende=(card,box)=>{
  const z=el('div','l82-fiche');z.style.setProperty('--r',COUL[card.rarity]||'#9aa5ad');box.append(z);
- const montrer=()=>{const x=L[card.name],p=el('p',x?'l82-texte':'l82-vide',x||(modo?'Pas encore de légende. À toi de l’écrire !':'Personne n’a encore raconté son histoire.'));const t=x?.length||0;p.dataset.t=t<=45?'g':t<=140?'m':'p';const k=el('div','l82-cartel');k.append(el('small',null,'sa légende'),p);z.replaceChildren(k);z.hidden=!x&&!modo;
+ const montrer=()=>{const x=L[card.name],p=el('p',x?'l82-texte':'l82-vide',x||(modo?'Pas encore de légende. À toi de l’écrire !':'Personne n’a encore raconté son histoire.'));const t=x?.length||0;p.dataset.t=t<=45?'g':t<=140?'m':'p';const k=el('div','l82-cartel');k.append(el('small',null,'sa légende'),p);z.replaceChildren(k);z.hidden=!x&&!modo;window.v86Cartel?.(card,k,p);
   if(modo){const b=el('button','l82-lien',x?'modifier la légende':'écrire sa légende');b.type='button';b.onclick=ecrire;z.append(b)}};
  const ecrire=()=>{const a=el('button','l82-lien','annuler');a.type='button';a.onclick=()=>{brouillons.delete(card.name);montrer()};const c=champ(card.name,'enregistrer',()=>{montrer();liste?.maj()},[a]);z.replaceChildren(c.f);c.t.focus({preventScroll:true});c.f.scrollIntoView({block:'nearest'})};
  montrer();if(modo&&brouillons.has(card.name))ecrire();lire().then(()=>{if(z.isConnected&&!z.querySelector('.l82-champ')){montrer();if(modo&&brouillons.has(card.name))ecrire()}})};
