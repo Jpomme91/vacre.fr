@@ -37,7 +37,7 @@ function petition(){
 function porte(deja){
  const b=B(),fermer=b.querySelector('.v42-info-close'),p=el('button','v86-porte'),pan=el('span','v86-battant'),e=el('span','v86-ecriteau','occupé');p.type='button';pan.append(e,el('i','v86-poignee'));p.append(pan);b.append(p);b.classList.add('v86-chambre');fins.push(()=>{b.classList.remove('v86-chambre')});
  const mots=['occupé','encore toi ?','j’ai dit occupé','toque, au moins','c’est long, oui','il y en a d’autres, des Vacres'];let k=0,t=0;
- const tailler=()=>{p.style.height=fermer.offsetTop-12+'px';p.style.setProperty('--vue',Math.min(b.clientHeight,fermer.offsetTop)+'px')};tailler();const ro=new ResizeObserver(tailler);ro.observe(b);for(const c of b.children)if(c!==p)ro.observe(c);fins.push(()=>ro.disconnect());
+ const tailler=()=>{const d=[...b.children].filter(c=>c!==p).pop(),h=Math.max(b.clientHeight,d.offsetTop+d.offsetHeight+18);p.style.height=h+'px';p.style.setProperty('--vue',b.clientHeight+'px')};tailler();const ro=new ResizeObserver(tailler);ro.observe(b);for(const c of b.children)if(c!==p)ro.observe(c);fins.push(()=>ro.disconnect());
  const autres=o=>{for(const c of b.children)if(c!==p&&c!==fermer)c.inert=!o};
  const clore=()=>{if(ecrit()){attendre(clore,1500);return}p.classList.remove('ouverte');autres(false);k=(k+1)%mots.length;e.textContent=mots[k];p.setAttribute('aria-label','Porte fermée, '+mots[k]+'. Ouvrir');b.scrollTo({top:0});attendre(()=>{b.classList.add('v86-claque');vibrer(40);attendre(()=>b.classList.remove('v86-claque'),260)},calme.matches?0:230)};
  const ouvrir=()=>{p.classList.add('ouverte');autres(true);p.setAttribute('aria-label','Porte ouverte');attendre(clore,3000+(calme.matches?0:500))};
@@ -85,7 +85,7 @@ function seisme(){
 
 /* ---------- 404 : le bug ---------- */
 function bug(){
- const b=B(),T=[...b.querySelectorAll('.v42-info-heading h3,.v42-info-subtitle,.v42-info-row span,.v42-info-row strong,.v42-info-section')].map(n=>[n,n.textContent]),faux=['undefined','NaN','null','[object Vacre]','erreur 404','introuvable','0x0404','???','vacre.exe'],S='█▓▒░#/\\<>_¦01';
+ const b=B(),T=[...b.querySelectorAll('.v42-info-heading h3,.v42-info-subtitle,.v42-info-row span,.v42-info-row strong,.v88-evo')].map(n=>[n,n.textContent]),faux=['undefined','NaN','null','[object Vacre]','erreur 404','introuvable','0x0404','???','vacre.exe'],S='█▓▒░#/\\<>_¦01';
  b.classList.add('v86-bug');fins.push(()=>{b.classList.remove('v86-bug');b.style.transform=b.style.clipPath=''});
  const casser=t=>[...t].map(c=>c!==' '&&Math.random()<.45?S[Math.floor(Math.random()*S.length)]:c).join('');
  const rendre=()=>{for(const [n,t] of T)n.textContent=t;b.style.transform=b.style.clipPath=''};

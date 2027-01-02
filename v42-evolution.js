@@ -27,11 +27,12 @@
  const box=document.createElement('section');box.className='v42-info-panel';modal.append(box);document.body.append(modal);
  let restoreFocus=null;
  function close(){window.v86Fin?.();modal.hidden=true;box.replaceChildren();if(restoreFocus?.isConnected)restoreFocus.focus()}
- function row(label,val){const el=document.createElement('div');el.className='v42-info-row';const l=document.createElement('span');l.textContent=label;const v=document.createElement('strong');v.textContent=val;el.append(l,v);box.append(el)}
+ function row(label,val,ou){const el=document.createElement('div');el.className='v42-info-row';const l=document.createElement('span');l.textContent=label;const v=document.createElement('strong');v.textContent=val;el.append(l,v);ou.append(el)}
  window.v42ShowCardInfo=function(card,mot){
   if(!card)return;
   if(modal.hidden)restoreFocus=document.activeElement;
   window.v86Fin?.();box.replaceChildren();
+  const closeBtn=document.createElement('button');closeBtn.type='button';closeBtn.className='v42-info-close';closeBtn.setAttribute('aria-label','Fermer');closeBtn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';closeBtn.onclick=close;box.append(closeBtn);
   const head=document.createElement('div');head.className='v42-info-heading';
   const symbol=document.createElement('div');symbol.className='v42-info-symbol';symbol.textContent=card.symbol||'✦';
   const group=document.createElement('div');const title=document.createElement('h3');title.textContent=typeof vacreBotDisplayName==='function'?vacreBotDisplayName(card.name):card.name;
@@ -40,24 +41,16 @@
   const rarity=card.rarity,level=vacreNiv.de(card.name),connecte=!!currentUser,owned=connecte?Number(v23Inventory?.[card.name]||0):collection.includes(card.name)?1:0;
   const max=level>=vacreNiv.max,bonus=vacreNiv.degats(level);
   const damage={common:2,rare:7,epic:12,legendary:17,mythic:23};
-  const heading=document.createElement('div');heading.className='v42-info-section';heading.textContent='Statistiques';box.append(heading);
-  row('Rareté',(typeof rarityText==='function'?rarityText(rarity):rarity));
-  row('Niveau d’évolution',level+' / 4');
-  row('Exemplaires possédés',owned.toLocaleString('fr-FR'));
-  if(damage[rarity]!=null){
-   row('Dégâts de base',damage[rarity]);
-   row('Dégâts actuels',damage[rarity]+bonus);
-   row('Dégâts en coup critique',(damage[rarity]+bonus)*2);
-   const highlight=document.createElement('div');highlight.className='v42-info-highlight';
-   const label=document.createElement('span');label.textContent=max?'ÉVOLUTION TERMINÉE':'PROCHAINE ÉVOLUTION';
-   const value=document.createElement('strong');value.textContent=max?'NIVEAU MAXIMUM':(vacreNiv.cout(rarity,level)+1)+' requis (dont 1 conservé) · '+owned+' possédés · '+vacreNiv.prix(rarity,level).toLocaleString('fr-FR')+' U';
-   highlight.append(label,value);box.append(highlight);
-  }
+  const n=x=>x.toLocaleString('fr-FR'),stats=document.createElement('div');stats.className='v88-stats';
+  row('exemplaires',n(owned),stats);
+  if(damage[rarity]!=null){row('dégâts',damage[rarity]+bonus,stats);row('en critique',(damage[rarity]+bonus)*2,stats)}
+  box.append(stats);
+  if(damage[rarity]!=null){const evo=document.createElement('p');evo.className='v88-evo';evo.textContent=max?'Niveau maximum atteint.':'Niveau '+(level+1)+' : '+n(vacreNiv.cout(rarity,level))+' exemplaires et '+n(vacreNiv.prix(rarity,level))+' U. Tu en gardes toujours un.';box.append(evo)}
   /* Tout se fait ici : évoluer et choisir son favori. */
   if(connecte&&(owned>0||level>1)){
    const actions=document.createElement('div');actions.className='v85-actions';const dit=document.createElement('p');dit.className='v85-dit';dit.setAttribute('role','status');dit.textContent=mot||'';
    if(damage[rarity]!=null&&!max){
-    const b=document.createElement('button'),prix=vacreNiv.prix(rarity,level),il=vacreNiv.cout(rarity,level)+1-owned,ur=Math.ceil(prix-Number(uracoin||0)),n=x=>x.toLocaleString('fr-FR');b.type='button';b.className='v85-evoluer';
+    const b=document.createElement('button'),prix=vacreNiv.prix(rarity,level),il=vacreNiv.cout(rarity,level)+1-owned,ur=Math.ceil(prix-Number(uracoin||0));b.type='button';b.className='v85-evoluer';
     b.disabled=il>0||ur>0;b.textContent=il>0?'encore '+n(il)+' exemplaire'+(il>1?'s':'')+' pour évoluer':ur>0?'il te manque '+n(ur)+' U pour évoluer':'faire évoluer pour '+n(prix)+' U';
     b.onclick=async()=>{if(b.disabled)return;b.disabled=true;b.textContent='évolution…';
      try{const r=await v37Call('vacre_card_evolve',{p_card:card.name});await Promise.allSettled([window.v23RefreshInventory?.(),v37FetchLevels(),window.loadMarketWallet?.()]);window.v24RenderOwn?.();window.v311Coins?.();if(!modal.hidden&&dit.isConnected)window.v42ShowCardInfo(card,'Évolution réussie : niveau '+r.level+' !')}
@@ -65,7 +58,6 @@
     actions.append(b)}
    window.v77Choisir?.(actions,card,owned);box.append(dit,actions);
   }
-  const closeBtn=document.createElement('button');closeBtn.className='v42-info-close';closeBtn.textContent='fermer';closeBtn.onclick=close;box.append(closeBtn);
   const reste=mot?box.scrollHeight:0;modal.hidden=false;box.scrollTop=reste;closeBtn.focus({preventScroll:true});window.v86Vie?.(card,mot);
  };
  modal.addEventListener('click',e=>{if(e.target===modal)close()});
