@@ -28,16 +28,16 @@
  let restoreFocus=null;
  function close(){modal.hidden=true;box.replaceChildren();if(restoreFocus?.isConnected)restoreFocus.focus()}
  function row(label,val){const el=document.createElement('div');el.className='v42-info-row';const l=document.createElement('span');l.textContent=label;const v=document.createElement('strong');v.textContent=val;el.append(l,v);box.append(el)}
- window.v42ShowCardInfo=function(card){
+ window.v42ShowCardInfo=function(card,mot){
   if(!card)return;
-  restoreFocus=document.activeElement;
+  if(modal.hidden)restoreFocus=document.activeElement;
   box.replaceChildren();
   const head=document.createElement('div');head.className='v42-info-heading';
   const symbol=document.createElement('div');symbol.className='v42-info-symbol';symbol.textContent=card.symbol||'✦';
   const group=document.createElement('div');const title=document.createElement('h3');title.textContent=typeof vacreBotDisplayName==='function'?vacreBotDisplayName(card.name):card.name;
   const subtitle=document.createElement('div');subtitle.className='v42-info-subtitle';subtitle.textContent=(typeof rarityText==='function'?rarityText(card.rarity):card.rarity).toUpperCase()+' · NIVEAU '+vacreNiv.de(card.name);
   group.append(title,subtitle);head.append(symbol,group);box.append(head);window.v82Legende?.(card,box);
-  const rarity=card.rarity,level=vacreNiv.de(card.name),owned=Number(v23Inventory?.[card.name]||0);
+  const rarity=card.rarity,level=vacreNiv.de(card.name),connecte=!!currentUser,owned=connecte?Number(v23Inventory?.[card.name]||0):collection.includes(card.name)?1:0;
   const max=level>=vacreNiv.max,bonus=vacreNiv.degats(level);
   const damage={common:2,rare:7,epic:12,legendary:17,mythic:23};
   const heading=document.createElement('div');heading.className='v42-info-section';heading.textContent='Statistiques';box.append(heading);
@@ -53,8 +53,20 @@
    const value=document.createElement('strong');value.textContent=max?'NIVEAU MAXIMUM':(vacreNiv.cout(rarity,level)+1)+' requis (dont 1 conservé) · '+owned+' possédés · '+vacreNiv.prix(rarity,level).toLocaleString('fr-FR')+' U';
    highlight.append(label,value);box.append(highlight);
   }
-  const closeBtn=document.createElement('button');closeBtn.className='v42-info-close';closeBtn.textContent='FERMER';closeBtn.onclick=close;box.append(closeBtn);
-  modal.hidden=false;box.scrollTop=0;closeBtn.focus({preventScroll:true});
+  /* Tout se fait ici : évoluer et choisir son favori. */
+  if(connecte&&(owned>0||level>1)){
+   const actions=document.createElement('div');actions.className='v85-actions';const dit=document.createElement('p');dit.className='v85-dit';dit.setAttribute('role','status');dit.textContent=mot||'';
+   if(damage[rarity]!=null&&!max){
+    const b=document.createElement('button'),prix=vacreNiv.prix(rarity,level),il=vacreNiv.cout(rarity,level)+1-owned,ur=Math.ceil(prix-Number(uracoin||0)),n=x=>x.toLocaleString('fr-FR');b.type='button';b.className='v85-evoluer';
+    b.disabled=il>0||ur>0;b.textContent=il>0?'encore '+n(il)+' exemplaire'+(il>1?'s':'')+' pour évoluer':ur>0?'il te manque '+n(ur)+' U pour évoluer':'faire évoluer pour '+n(prix)+' U';
+    b.onclick=async()=>{if(b.disabled)return;b.disabled=true;b.textContent='évolution…';
+     try{const r=await v37Call('vacre_card_evolve',{p_card:card.name});await Promise.allSettled([window.v23RefreshInventory?.(),v37FetchLevels(),window.loadMarketWallet?.()]);window.v24RenderOwn?.();window.v311Coins?.();if(!modal.hidden&&dit.isConnected)window.v42ShowCardInfo(card,'Évolution réussie : niveau '+r.level+' !')}
+     catch(e){dit.textContent=e.message;b.disabled=false;b.textContent='réessayer'}};
+    actions.append(b)}
+   window.v77Choisir?.(actions,card,owned);box.append(dit,actions);
+  }
+  const closeBtn=document.createElement('button');closeBtn.className='v42-info-close';closeBtn.textContent='fermer';closeBtn.onclick=close;box.append(closeBtn);
+  const reste=mot?box.scrollHeight:0;modal.hidden=false;box.scrollTop=reste;closeBtn.focus({preventScroll:true});
  };
  modal.addEventListener('click',e=>{if(e.target===modal)close()});
  document.addEventListener('keydown',e=>{if(!modal.hidden&&e.key==='Escape')close()});

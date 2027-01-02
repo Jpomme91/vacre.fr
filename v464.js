@@ -38,6 +38,7 @@ function refresh(){
  for(const title of grid.querySelectorAll(':scope > .v361-rarity-heading')){
   const r=roomData.find(x=>title.classList.contains('v361-rarity-'+x[0]));
   title.hidden=!!r&&!byRarity[r[0]];
+  if(title.dataset.n)title.hidden=![...grid.children].slice(1,1+Number(title.dataset.n)).some(t=>!t.hidden);
  }
  const count=$('v464-room-count');if(count)count.textContent=String(shown);
  const roomName=$('v464-scene-room');if(roomName)roomName.textContent=room==='all'?'grande galerie':'salle des '+(roomData.find(x=>x[0]===room)?.[2]||'vacres');

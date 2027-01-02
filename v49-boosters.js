@@ -185,13 +185,13 @@ function go(dir){
 /* Attend la flèche suivante, ou « tout récupérer » (v28SkipAll appelle v28Next). */
 window.v49Next=()=>{if(window.v28Skip||!live())return Promise.resolve();return new Promise(ok=>{waiting=ok;arrows()})};
 const oldNext=window.v28Next;window.v28Next=function(){oldNext?.();if(window.v28Skip&&waiting){const w=waiting;waiting=null;w()}};
-document.addEventListener('keydown',e=>{if(!live()||!overlay.hidden||/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName))return;if(e.key==='ArrowRight'){e.preventDefault();go(1)}else if(e.key==='ArrowLeft'){e.preventDefault();go(-1)}});
+document.addEventListener('keydown',e=>{if(!live()||!overlay.hidden||!$('v42-info-modal')?.hidden||/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName))return;if(e.key==='ArrowRight'){e.preventDefault();go(1)}else if(e.key==='ArrowLeft'){e.preventDefault();go(-1)}});
 
 function place(card,tier){
  const f=fx,stage=f.canvas.parentElement;stage.querySelectorAll('.v49-slot,.v23-new').forEach(n=>n.remove());
  const slot=document.createElement('div');slot.id='current-card';slot.className='v49-slot v49-in'+(tier.big?' v49-big':'');slot.style.setProperty('--v49',rgba(tier.c));
  slot.innerHTML='<div class="v49-card"><div class="v49-face v49-back"><img src="vacre-logo-45.svg" alt=""></div><div class="v49-face v49-front"><div class="v49-art"><span></span></div><div class="v49-name"></div><div class="v49-rarity"></div><div class="v49-shine"></div></div></div>';
- slot.querySelector('.v49-art span').textContent=card.symbol||'✦';slot.querySelector('.v49-name').textContent=card.name;slot.querySelector('.v49-rarity').textContent=rarityText(card.rarity);
+ if(!card.is_urabucks)slot.dataset.carte=card.name;slot.querySelector('.v49-art span').textContent=card.symbol||'✦';slot.querySelector('.v49-name').textContent=card.name;slot.querySelector('.v49-rarity').textContent=rarityText(card.rarity);
  stage.insertBefore(slot,f.pips);f.slot=slot;f.tier=tier;f.target=tier.c;return slot;
 }
 window.revealCard=async function(card,number,total){

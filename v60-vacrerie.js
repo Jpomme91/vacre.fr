@@ -30,13 +30,13 @@ function peindre(){
   if(n){b.append(mini(n));b.setAttribute('aria-label','Reprendre '+beau(n));b.disabled=occupe||!!attente;b.onclick=()=>{choix.splice(i,1);change()}}
   else if(i===3&&!window.v44VacrerieUnlocked){b.classList.add('ferme');b.setAttribute('aria-label','Quatrième place, à débloquer');b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v9H5Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>';const pret=window.v44Pret?.('vacrerie');if(pret){b.classList.add('pret');b.setAttribute('aria-label','Quatrième place, prête à débloquer')}b.onclick=()=>pret?window.v44Ouvrir('vacrerie'):dire('Trouve les 4 morceaux du cadre de la Vacrerie dans les boosters pour ouvrir cette place : elle fait baisser le prix de 25 %.')}
   else {b.classList.add('libre');b.disabled=true;b.setAttribute('aria-label','Place libre');if(i===3)b.append(el('small',null,'−25 %'))}
-  dedans.append(b)}
+  const pl=el('div','v60-place'),o=el('button','v60-oter','enlever');o.type='button';o.hidden=!n;if(n){o.setAttribute('aria-label','Enlever '+beau(n)+' du chaudron');o.disabled=b.disabled;o.onclick=b.onclick}pl.append(b,o);dedans.append(pl)}
  /* ce que le chaudron observe : la couleur du bouillon et le nombre de cartes */
  const k=m.vide?Math.min(rar,3):Math.min(m.i<0?0:m.i,3);$('vx-rarity').replaceChildren(...[0,1,2,3].map(i=>el('button',i===k?'active':'')));$('vx-slots').replaceChildren(...choix.map(()=>{const d=el('div');d.append(el('span'));return d}));
  const prix=m.ok?(gratuit||bons>0?0:PRIX[m.i]*(m.n===4?.75:1)):0,bloque=sort?.recognized&&!spell;
  go.disabled=occupe||!!attente||!user()||!(spell||m.ok&&!bloque);
  go.textContent=sur?'oui, je suis sûr':occupe?'ça mijote…':spell?'lancer le sortilège':m.ok?'mélanger, '+(prix?u(prix):'gratuit'):m.vide?'mélanger':m.pareil&&m.i<4?'encore '+(3-m.n)+' '+UN[m.i]+(3-m.n>1?'s':''):'mélanger';
- $('v60-vider').disabled=occupe||!choix.length;$('v60-remplir').disabled=occupe||!!attente||!user();peindreOnglets();quantites();
+ $('v60-remplir').disabled=occupe||!!attente||!user();peindreOnglets();quantites();
 }
 function parler(){
  const m=melange();if(!user())return dire('Connecte-toi pour te servir du chaudron.');if(attente)return dire('Ta carte est prête : touche-la pour la voir.');
@@ -51,7 +51,7 @@ let tour=0;
 function change(){demande=null;sort=null;sur=false;clearTimeout(surT);peindre();parler();if(choix.length>1){const t=++tour,s=choix.join('|');rpc('vacre_35_check_spell',{p_cards:choix}).then(d=>{if(t!==tour||s!==choix.join('|'))return;sort=d?.recognized?d:null;peindre();parler()}).catch(()=>{})}else tour++}
 
 /* ---------- Mettre une carte dans le chaudron ---------- */
-function refus(n){if(occupe)return 'Attends, ça mijote.';if(attente)return 'Regarde d’abord la carte qui t’attend dans le chaudron.';if(choix.length>=max())return 'Le chaudron est plein. Touche une carte pour la reprendre.';if(reste(n)<1)return 'Tu n’en as plus.';return ''}
+function refus(n){if(occupe)return 'Attends, ça mijote.';if(attente)return 'Regarde d’abord la carte qui t’attend dans le chaudron.';if(choix.length>=max())return 'Le chaudron est plein. Enlève une carte pour en mettre une autre.';if(reste(n)<1)return 'Tu n’en as plus.';return ''}
 /* centre du bouillon à l'écran, avec le même calcul que la scène */
 function bouillon(){const b=lab.getBoundingClientRect(),W=lab.clientWidth,H=lab.clientHeight,S=Math.min(W/430,H/470,1.3);return {x:b.left+W/2,y:b.top+Math.min(H-190*S,H*.5+70*S),S}}
 const plouf=x=>lab.dispatchEvent(new CustomEvent('vacre:plouf',{detail:{x}}));
@@ -90,7 +90,7 @@ $('v60-remplir').onclick=async()=>{
  if(rar!==i){rar=i;peindreOnglets();peindreListe(true)}l.sort((a,b)=>reste(b)-reste(a));/* ceux que tu as le plus en trop d'abord */
  for(let k=0;k<manque;k++){const n=l.splice(0,1)[0];if(!depuis(n,[...liste.querySelectorAll('button')].find(b=>b.dataset.n===n)))break;await dodo(calme.matches?0:170)}
 };
-$('v60-vider').onclick=()=>{if(occupe)return;choix=[];change()};cherche.oninput=()=>peindreListe(true);doubl.onchange=()=>peindreListe(true);
+cherche.oninput=()=>peindreListe(true);doubl.onchange=()=>peindreListe(true);
 
 /* ---------- Mélanger ---------- */
 async function touiller(ms,classe){cuillere.classList.add('stir');pot.classList.add('stir',...(classe?[classe]:[]));await dodo(ms);pot.classList.remove('stir','vx35-casting');cuillere.classList.remove('stir')}
